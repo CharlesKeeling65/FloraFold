@@ -269,6 +269,7 @@ export function sprig(b, thumb = false) {
       blossom(s, point(H), axis, 1, seed, flowers[t][4])
     }
     const mesh = s.mesh()
+    mesh.geometry.userData.focusHeads = t === 5 ? [] : [point(H)]
     if (thumb) frameThumbnail(mesh, t, H)
     return mesh
   }

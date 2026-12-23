@@ -1,0 +1,84 @@
+#compass {
+  --dial-size: 190px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#compass summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 11px;
+  font-size: 13px;
+  color: var(--accent);
+  border-radius: inherit;
+}
+#compass summary::-webkit-details-marker {
+  display: none;
+}
+#compass summary:hover {
+  background: var(--surface);
+}
+#compass summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+#compass summary span {
+  color: var(--secondary);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+#compass summary::after {
+  content: '';
+  margin-left: 4px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+#compass[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.dialBody {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 0 12px 10px;
+}
+.dialPad {
+  width: var(--dial-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dialHandle {
+  cursor: grab;
+  filter: drop-shadow(0 1px 2px var(--shadow));
+}
+.dialPad:active,
+.dialPad:active .dialHandle {
+  cursor: grabbing;
+}
+@media (max-width: 900px) {
+  #compass {
+    --dial-size: clamp(132px, 21dvh, 190px);
+    scroll-margin-bottom: 8px;
+  }
+  #compass summary {
+    min-height: 44px;
+  }
+  .dialBody {
+    grid-template-columns: minmax(0, var(--dial-size)) minmax(78px, 115px);
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+}

@@ -1,0 +1,519 @@
+import { transmission } from '../../src/botanical.js'
+import { patchStandard } from '../../src/lighting.js'
+import assets from './assets.js'
+import * as T from 'three'
+import { unzlibSync } from 'three/addons/libs/fflate.module.js'
+import { cut, layout, collar } from './arrangements.js'
+import { specimen } from './models.js'
+import { portraitMesh, cutSheet, relight } from './portrait.js'
+import { wrapper } from './garden.js'
+import { makeTransport } from './transport.js'
+
+const { isolated: packets, sheets } = assets
+function soloBytes(packet, slices, removed) {
+  const str = atob(packet),
+    compressed = new Uint8Array(str.length)
+  for (let i = 0; i < str.length; i++) compressed[i] = str.charCodeAt(i)
+  const raw = unzlibSync(compressed)
+  const out = new Uint8Array(
+    6 *
+      slices.reduce(
+        (n, [len, leaf]) => n + (removed.includes(leaf) ? 0 : len),
+        0,
+      ),
+  )
+  let offset = 0,
+    vo = 0
+  for (const [len, leaf] of slices) {
+    if (removed.includes(leaf)) {
+      offset += len * 6
+      continue
+    }
+    for (let c = 0; c < 6; c++) {
+      let sum = 0
+      for (let j = 0; j < len; j++)
+        out[vo + 6 * j + c] = sum = (sum + raw[offset++]) & 255
+    }
+    vo += 6 * len
+  }
+  if (offset !== raw.length || vo !== out.length)
+    throw Error('单枝照明数据不完整')
+  return out
+}
+function merge(a, b) {
+  const result = new Uint8Array(a.length * 2)
+  for (let i = 0, j = 0; i < a.length; i += 3, j += 6) {
+    for (let k = 0; k < 3; k++) {
+      result[j + k] = a[i + k]
+      result[j + 3 + k] = b[i + k]
+    }
+  }
+  return result
+}
+function write(g, values) {
+  const { frontLight: a, rearLight: b } = g.attributes
+  if (values.length !== a.count * 6) throw Error('光照网格未对齐')
+  for (let i = 0, j = 0; i < values.length; i += 6, j += 3) {
+    for (let k = 0; k < 3; k++) {
+      a.array[j + k] = values[i + k]
+      b.array[j + k] = values[i + k + 3]
+    }
+  }
+  a.needsUpdate = b.needsUpdate = true
+}
+// The original bytes remain immutable. An undo back to the exact starting
+// composition must restore an identical picture, even after dozens of edits.
+export function prepare(m, doc, slot, b, part = 1) {
+  const g = m.geometry
+  if (g.userData.neutral) return g.userData.neutral
+  const a = g.attributes
+  const removed = b?.removed || []
+  const original = slot !== undefined
+  let solo, baked, key
+  if (original) {
+    const source = doc || cut(b.type).doc
+    const slices = source.chunks[slot].slices.map(([, n, , leaf]) => [n, leaf])
+    solo = soloBytes(packets[source.num][slot], slices, removed)
+    if (doc) baked = merge(a.frontLight.array, a.rearLight.array)
+    else write(g, solo)
+    key =
+      (doc ? 'studio-' : 'free-' + source.num + '-') +
+      slot +
+      (removed.length ? '-' + removed.join(',') : '')
+  } else {
+    if (g.userData.sheet) solo = g.userData.sheet
+    else patchStandard(m, part)
+    if (b && specimen(b.type)) {
+      const slices = specimen(b.type).parts.map((p) => [
+        p.normal.length / 4,
+        p.leaf,
+      ])
+      solo = soloBytes(packets.library[b.type - 6], slices, removed)
+      key = 'library-' + b.type + '-' + removed.join(',')
+      write(g, solo)
+    } else key = 'mesh-' + g.uuid
+  }
+  const source = {
+    key,
+    solo,
+    baked,
+    part,
+    opacity: m.material.opacity,
+    position: a.position.array,
+    normal: a.normal.array,
+    norm: a.normal.normalized ? 1 / 127 : 1,
+    color: a.color.array,
+    index: g.index.array,
+    kind: a.surfaceKind?.array,
+    transmission: g.userData.botanical ? transmission(g) : undefined,
+  }
+  if (solo && solo.length !== a.position.count * 6)
+    throw Error('光照数据与模型不一致')
+  if (!doc && solo) g.userData.lit = true
+  g.userData.neutral = source
+  return source
+}
+
+function inWorker(create) {
+  let run, outlets
+  self.onmessage = ({ data }) => {
+    if (data.inbox) {
+      data.inbox.onmessage = self.onmessage
+      return
+    }
+    if (data.outlets) {
+      outlets = data.outlets
+      self.postMessage({ started: true })
+      return
+    }
+    run ??= create(data.lane)
+    if (outlets) {
+      // Worker-to-worker transfers let the browser keep drawing while a new
+      // bouquet is unpacked. Each mesh is clustered once. Only the small
+      // common shadow cloud is cloned, all shading buffers move to one lane.
+      const parts = run({ ...data, split: outlets.length })
+      outlets.forEach((port, lane) => {
+        const sources = parts[lane]
+        const buffers = []
+        for (const part of sources)
+          for (const a of Object.values(part))
+            if (ArrayBuffer.isView(a) && a !== part.cloud)
+              buffers.push(a.buffer)
+        const send = () => port.postMessage({ ...data, sources, lane }, buffers)
+        // Stagger only speculative preparation. Changes made by the user
+        // should always go straight to every available lane.
+        if (
+          data.reference &&
+          !data.opening &&
+          !data.objects &&
+          outlets.length >= 10
+        )
+          setTimeout(send, lane * 12)
+        else send()
+      })
+      return
+    }
+    const offsets = []
+    const start = performance.now()
+    const result = run({ ...data, offsets })
+    self.postMessage(
+      { result, offsets, ms: performance.now() - start },
+      result.filter(Boolean).map((a) => a.buffer),
+    )
+  }
+}
+
+export function lightController(refresh, notify, live) {
+  const cores = navigator.hardwareConcurrency || 2
+  const memory = navigator.deviceMemory || 4
+  const lanes =
+    memory < 4
+      ? 1
+      : memory >= 8 && cores >= 48
+        ? 16
+        : memory >= 8 && cores >= 32
+          ? 10
+          : memory >= 8 && cores >= 16
+            ? 6
+            : cores >= 12
+              ? 4
+              : cores >= 6
+                ? 2
+                : 1
+  let workers = [],
+    splitter,
+    fallback,
+    busy = false,
+    pending = null,
+    idle,
+    generation = 0
+  let previous = null,
+    activeScene = null,
+    sources = new Set(),
+    reference = []
+  let resolve,
+    finished = Promise.resolve(),
+    status = 'ready',
+    milliseconds = 0
+  function report(s) {
+    status = s
+    notify?.(s)
+    if (s !== 'pending') {
+      resolve?.()
+      resolve = null
+    } else if (!resolve)
+      finished = new Promise((r) => {
+        resolve = r
+      })
+  }
+  function request(job) {
+    if (busy) {
+      pending = job
+      return
+    }
+    busy = true
+    const { p, targets, rev, prime } = job
+    const changes = activeScene !== p.scene
+    const message = { sources: [], opening: !!job.opening }
+    function add(g) {
+      if (sources.has(g.key)) return
+      sources.add(g.key)
+      message.sources.push(g)
+    }
+    if (changes) {
+      activeScene = p.scene
+      sources = new Set()
+      const doc = layout(p.scene),
+        rig = doc || layout(1)
+      message.rig = {
+        num: p.scene,
+        world: rig.world,
+        ev: rig.ev,
+        lights: rig.lights,
+      }
+      reference = []
+      if (doc) {
+        const given = new Map(targets.map((t) => [t.source.key, t.source]))
+        for (let i = 0; i < doc.chunks.length; i++) {
+          const key = 'studio-' + i
+          let g = given.get(key)
+          // Loading a saved edit may skip the original view altogether.
+          if (!g) {
+            const m = portraitMesh(doc, i)
+            g = prepare(m, doc, i)
+            m.geometry.dispose()
+            m.material.dispose()
+          }
+          add(g)
+          reference.push({ key })
+        }
+        message.reference = reference
+      }
+    }
+    if (!prime) {
+      message.objects = targets.map(({ source, matrix, clip }) => {
+        add(source)
+        return { key: source.key, matrix, clip }
+      })
+      sources = new Set([...reference, ...message.objects].map((r) => r.key))
+    }
+    const done = ({ result, ms }) => {
+      busy = false
+      if (rev === generation && !prime) {
+        const blend = !p.scene && live && targets.length && p.stems.length
+        const developing = []
+        for (let i = 0; i < targets.length; i++) {
+          const { mesh } = targets[i]
+          const prior = mesh.geometry.userData.lit
+          if (
+            blend &&
+            mesh.material.userData.dynamic &&
+            (!prior || mesh.geometry.userData.amount < 1)
+          )
+            developing.push([
+              mesh.geometry.userData,
+              mesh.geometry.userData.amount || 0,
+            ])
+          if (blend && prior) live.save(mesh.geometry)
+          write(mesh.geometry, result[i])
+          if (blend && !prior) live.save(mesh.geometry)
+          mesh.geometry.userData.lit = true
+        }
+        milliseconds = ms
+        const start = performance.now()
+        function present() {
+          if (rev !== generation) return
+          const t = blend ? Math.min(1, (performance.now() - start) / 92) : 1
+          const eased = t * t * (3 - 2 * t)
+          for (const [data, start] of developing)
+            data.amount = start + (1 - start) * eased
+          live?.present(eased)
+          refresh()
+          if (t === 1) report('ready')
+          else requestAnimationFrame(present)
+        }
+        present()
+      }
+      const next = pending
+      pending = null
+      if (next && next.rev === generation) request(next)
+    }
+    const local = () => {
+      try {
+        const t = performance.now()
+        fallback ??= makeTransport()
+        done({ result: fallback(message), ms: performance.now() - t })
+      } catch (e) {
+        busy = false
+        console.error(e)
+        report('failed')
+      }
+    }
+    if (!workers.length && !fallback) {
+      let url
+      try {
+        url = URL.createObjectURL(
+          new Blob(
+            ['(' + inWorker.toString() + ')(' + makeTransport.toString() + ')'],
+            { type: 'text/javascript' },
+          ),
+        )
+        if (lanes > 1) splitter = new Worker(url)
+        for (let i = 0; i < lanes; i++) workers.push(new Worker(url))
+        if (splitter) {
+          const outlets = workers.map((w) => {
+            const { port1, port2 } = new MessageChannel()
+            w.postMessage({ inbox: port1 }, [port1])
+            return port2
+          })
+          splitter.postMessage({ outlets }, outlets)
+        }
+      } catch {
+        splitter?.terminate()
+        splitter = null
+        for (const w of workers) w.terminate()
+        workers = []
+        fallback = makeTransport()
+      } finally {
+        if (url) URL.revokeObjectURL(url)
+      }
+    }
+    if (workers.length) {
+      const result = []
+      let remaining = workers.length,
+        ms = 0
+      function retry() {
+        if (!workers.length) return
+        splitter?.terminate()
+        splitter = null
+        for (const peer of workers) peer.terminate()
+        workers = []
+        fallback = makeTransport()
+        activeScene = null
+        busy = false
+        const next = pending || job
+        pending = null
+        if (next.rev === generation) request(next)
+      }
+      function fail(e) {
+        e.preventDefault()
+        retry()
+      }
+      const distribute = splitter && message.sources.length
+      workers.forEach((w, lane) => {
+        w.onerror = fail
+        w.onmessage = ({ data }) => {
+          data.result.forEach((bytes, i) => {
+            if (!bytes) return
+            const length = targets[i].source.position.length * 2
+            if (bytes.length === length) result[i] = bytes
+            else {
+              result[i] ??= new Uint8Array(length)
+              result[i].set(bytes, data.offsets[i] * 6)
+            }
+          })
+          ms = Math.max(ms, data.ms)
+          if (!--remaining) done({ result, ms })
+        }
+        if (!distribute)
+          w.postMessage({ ...message, lane: splitter ? lane : undefined })
+      })
+      if (distribute) {
+        splitter.onerror = fail
+        splitter.postMessage(message)
+      }
+    } else setTimeout(local, 0)
+  }
+  function update(state, p, targets, pristine, dragging) {
+    if (state === previous && !dragging) return
+    if (dragging && previous === null) return
+    previous = dragging ? null : state
+    const rev = ++generation
+    if (!dragging) clearTimeout(idle)
+    pending = null
+    if (dragging) {
+      report('pending')
+      return
+    }
+    if (pristine) {
+      for (const { mesh, source } of targets) {
+        if (mesh.geometry.userData.lit && source.baked) {
+          write(mesh.geometry, source.baked)
+          mesh.geometry.userData.lit = false
+        }
+      }
+      report('ready')
+      if (activeScene !== p.scene)
+        idle = setTimeout(() => request({ rev, p, targets, prime: true }), 0)
+    } else {
+      report('pending')
+      request({ rev, p, targets })
+    }
+  }
+  return {
+    preload(p, targets) {
+      if (lanes <= 1) return
+      request({ rev: generation, p, targets, prime: true, opening: true })
+      if (!splitter) return
+      // Hand over to the cluster worker before blocking on WebGL thumbnail
+      // readback. Wait only for worker startup, never for a lighting result.
+      return new Promise((resolve) => {
+        const timer = setTimeout(resolve, 120)
+        splitter.onmessage = () => {
+          clearTimeout(timer)
+          resolve()
+        }
+      })
+    },
+    update,
+    get milliseconds() {
+      return milliseconds
+    },
+    get status() {
+      return status
+    },
+    async settle() {
+      while (status === 'pending') await finished
+      if (status === 'failed') throw Error('无法更新光照')
+    },
+  }
+}
+
+export function target(mesh, source) {
+  mesh.updateWorldMatrix(true, false)
+  const planes = mesh.material.clippingPlanes
+  // Keep the scalar height for a vase or collar. An angled cut may coexist
+  // with that height, so send both world-space half-spaces to the workers.
+  let clip
+  if (planes?.length === 1 && planes[0].normal.y === 1)
+    clip = -planes[0].constant
+  else if (planes?.length)
+    clip = planes.flatMap(({ normal, constant }) => [
+      normal.x,
+      normal.y,
+      normal.z,
+      constant,
+    ])
+  return {
+    mesh,
+    source,
+    matrix: mesh.matrixWorld.toArray(),
+    clip,
+  }
+}
+export function standardLight(mesh, quality, kelvin) {
+  if (mesh.material.userData.tuning) return relight(mesh, quality, 1, kelvin)
+  const t = mesh.material.userData.dynamic
+  if (!t) return
+  t.received.value =
+    quality && mesh.geometry.userData.lit
+      ? (mesh.geometry.userData.amount ?? 1)
+      : 0
+  t.wash.value.set(
+    ...(kelvin === 3200
+      ? [1.18, 0.89, 0.61]
+      : kelvin === 6500
+        ? [0.79, 0.92, 1.13]
+        : [1, 1, 1]),
+  )
+}
+
+export function fittedWrap(p, doc) {
+  if (p.wrapShape === 'roll') return wrapper(p)
+  const free = !doc
+  doc ??= layout(1)
+  const set = sheets[doc.num],
+    group = new T.Group()
+  function sheet(name, color, mat) {
+    const { indices, light } = set[name]
+    const mesh = cutSheet(doc, indices, color, mat, name === 'ribbon')
+    const slices = indices.map((i) => [doc.chunks[0].slices[i][1], -1])
+    const solo = soloBytes(light, slices, [])
+    const g = mesh.geometry
+    if (free) {
+      g.translate(0, -collar(doc.num), 0)
+      g.scale(0.79, 0.79, 0.79)
+    }
+    write(g, solo)
+    g.userData.sheet = solo
+    group.add(mesh)
+    return mesh
+  }
+  const n = p.layers.length
+  p.layers.forEach(({ color, mat }, i) => {
+    const outer = i === n - 1
+    const m = sheet(n === 1 ? 'single' : outer ? 'outer' : 'inner', color, mat)
+    if (i > 0 && !outer) {
+      m.rotation.y = i * 0.135
+      m.position.y = 1.15 * i
+      m.position.z = -0.22 * i
+    }
+    m.renderOrder = i
+  })
+  if (p.ribbon === 1) sheet('ribbon', p.silk, 0)
+  if (p.ribbon === 2) {
+    const cotton = wrapper({ ...p, layers: [] })
+    group.add(cotton)
+  }
+  return group
+}

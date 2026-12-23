@@ -1,0 +1,205 @@
+/* Keep the photo picker compact in the shelf. The New dialog has room
+   for full titles and counts. */
+#left #tabs {
+  margin-bottom: 12px;
+}
+.shelfTitle,
+.starter,
+.shelfEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shelfTitle button,
+.shelfEmpty button {
+  font-size: 12px;
+  color: var(--accent);
+  padding: 8px 2px;
+  gap: 2px;
+}
+#library .gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#library .sample {
+  padding: 4px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+#library .sample img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+#library .sample small,
+#cards:has(.shelfEmpty) + .libraryHint {
+  display: none;
+}
+.shelfSource {
+  display: block;
+  margin: 8px 0 12px;
+}
+.starter {
+  width: 100%;
+  padding: 9px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.starter[data-act^='repeat:'] {
+  background: var(--surface);
+}
+.starter small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.starter i {
+  display: flex;
+  margin-left: auto;
+}
+.starter img {
+  width: 22px;
+  height: 36px;
+  object-fit: contain;
+}
+.starter img:only-child {
+  width: 40px;
+}
+.starter img + img {
+  margin-left: -6px;
+}
+.shelfFilters {
+  background: var(--paper);
+  padding: 3px 0 10px;
+}
+#roles {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+  margin-bottom: 8px;
+}
+#roles button,
+#sources button {
+  flex: 1;
+  font-size: 13px;
+  color: var(--secondary);
+  padding: 6px 1px;
+  border-radius: 7px;
+}
+#roles [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--raised);
+  font-weight: 600;
+  box-shadow: 0 1px 4px var(--shadow);
+}
+#sources {
+  padding: 0;
+  background: transparent;
+  margin: -3px 0 6px;
+}
+#sources button {
+  color: var(--muted);
+  font-size: 12px;
+}
+#sources [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+  font-weight: 600;
+}
+#library .shelfFilters .search {
+  display: flex;
+  margin: 0;
+  padding: 8px;
+}
+.shelfEmpty {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--muted);
+}
+#library .card span {
+  white-space: normal;
+  line-height: 1.5;
+}
+@media (min-width: 901px) {
+  .shelfFilters {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+  #library .card img {
+    height: clamp(72px, 10vh, 106px);
+  }
+}
+@media (max-width: 900px) {
+  /* On phones these same two tabs are already in the bottom toolbar. */
+  #left:has(.shelfFilters) #tabs {
+    display: none;
+  }
+  #library {
+    padding-top: 6px;
+  }
+  #library .sample {
+    padding: 2px;
+    gap: 1px;
+    flex-direction: row;
+    justify-content: center;
+    font-size: 11px;
+  }
+  #library .sample img {
+    width: 34px;
+    height: 45px;
+  }
+  .shelfSource {
+    margin: 4px 0;
+  }
+  .starter {
+    margin-bottom: 4px;
+    padding: 6px 12px;
+  }
+  .starter span {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .shelfFilters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding-bottom: 7px;
+  }
+  #roles {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #sources {
+    grid-column: 1;
+    margin: 0;
+    gap: 0;
+  }
+  #sources button {
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+  #library .shelfFilters .search {
+    grid-column: span 2;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  #library .shelfFilters #sources + .search {
+    grid-column: 2;
+  }
+  #cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(28%, 87px), 1fr));
+  }
+  #library .card {
+    max-width: 130px;
+  }
+}

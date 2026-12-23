@@ -17,3 +17,10 @@ FloraFold.html
 .DS_Store
 .idea/
 .vscode/
+*.bouquet.json
+studio/assets/
+*.blend[0-9]*
+*.psd
+*.npz
+*.npy
+__pycache__/

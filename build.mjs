@@ -1,45 +1,109 @@
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
-const read = (path) => readFile(path, 'utf8')
-const {
-  outputFiles: [js],
-  metafile,
-} = await build({
-  entryPoints: ['src/app.js'],
-  format: 'iife',
-  bundle: true,
-  minify: true,
-  write: false,
-  metafile: true,
-  loader: { '.webp': 'dataurl' },
-  legalComments: 'none',
-  target: 'es2020',
-})
-// Pages serves every file in docs. Keep its contents and the bundle's
-// dependencies limited to reviewed, redistributable inputs.
-for (const name of Object.keys(metafile.inputs)) {
-  if (
-    !/^(?:src\/[\w-]+\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp)$/.test(
-      name,
+import { createHash } from 'node:crypto'
+const read = (file) => readFile(file, 'utf8')
+const license =
+  '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->'
+const allowed = new Set([
+  '.nojekyll',
+  'design.md',
+  'index.html',
+  'classic.html',
+  'flowers.js',
+])
+for (const f of await readdir('docs', { withFileTypes: true }))
+  if (!f.isFile() || !allowed.has(f.name))
+    throw Error('Review unexpected Pages file: ' + f.name)
+
+async function compile(entry) {
+  const {
+    outputFiles: [js],
+    metafile,
+  } = await build({
+    entryPoints: [entry],
+    format: 'iife',
+    bundle: true,
+    minify: true,
+    write: false,
+    metafile: true,
+    loader: { '.webp': 'dataurl' },
+    legalComments: 'none',
+    target: 'es2020',
+    plugins: [
+      {
+        name: 'separate-studio-pack',
+        setup(builder) {
+          builder.onLoad({ filter: /\/docs\/flowers\.js$/ }, () => ({
+            contents: '',
+          }))
+        },
+      },
+    ],
+  })
+  for (const name of Object.keys(metafile.inputs)) {
+    if (
+      !/^(?:(?:studio\/)?src\/[\w-]+\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
+        name,
+      )
     )
-  )
-    throw Error('Unexpected public build input: ' + name)
+      throw Error('Unexpected build dependency: ' + name)
+  }
+  return js.text.replaceAll('</script', '<\\/script')
 }
-const style = await read('src/style.css')
-const page = (await read('src/page.html'))
-  .replace('/*style*/', () => style)
-  .replace('/*bundle*/', () => js.text.replaceAll('</script', '<\\/script'))
-await mkdir('docs', { recursive: true })
-for (const file of await readdir('docs', { withFileTypes: true })) {
-  if (
-    !file.isFile() ||
-    !['.nojekyll', 'design.md', 'index.html'].includes(file.name)
+
+const classicStyle = await read('src/style.css')
+const classic = (await read('src/page.html')).replace(
+  '/*style*/',
+  () => classicStyle,
+)
+const script = await compile('src/app.js')
+const light = classic.replace('/*bundle*/', () => script) + license
+const pack = await read('docs/flowers.js')
+const hash = createHash('sha256').update(pack).digest('hex').slice(0, 16)
+if (
+  Buffer.byteLength(pack) > 42_000_000 ||
+  !pack.startsWith('globalThis.FloraFoldPack=') ||
+  /<\/script|file:\/\/|\/home\/|\.blend\b|https?:\/\//i.test(pack)
+)
+  throw Error('Review asset payload')
+const app = await compile('studio/src/app.js')
+const css = (
+  await Promise.all(
+    ['style', 'compass', 'shelf'].map((n) => read('studio/src/' + n + '.css')),
   )
-    throw Error('Review unexpected Pages file: ' + file.name)
-}
-if (Buffer.byteLength(page) > 1500000)
-  throw Error('Review the size and embedded assets of the public page')
-await writeFile(
-  'docs/index.html',
-  page + '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->',
+).join('\n')
+const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')
+const shell = (await read('studio/src/page.html'))
+  .replace('/*style*/', () => css)
+  .replace('/*cover*/', () => cover)
+const web =
+  shell.replace(
+    '/*startup*/',
+    () => `
+if (/^#(spring|meadow|peach)$/.test(location.hash)) {
+  location.replace('./classic.html' + location.hash)
+} else {
+  const bundle = document.createElement('script')
+  const failure = () => document.getElementById('bootMessage').textContent =
+    '花材未能加载。请刷新重试，离线使用请保留同目录的 flowers.js。'
+  bundle.src = './flowers.js?v=${hash}'
+  bundle.onerror = failure
+  bundle.onload = () => {
+    if (!globalThis.FloraFoldPack) { return failure() }
+    ${app}
+  }
+  document.head.append(bundle)
+}`,
+  ) + license
+if (Math.max(Buffer.byteLength(light), Buffer.byteLength(web)) > 1_500_000)
+  throw Error('Review shell size')
+await writeFile('docs/classic.html', light)
+await writeFile('docs/index.html', web)
+await mkdir('dist', { recursive: true })
+const offline = shell
+  .replace('<a href="./classic.html">打开轻量版</a>', '')
+  .replace('/*startup*/', () => pack + app)
+await writeFile('dist/FloraFold.html', offline + license)
+console.log(
+  'FloraFold · docs/index.html + flowers.js · docs/classic.html · dist/FloraFold.html',
 )

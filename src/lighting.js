@@ -14,7 +14,7 @@ function write(g, values) {
   }
   a.needsUpdate = b.needsUpdate = true
 }
-function patchStandard(m, part) {
+export function patchStandard(m, part) {
   const mat = m.material,
     g = m.geometry
   for (const k of ['frontLight', 'rearLight']) {

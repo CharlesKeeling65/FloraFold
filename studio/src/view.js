@@ -1,0 +1,655 @@
+import {
+  lightController,
+  prepare,
+  target,
+  standardLight,
+  fittedWrap,
+} from './lighting.js'
+import { motion } from './motion.js'
+import { liveLight } from './live.js'
+import { stemGesture, worldHit } from './gesture.js'
+import { layout, cut, formats, collar } from './arrangements.js'
+import { align } from './capture.js'
+import { portraitMesh, relight, trimPlane } from './portrait.js'
+import { autofocus } from './autofocus.js'
+import { selection } from './selection.js'
+import { specimen } from './models.js'
+import * as T from 'three'
+import { optics } from './optics.js'
+import { sprig, vase, pose } from './garden.js'
+import { flowers, branch, initial } from './state.js'
+const rad = Math.PI / 180
+export async function studio(canvas, notify, initialDoc, showFocus) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    powerPreference: 'high-performance',
+    antialias: true,
+    preserveDrawingBuffer: true,
+    alpha: true,
+  })
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(26, 1, 0.5, 500)
+  const key = new T.DirectionalLight(0xfffdfa, 3.2)
+  key.position.set(-40, 72, 45)
+  const fill = new T.HemisphereLight(0xf5faff, 0xdce8ff, 1.77)
+  const rim = new T.DirectionalLight(0xfff7ed, 1.53)
+  rim.position.set(50, 40, -33)
+  scene.add(key, fill, rim)
+  const meshMap = new Map(),
+    selector = selection(renderer, canvas)
+  const af = autofocus(canvas, cam, meshMap, selector)
+  let holder,
+    last,
+    selected,
+    stamp = ''
+  function dispose(o) {
+    scene.remove(o)
+    o.traverse((m) => {
+      if (m.isMesh) {
+        m.geometry.dispose()
+        m.material.dispose()
+      }
+    })
+  }
+  const gl = renderer.getContext()
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const backend = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''
+  const software = /swiftshader|llvmpipe|software|lavapipe/i.test(backend)
+  const hardware =
+    /NVIDIA|Radeon|Apple M\d|Arc\(TM\)/i.test(backend) && !software
+  const live = hardware ? liveLight() : null
+  const lighting = lightController(
+    () => {
+      relit = true
+      if (last && !active) draw(last, selected)
+    },
+    (status) => {
+      if (status === 'ready' && last && !last.scene) {
+        origin.clear()
+        for (const [id, m] of meshMap) origin.set(id, m.matrixWorld.clone())
+      }
+      notify(status)
+    },
+    live,
+  )
+  let enhanced = true,
+    relit = false,
+    active = false,
+    lastContent = '',
+    lastQuality
+  // Decode the opening scene only once and overlap the lighting workers with
+  // thumbnail creation and GPU pipeline compilation on first load.
+  const seed = []
+  if (initialDoc) {
+    const targets = initialDoc.chunks.map((_, slot) => {
+      const mesh = portraitMesh(initialDoc, slot)
+      seed.push(mesh)
+      return { source: prepare(mesh, initialDoc, slot) }
+    })
+    await lighting.preload({ scene: initialDoc.num }, targets)
+  }
+  const thumbs = flowers.slice(0, 9).map((_, type) => {
+    const m = sprig(branch(2, type), true)
+    scene.add(m)
+    const height = flowers[type][2] - [0, 0, -2, -2, 6, 7, 1, 0.8, 6][type]
+    cam.position.set(0, height + 8, 38)
+    cam.lookAt(
+      type === 5 ? 1 : type === 6 ? -1 : 0,
+      height,
+      [0, 0, 0, 0, 0, 0, -7, -3, -4][type],
+    )
+    cam.aspect = 1.24
+    cam.fov = [20, 19, 18, 21, 27, 27, 17, 17, 29][type]
+    cam.updateProjectionMatrix()
+    renderer.setSize(210, 170, false)
+    renderer.render(scene, cam)
+    const src = canvas.toDataURL('image/png')
+    dispose(m)
+    return src
+  })
+  const paint = optics(renderer, selector.texture)
+  const bottle = [new T.Plane(new T.Vector3(0, 1, 0), 0.08)]
+  const neckClip = [new T.Plane(new T.Vector3(0, 1, 0), 1.5)]
+  const paper = [new T.Plane(new T.Vector3(0, 1, 0), -2)]
+  renderer.localClippingEnabled = true
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  key.castShadow = true
+  key.shadow.mapSize.set(2048, 2048)
+  Object.assign(key.shadow.camera, {
+    left: -42,
+    right: 42,
+    top: 42,
+    bottom: -42,
+    near: 1,
+    far: 190,
+  })
+  key.shadow.bias = -0.00015
+  key.shadow.normalBias = 0.045
+  key.shadow.intensity = 0.7
+  const pad = document.createElement('canvas')
+  pad.width = pad.height = 256
+  const ctx = pad.getContext('2d'),
+    grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
+  for (const [at, c] of [
+    [0, 0.8],
+    [0.25, 0.43],
+    [0.56, 0.16],
+    [1, 0],
+  ])
+    grad.addColorStop(at, 'rgba(74,54,33,' + c + ')')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, 256, 256)
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(53, 34),
+    new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(pad),
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.set(3, -17.03, 0)
+  const contact = shadow.clone()
+  contact.position.set(0, -17.02, 1.2)
+  contact.scale.set(0.36, 0.51, 1)
+  const floor = new T.Group()
+  floor.add(shadow, contact)
+  scene.add(floor)
+  let lastGeometry = ''
+  renderer.shadowMap.autoUpdate = false
+  const origin = new Map()
+  let shown = null,
+    needsPick = false
+  canvas.dataset.backend = backend
+  const gpu = document.getElementById('renderer')
+  if (gpu) {
+    gpu.textContent = software
+      ? '软件渲染'
+      : backend.match(/Quadro [\w-]+|(?:RTX|GTX) [\w-]+/i)?.[0] ||
+        (hardware ? 'GPU 加速' : 'WebGL 2')
+    gpu.title = backend
+  }
+  const preview = motion(renderer, software)
+  const motionPixels = software ? 520000 : 1024000
+  let warmed = false,
+    cacheOnRest = false
+  // Retain a single program owner for each blank-work variant. Three drops
+  // a program when its last material is disposed (e.g. switching paper).
+  const variants = []
+  function warmFree(c, d) {
+    const p = initial(true)
+    const stem = portraitMesh(layout(1), 4)
+    stem.material.clippingPlanes = neckClip
+    stem.material.clipShadows = true
+    prepare(stem, null, 4, branch(1, 12))
+    const samples = [
+      stem,
+      fittedWrap(p, null),
+      fittedWrap({ ...p, wrapShape: 'roll' }, null),
+    ]
+    for (const obj of samples) {
+      obj.traverse((m) => {
+        if (!m.isMesh) return
+        if (m !== stem) prepare(m, null, undefined, null, 3)
+        live.attach(m)
+        variants.push(m.material)
+      })
+      scene.add(obj)
+    }
+    try {
+      renderer.shadowMap.needsUpdate = true
+      paint(scene, cam, c, 1, d, true, true, null)
+    } finally {
+      scene.remove(...samples)
+      for (const obj of samples) obj.traverse((m) => m.geometry?.dispose())
+      renderer.shadowMap.needsUpdate = true
+    }
+  }
+
+  function draw(p, id, square = 0, quality = enhanced, fast = false) {
+    active = fast
+    enhanced = quality
+    const doc = layout(p.scene)
+    const continuous = !doc && hardware
+    const moving = continuous && fast === 'branch' && id != null
+    const original = doc && p.hand && p.originalWrap
+    const aspect = doc ? 0.75 : 1
+    if (!square) {
+      last = p
+      selected = id
+    }
+    const { camera: c } = p
+    let w = square * aspect || canvas.clientWidth,
+      h = square || canvas.clientHeight
+    if (!h || !w) return
+    const content = JSON.stringify([
+      p.scene,
+      p.hand,
+      p.originalWrap,
+      p.wrapShape,
+      p.hand && !p.originalWrap ? [p.layers, p.ribbon, p.silk] : null,
+      p.stems,
+    ])
+    const hold =
+      !hardware &&
+      !fast &&
+      !square &&
+      shown === content &&
+      lighting.status === 'pending'
+    const d = square
+      ? 1
+      : (fast && !continuous) || hold
+        ? Math.min(1.35, devicePixelRatio, Math.sqrt(motionPixels / (w * h)))
+        : Math.min(1.65, devicePixelRatio)
+    if (
+      canvas.width !== Math.floor(w * d) ||
+      canvas.height !== Math.floor(h * d)
+    )
+      renderer.setSize(w * d, h * d, false)
+    const framing = canvas.classList.contains('shooting')
+    // Both export buttons must meter the same complete photograph.
+    const metering = framing || c.focusMode === 'group'
+    const center = 8.6 + c.lift
+    const fit = Math.min(1, w / h / aspect)
+    const framedGate = Math.min(
+      fit,
+      Math.max(0.48, (h - (window.innerWidth <= 900 ? 116 : 158)) / h),
+    )
+
+    let gate
+    if (doc) {
+      gate = square
+        ? 1
+        : metering
+          ? framedGate
+          : Math.min(fit, Math.max(0.48, (h - (h < 550 ? 108 : 158)) / h))
+      align(cam, doc, c, w / h, gate)
+    } else {
+      const a = c.yaw * rad,
+        t = c.pitch * rad,
+        dist = 138 / c.zoom,
+        factor = square
+          ? 1
+          : metering
+            ? framedGate
+            : Math.min(h < 550 ? 0.79 : h < 750 ? 0.93 : 1, (w / h) * 1.18)
+      cam.aspect = w / h
+      cam.fov = (2 * Math.atan(12 / c.lens / factor)) / rad
+      cam.position.set(
+        dist * Math.sin(a) * Math.cos(t),
+        center + dist * Math.sin(t),
+        dist * Math.cos(a) * Math.cos(t),
+      )
+      cam.lookAt(0, center, 0)
+      cam.updateProjectionMatrix()
+      gate = factor
+    }
+    if (!square) {
+      const crop = h * gate
+      canvas.parentNode.style.setProperty('--crop', crop + 'px')
+      canvas.parentNode.style.setProperty('--crop-width', crop * aspect + 'px')
+    }
+    key.color.set({ 3200: 0xffbf83, 5500: 0xfffdfa, 6500: 0xc5e0ff }[c.light])
+    key.intensity = quality && !doc ? 3.05 : 3.2
+    fill.intensity = quality && !doc ? 1.55 : 1.77
+    rim.intensity = quality && !doc ? 1.26 : 1.53
+
+    floor.visible = !p.hand
+    const tag = original
+      ? 'original' + doc.num
+      : p.hand
+        ? JSON.stringify([p.scene, p.wrapShape, p.layers, p.ribbon, p.silk])
+        : 'vase'
+    if (tag !== stamp) {
+      if (holder) dispose(holder)
+      holder = original
+        ? seed[0] || portraitMesh(doc, 0)
+        : p.hand
+          ? fittedWrap(p, doc)
+          : vase()
+      // Stable draw order also when undo recreates the holder after the stems.
+      if (original) holder.renderOrder = -1
+      scene.add(holder)
+      stamp = tag
+    }
+    for (const [i, m] of meshMap)
+      if (!p.stems.some((b) => b.id === i)) {
+        dispose(m)
+        meshMap.delete(i)
+      }
+    const heads = [],
+      focusHeads = []
+    const targets = []
+    const moved = content !== lastContent
+    const dragging = fast === 'branch' && id != null && meshMap.has(id)
+    const previewing =
+      !continuous &&
+      fast &&
+      (dragging || !moved) &&
+      !(framing && c.focus && fast === 'camera')
+    const edited =
+      doc &&
+      (!original ||
+        p.stems.length !== doc.stems.length ||
+        p.stems.some(
+          (b, i) =>
+            b.type !== doc.stems[i]?.type ||
+            b.tilt ||
+            b.spin ||
+            b.cut ||
+            b.depth !== 10 ||
+            b.removed.length ||
+            b.x ||
+            b.z,
+        ))
+    if (original) {
+      const source = prepare(holder, doc, 0)
+      relight(holder, quality, 1, c.light)
+      if (!previewing) targets.push(target(holder, source))
+    } else
+      holder.traverse((m) => {
+        if (!m.isMesh) return
+        const part = p.hand ? (m.material.roughness < 0.4 ? 4 : 3) : 5
+        const source = prepare(m, doc, undefined, null, part)
+        if (continuous) live.attach(m)
+        standardLight(m, quality, c.light)
+        if (!previewing) targets.push(target(m, source))
+      })
+
+    for (const [order, b] of p.stems.entries()) {
+      let m = meshMap.get(b.id)
+      const hash = [
+        p.scene,
+        cut(b.type) || specimen(b.type) ? 0 : b.cut,
+        b.type,
+        b.petals?.color,
+        b.petals?.scale,
+        ...b.removed,
+      ].join('/')
+      if (m?.userData.hash !== hash) {
+        if (m) dispose(m)
+        origin.delete(b.id)
+        m = seed[cut(b.type)?.slot] || sprig(b)
+        preview.prime(m)
+        m.userData = { id: b.id, hash }
+        meshMap.set(b.id, m)
+        scene.add(m)
+      }
+      m.renderOrder = order + 2
+      const authored = cut(b.type)
+      m.material.clippingPlanes =
+        authored && original
+          ? null
+          : !doc && (!p.hand || p.layers.length)
+            ? neckClip
+            : p.hand
+              ? p.layers.length
+                ? paper
+                : null
+              : bottle
+      m.userData.pivot = pose(b, m, p.hand, p.scene)
+      if (m.material.userData.soft)
+        m.material.userData.soft.value = Number(quality)
+      if (!authored && doc && p.hand) {
+        // The imported paper collar sits above the base of the original stems.
+        const neck = collar(doc.num)
+        m.position.y += neck
+        m.userData.pivot.y += neck
+        m.material.clippingPlanes = [
+          new T.Plane(new T.Vector3(0, 1, 0), -neck + 1),
+        ]
+      }
+      if (b.cut && authored && !doc)
+        m.material.clippingPlanes = [
+          ...(m.material.clippingPlanes || []),
+          trimPlane(b, m),
+        ]
+      if (b.cut && specimen(b.type)) {
+        const axis = new T.Vector3(0, 1, 0).applyQuaternion(m.quaternion)
+        const bottom = new T.Plane(axis, -axis.dot(m.position) - b.cut)
+        m.material.clippingPlanes = [
+          ...(m.material.clippingPlanes || []),
+          bottom,
+        ]
+        m.material.clipShadows = true
+      }
+      m.material.clipShadows = !!m.material.clippingPlanes
+      const source = prepare(m, doc, authored?.slot, b)
+      if (continuous) live.attach(m)
+      if (!previewing) targets.push(target(m, source))
+      if (moving && id === b.id) live.move(m, preview.prime(m), origin.get(id))
+      if (authored) {
+        relight(m, quality, previewing && b.id === id ? 0.9 : 1, c.light)
+        for (const pos of authored.heads)
+          heads.push([
+            b.id,
+            m.localToWorld(new T.Vector3(...pos)),
+            2.6 * m.scale.x,
+          ])
+        continue
+      }
+      standardLight(m, quality, c.light)
+      if (specimen(b.type)) {
+        for (const pos of specimen(b.type).heads)
+          heads.push([
+            b.id,
+            m.localToWorld(new T.Vector3(...pos)),
+            flowers[b.type][3],
+          ])
+        continue
+      }
+      const h = flowers[b.type][2] - b.cut
+      const head = m.localToWorld(new T.Vector3(0, h, 0))
+      for (const pos of m.geometry.userData.focusHeads)
+        focusHeads.push([b.id, m.localToWorld(pos.clone()), flowers[b.type][3]])
+      if (b.type !== 5) heads.push([b.id, head, flowers[b.type][3]])
+    }
+    seed.length = 0
+    if (previewing) {
+      shown = dragging ? content : null
+      if (dragging) lighting.update(content, p, [], false, true)
+      preview.render(
+        scene,
+        cam,
+        c,
+        dragging ? meshMap.get(id) : null,
+        doc,
+        quality,
+        origin.get(id),
+      )
+      lastGeometry = ''
+      return false
+    }
+    shown = null
+    active = false
+    if (!square) {
+      if (doc) live?.present(1)
+      lighting.update(content, p, targets, !!doc && !edited, moving)
+      if (!continuous) {
+        origin.clear()
+        for (const [id, m] of meshMap) origin.set(id, m.matrixWorld.clone())
+      } else {
+        for (const [id, m] of meshMap) {
+          if (!origin.has(id)) origin.set(id, m.matrixWorld.clone())
+        }
+        for (const id of origin.keys()) if (!meshMap.has(id)) origin.delete(id)
+      }
+      if (moved || quality !== lastQuality)
+        renderer.shadowMap.needsUpdate = true
+      lastContent = content
+      lastQuality = quality
+      // Software keeps the composited drag visible until lighting finishes.
+      // On discrete GPUs restore full optics and the pick mask immediately.
+      if (hold && lighting.status === 'pending') {
+        needsPick = true
+        return false
+      }
+    }
+    preview.reset()
+    const geometry = JSON.stringify([
+      content,
+      c.lift,
+      gate,
+      quality,
+      p.scene,
+      c.pitch,
+      c.yaw,
+      c.zoom,
+      c.lens,
+      canvas.width,
+      canvas.height,
+    ])
+    const changed = square || geometry !== lastGeometry
+    if (!square && changed) {
+      selector.draw(scene, cam, meshMap, floor, hardware && !fast)
+      cacheOnRest = fast && hardware
+      needsPick = false
+      lastGeometry = geometry
+    }
+    if (!square && !fast && cacheOnRest) {
+      selector.cache()
+      cacheOnRest = false
+    }
+    if (square) lastGeometry = ''
+    // A photograph uses the exact focus/aperture already evaluated at rest.
+    // Its different drawing-buffer size must not select another surface.
+    cam.updateMatrixWorld()
+    const candidates = heads
+      .filter(([id]) => !meshMap.get(id).geometry.userData.focusHeads)
+      .concat(focusHeads)
+    const opticsCamera = square
+      ? af.info?.camera || c
+      : af.update(p, candidates, gate, doc, geometry, fast, framing)
+    const slot = square ? 0 : selector.slot(id)
+    renderer.setClearColor(0, 0)
+    // Prime selection and movement with initialized shadow maps. The last
+    // post-processing pass presents the actual selection in the same task.
+    let shaded = false
+    if (continuous && !variants.length && !square && !p.stems.length)
+      warmFree(c, d)
+    if (hardware && !warmed && !square && doc && original && quality) {
+      const stem = meshMap.values().next().value
+      if (stem?.material.userData.tuning) {
+        warmed = true
+        paint(scene, cam, c, 1, d, true, quality, doc)
+        shaded = true
+        preview.render(scene, cam, c, stem, doc, quality, stem.matrixWorld)
+        preview.reset()
+      }
+    }
+    paint(
+      scene,
+      cam,
+      opticsCamera,
+      slot,
+      d,
+      !shaded && (changed || relit),
+      quality,
+      doc,
+    )
+    if (!square && framing) showFocus?.(af.info)
+    relit = false
+    return heads.some(([i, v, r]) =>
+      heads.some(([j, u, s]) => i < j && v.distanceTo(u) < 0.56 * (r + s)),
+    )
+  }
+  const observer = new ResizeObserver(() => last && draw(last, selected))
+  observer.observe(canvas)
+  return {
+    draw,
+    focus: af,
+    placement(b, p, e) {
+      const rect = canvas.getBoundingClientRect()
+      const m = sprig(b)
+      b.tilt = 0
+      const pivot = pose(b, m, p.hand, p.scene)
+      if (p.scene && p.hand) {
+        const y = collar(p.scene)
+        m.position.y += y
+        pivot.y += y
+      }
+      const hit = m.localToWorld(preview.prime(m).center.clone())
+      const loc = hit.clone().project(cam)
+      const aim = stemGesture({
+        camera: cam,
+        rect,
+        branch: b,
+        hit,
+        pivot,
+        scene: p.scene,
+        mode: p.camera.pitch > 47 ? 'tilt' : 'move',
+      })
+      dispose(m)
+      return aim(
+        e.clientX - rect.left - ((loc.x + 1) * rect.width) / 2,
+        e.clientY - rect.top - ((1 - loc.y) * rect.height) / 2,
+      )
+    },
+    grip(e, b, mode) {
+      const rect = canvas.getBoundingClientRect()
+      const hit = worldHit(
+        cam,
+        rect,
+        e.clientX,
+        e.clientY,
+        selector.pick(e, true),
+      )
+      return stemGesture({
+        camera: cam,
+        rect,
+        branch: b,
+        hit,
+        pivot: meshMap.get(b.id).userData.pivot,
+        scene: last.scene,
+        hand: last.hand,
+        mode,
+      })
+    },
+    beginDrag(id) {
+      if (
+        !hardware ||
+        active ||
+        lighting.status !== 'ready' ||
+        !last?.scene ||
+        canvas.width * canvas.height > motionPixels
+      )
+        return
+      const mesh = meshMap.get(id)
+      if (mesh)
+        preview.render(
+          scene,
+          cam,
+          last.camera,
+          mesh,
+          layout(last.scene),
+          enhanced,
+          origin.get(id),
+          true,
+        )
+    },
+    pick: (e, focus) => {
+      if (needsPick) {
+        selector.draw(scene, cam, meshMap, floor, hardware)
+        needsPick = false
+      }
+      return selector.pick(e, focus)
+    },
+    thumbs,
+    settle: () => lighting.settle(),
+    get lighting() {
+      return lighting.status
+    },
+    get computeTime() {
+      return lighting.milliseconds
+    },
+    snapshot: (size = formats(last)[1]) => {
+      try {
+        draw(last, selected, size)
+        return canvas.toDataURL('image/png')
+      } finally {
+        draw(last, selected)
+      }
+    },
+  }
+}

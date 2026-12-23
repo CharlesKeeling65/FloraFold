@@ -1,0 +1,11 @@
+{
+  "format": "FloraFold/Arrangement/1",
+  "title": "初夏 · 三枝",
+  "hand": false,
+  "stems": [
+    { "asset": "F1-Y1", "tilt": 22, "az": -12, "spin": 16, "depth": 9 },
+    { "asset": "F1-D1", "tilt": 16, "az": -122, "spin": 10, "depth": 10 },
+    { "asset": "B05", "tilt": 31, "az": 102, "spin": -41, "depth": 9 }
+  ],
+  "camera": { "pitch": 9, "bg": "#d2cec5", "light": 5500 }
+}
