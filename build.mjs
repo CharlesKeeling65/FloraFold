@@ -11,9 +11,22 @@ const allowed = new Set([
   'classic.html',
   'flowers.js',
 ])
-for (const f of await readdir('docs', { withFileTypes: true }))
-  if (!f.isFile() || !allowed.has(f.name))
+const demos = new Set([
+  'index.html',
+  ...[1, 4, 5].flatMap((n) =>
+    ['html', 'mp4', 'png'].map((ext) => n + '.' + ext),
+  ),
+])
+for (const f of await readdir('docs', { withFileTypes: true })) {
+  if (f.name === 'gifts' && f.isDirectory()) {
+    for (const page of await readdir('docs/gifts', { withFileTypes: true })) {
+      if (!page.isFile() || !demos.delete(page.name))
+        throw Error('Review unexpected gift file: ' + page.name)
+    }
+    if (demos.size) throw Error('Missing gift samples: ' + [...demos])
+  } else if (!f.isFile() || !allowed.has(f.name))
     throw Error('Review unexpected Pages file: ' + f.name)
+}
 
 async function compile(entry) {
   const {
@@ -73,7 +86,20 @@ const css = (
   )
 ).join('\n')
 const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')
+const player = await read('studio/src/gift-player.js')
+const letterStyle = await read('studio/src/gift.css')
+if (/<\/script/i.test(player + letterStyle))
+  throw Error('Invalid embedded card source')
 const shell = (await read('studio/src/page.html'))
+  .replace(
+    '</head>',
+    () =>
+      '<script id="fg-player">' +
+      player +
+      '</script><script type="text/plain" id="fg-css">' +
+      letterStyle +
+      '</script></head>',
+  )
   .replace('/*style*/', () => css)
   .replace('/*cover*/', () => cover)
 const web =

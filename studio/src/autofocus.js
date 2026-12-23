@@ -272,6 +272,9 @@ export function autofocus(canvas, cam, meshes, selector) {
       const clip = mesh.material.clippingPlanes?.at(-1)
       return !clip || clip.distanceToPoint(point) >= -0.01
     },
+    get samples() {
+      return samples
+    },
     get info() {
       return info
     },

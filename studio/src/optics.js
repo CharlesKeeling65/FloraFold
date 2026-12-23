@@ -21,6 +21,7 @@ export function optics(renderer, mask) {
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const uniforms = {
     enhanced: { value: 1 },
+    isolate: { value: false },
     matte: { value: new T.Color() },
     apertureBlades: { value: 9 },
     colorMap: { value: buffer.texture },
@@ -42,6 +43,7 @@ export function optics(renderer, mask) {
  uniform sampler2D colorMap,depthMap,mask;
  uniform vec2 size;
  uniform float enhanced,apertureBlades;
+ uniform bool isolate;
  uniform vec3 matte;
  ${T.ShaderChunk.tonemapping_pars_fragment}
  uniform float focus,scale,gain,grain,slot,pixelRatio;
@@ -105,7 +107,7 @@ export function optics(renderer, mask) {
   if(enhanced>.5)col=NeutralToneMapping(col*gain);
   else col=develop(col*gain*(1.-.22*dot(off,off)));
   col+=(hash(gl_FragCoord.xy)-.5)*grain*sqrt(col);
-  col=mix(matte,col,coverage);
+  if(!isolate)col=mix(matte,col,coverage);
   if(slot>0.){
     float mid=matchBranch(coord), edge=0.;
     for(int i=0;i<12;i++){
@@ -115,18 +117,32 @@ export function optics(renderer, mask) {
     }
     col=mix(col,mid>.5?vec3(.89,.97,1.):vec3(.005,.24,1.),edge*(mid>.5?.70:.96));
   }
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(col,isolate?clamp(coverage,0.,1.):1.);
   #include <colorspace_fragment>
+  // The WebGL canvas is premultiplied. Preserve antialiasing and the
+  // optical coverage of defocused edges without baking the background.
+  if(isolate)gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,1.)*gl_FragColor.a;
  }`,
   })
   post.add(new T.Mesh(new T.PlaneGeometry(2, 2), shader))
   uniforms.toneMappingExposure = { value: 1 }
   let lastLight
-  return function paint(scene, cam, c, slot, ratio, changed, quality, doc) {
+  return function paint(
+    scene,
+    cam,
+    c,
+    slot,
+    ratio,
+    changed,
+    quality,
+    doc,
+    isolate = false,
+  ) {
     renderer.getDrawingBufferSize(uniforms.size.value)
     const { x, y } = uniforms.size.value
     buffer.setSize(x, y)
     uniforms.matte.value.set(c.bg)
+    uniforms.isolate.value = isolate
     uniforms.enhanced.value = Number(quality)
     uniforms.apertureBlades.value = doc?.blades || 9
     uniforms.slot.value = slot

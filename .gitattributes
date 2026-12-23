@@ -1,3 +1,4 @@
 docs/index.html linguist-generated=true -diff
 docs/classic.html linguist-generated=true -diff
 docs/flowers.js linguist-generated=true -diff
+docs/gifts/*.html linguist-generated=true -diff

@@ -1489,3 +1489,22 @@ body:has(#boot) > :not(#boot) {
   text-decoration: none;
   padding: 10px;
 }
+
+dialog.gift {
+  width: min(1240px, 96vw);
+  padding: 0;
+  max-height: 94dvh;
+  overflow: hidden;
+}
+dialog.gift #modal {
+  padding: 0;
+}
+@media (max-width: 740px) {
+  dialog.gift {
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+}

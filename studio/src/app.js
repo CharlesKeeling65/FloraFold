@@ -1,3 +1,4 @@
+import { giftDraft, openGift } from './gift-ui.js'
 import assets from './assets.js'
 import '../../src/theme.js'
 import {
@@ -58,7 +59,11 @@ function galleryProject(number = 1) {
   })
   return project
 }
-const start = demos.find((d) => location.hash === '#' + d.num)
+const giftDemo = /^#gift-([145])$/.exec(location.hash)
+const start = demos.find(
+  (d) => location.hash === '#' + d.num || Number(giftDemo?.[1]) === d.num,
+)
+let letter
 const trial = editExample(location.hash.slice(1))
 const cameraEntry = location.hash === '#camera'
 let p =
@@ -448,7 +453,8 @@ function inspector() {
         .join('') +
       color('bg', c.bg) +
       '</div></div>' +
-      btn('export', '预览与出图', 'camera', 'primary wide')
+      btn('export', '预览与出图', 'camera', 'primary wide') +
+      btn('gift', '制作花礼', 'flower', 'outline wide')
     return
   }
   if (mode === 'wrap' && p.hand && p.scene && p.originalWrap) {
@@ -672,6 +678,7 @@ function replace(next, quality = true) {
   clearTimeout(timer)
   $('#notice').classList.remove('show')
   p = next
+  letter = undefined
   grip = 'move'
   filter = 0
   role = 'all'
@@ -1006,6 +1013,7 @@ function action(code) {
       p.title = $('#rename').value.trim() || '未命名花束'
       modal.close()
       break
+    case 'gift':
     case 'afInspect':
     case 'export':
       if (!p.stems.length) return toast('先添加一枝花')
@@ -1028,6 +1036,11 @@ function action(code) {
           })
         return
       }
+      if (a === 'gift') {
+        letter ??= giftDraft(p, false)
+        openGift(modal, view, letter)
+        return
+      }
       if (a === 'afInspect') {
         inspection = view.focus.info.points
         const body = inspectFocus(view.focus.info)
@@ -1044,7 +1057,8 @@ function action(code) {
           ' px　' +
           (enhanced ? '动态光照' : '基础渲染') +
           '</small>' +
-          btn('png', '下载图片', 'down', 'primary wide'),
+          btn('png', '下载图片', 'down', 'primary wide') +
+          btn('gift', '制作花礼', 'flower', 'outline wide'),
       )
       $('#modal img').src = view.snapshot()
       return
@@ -1447,6 +1461,10 @@ async function startStudio() {
     )
     refresh()
     document.getElementById('boot')?.remove()
+    if (giftDemo) {
+      letter = giftDraft(p, true)
+      action('gift')
+    }
   } catch (e) {
     console.error(e)
     const message = document.getElementById('bootMessage')

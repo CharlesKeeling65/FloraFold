@@ -12,6 +12,7 @@ import { layout, cut, formats, collar } from './arrangements.js'
 import { align } from './capture.js'
 import { portraitMesh, relight, trimPlane } from './portrait.js'
 import { autofocus } from './autofocus.js'
+import { giftHeads, giftSubjects, macroCamera } from './macro.js'
 import { selection } from './selection.js'
 import { specimen } from './models.js'
 import * as T from 'three'
@@ -156,7 +157,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   const floor = new T.Group()
   floor.add(shadow, contact)
   scene.add(floor)
-  let lastGeometry = ''
+  let lastGeometry = '',
+    visibleCandidates = []
   renderer.shadowMap.autoUpdate = false
   const origin = new Map()
   let shown = null,
@@ -518,6 +520,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const candidates = heads
       .filter(([id]) => !meshMap.get(id).geometry.userData.focusHeads)
       .concat(focusHeads)
+    if (!square) visibleCandidates = candidates
     const opticsCamera = square
       ? af.info?.camera || c
       : af.update(p, candidates, gate, doc, geometry, fast, framing)
@@ -554,11 +557,83 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       heads.some(([j, u, s]) => i < j && v.distanceTo(u) < 0.56 * (r + s)),
     )
   }
+  // A separate meter samples the complete, uncropped sensor at photo
+  // resolution, even when the working viewport has no active focus overlay.
+  function photoCamera() {
+    const doc = layout(last.scene),
+      shot = cam.clone()
+    if (doc) align(shot, doc, last.camera, 0.75)
+    else {
+      shot.aspect = 1
+      shot.fov = (2 * Math.atan(12 / last.camera.lens)) / rad
+      shot.updateProjectionMatrix()
+    }
+    return shot
+  }
+  function capture(width, height, run) {
+    try {
+      renderer.setSize(width, height, false)
+      return run()
+    } finally {
+      // Both the pick mask and optics buffer belong to the working viewport.
+      lastGeometry = ''
+      draw(last, selected)
+    }
+  }
+  function giftPoints() {
+    if (!last?.stems.length) return []
+    const [w, h] = formats(last)
+    return capture(w, h, () => {
+      const shot = photoCamera()
+      selector.draw(scene, shot, meshMap, floor)
+      const meter = autofocus(canvas, shot, meshMap, selector)
+      meter.update(
+        last,
+        giftHeads(visibleCandidates, meshMap),
+        1,
+        layout(last.scene),
+        'gift',
+        false,
+        true,
+      )
+      return giftSubjects(meter.samples, meter.info.target)
+    })
+  }
+  function giftSubject() {
+    const [w, h] = formats(last)
+    return capture(w, h, () => {
+      renderer.setClearColor(0, 0)
+      paint(
+        scene,
+        photoCamera(),
+        af.info.camera,
+        0,
+        1,
+        true,
+        enhanced,
+        layout(last.scene),
+        true,
+      )
+      return canvas.toDataURL('image/png')
+    })
+  }
+  function giftMacro(point, zoom = 3) {
+    const shot = macroCamera(photoCamera(), point, zoom)
+    const settings = { ...af.info.camera, focus: point.depth, nativeDOF: false }
+    return capture(1400, 1400, () => {
+      renderer.setClearColor(0, 0)
+      paint(scene, shot, settings, 0, 1, true, enhanced, layout(last.scene))
+      return canvas.toDataURL('image/jpeg', 0.96)
+    })
+  }
   const observer = new ResizeObserver(() => last && draw(last, selected))
   observer.observe(canvas)
   return {
     draw,
     focus: af,
+    giftPoints,
+    giftSubject,
+    giftMacro,
     placement(b, p, e) {
       const rect = canvas.getBoundingClientRect()
       const m = sprig(b)
