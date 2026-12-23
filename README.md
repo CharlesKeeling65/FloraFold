@@ -6,15 +6,15 @@
 
 A browser-based 3D flower studio. Arrange a few stems, fold the wrapping paper and take a photograph.
 
-[下载单文件原型](https://github.com/CharlesKeeling65/FloraFold/raw/refs/heads/main/docs/index.html) · [操作指南](docs/design.md) · [产品设计](planning/product.md)
+**[在线体验 · Open Studio](https://charleskeeling65.github.io/FloraFold/)** · [下载单文件原型](https://github.com/CharlesKeeling65/FloraFold/raw/refs/heads/main/docs/index.html) · [操作指南](docs/design.md) · [产品设计](planning/product.md)
 
 </div>
 
-![FloraFold 实际运行截图。左侧是六种花材，中间是可旋转的瓶插作品，右侧可调整选中的花枝。](media/studio.png)
+[![FloraFold 实际运行截图。左侧是六种花材，中间是可旋转的瓶插作品，右侧可调整选中的花枝。](media/studio.png)](https://charleskeeling65.github.io/FloraFold/)
 
 ## 试做一份「春日来信」
 
-下载上方 HTML 文件，用启用了 WebGL 2 的现代浏览器打开。所有花材都由代码在本机生成。页面不需要登录，不会把作品上传到服务器。界面语言为简体中文。
+点击上方「在线体验」，或下载 HTML 文件并用启用了 WebGL 2 的浏览器打开。所有花材都由代码在本机生成。页面不需要登录，不会把作品上传到服务器。界面语言为简体中文。
 
 1. **找出后排的花。** 拖动画布空白处环视，滚轮推近。点花或从「已插花枝」选取，拖动花枝改变朝向和倾角。点击花材卡可以再加一枝。
 2. **让出一点空间。** 选择「修剪」，剪短一枝，去掉一片遮挡花朵的叶子。试试撤销，再从上方切到「手捧花」。
