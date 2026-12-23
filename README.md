@@ -47,6 +47,14 @@ Arrange, wrap and photograph a bouquet in 3D. No account required.
 
 上表链接只指向公开示例。自己的花礼在设备上生成，寄语和署名会随成品交给收件人。离开作品前请导出花礼，并另存 `.flower.json` 以便继续插花。作品文件不保存寄语。
 
+### 在本机试用专属链接
+
+本分支提供[专属链接测试服务](share/README.md)。安装依赖后运行 `npm run start:links`，打开[试用工作室](http://127.0.0.1:4186/#gift-1)，在「保存与分享」选择期限，再点「生成专属链接」。在同一台电脑用另一个窗口打开，或回到原浏览器撤回。本机链接只在本机可达。
+
+要用手机扫码，按 [CloudBase 试发指南](share/cloudbase/README.md)配置自己的免费环境后运行 `npm run start:cloudbase`。在[本机完整版](http://127.0.0.1:4188/#blank)完成插花、拍摄和制卡，选择 7 天或 30 天，主动生成后可复制链接或保存二维码发到微信。收件人点火漆拆封，再轻触卡片查看特写和寄语。原浏览器可在[已发花信](http://127.0.0.1:4188/sent)中补发或撤回，转存的照片和截图仍会保留。公开工作室没有开放匿名上传。
+
+[查看需求完成情况与下一阶段计划](planning/review-and-roadmap.md)
+
 ## 从三枝开始
 
 1. 在[空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank)里点「三枝起手」，一次放入奶油黄玫瑰、淡蓝飞燕草和圆叶尤加利。撤销一次就能回到空瓶。

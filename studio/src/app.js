@@ -459,7 +459,7 @@ function inspector() {
   }
   if (mode === 'wrap' && p.hand && p.scene && p.originalWrap) {
     el.innerHTML =
-      '<h2>原作包装</h2><p class="intro">保留这束花原有的折纸、缎带和卡片。切换到自选包装后，可以重新搭配纸张与丝带。</p>' +
+      '<h2>原作包装</h2><p class="intro">保留这束花原有的折纸和缎带。切换到自选包装后，可以重新搭配纸张与丝带。</p>' +
       btn('custom', '自选包装', 'wrap', 'wide outline')
     return
   }

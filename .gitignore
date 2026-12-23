@@ -24,3 +24,7 @@ studio/assets/
 *.npz
 *.npy
 __pycache__/
+
+.local-gifts/
+
+*.receipt

@@ -1,3 +1,4 @@
+import { linkPanel, mountLinks } from './gift-links.js'
 import { envelopePlates } from './envelope.js'
 import {
   papers,
@@ -71,7 +72,7 @@ const template = () => `
     <section id="save" hidden>
      <button id="return">${icon('back')}继续编辑</button>
      <h1>送出花信</h1>
-     <p>文件仅保存到本机，由你选择发送方式。</p>
+     ${linkPanel()}
      <div class="files">
       <button data-out="html">${icon('card')}<span>互动闪卡<small>HTML · 用浏览器打开，可拖动和翻面</small></span>${icon('save')}</button>
       <button data-out="video">${icon('film')}<span>花信短片<small id="format"></small></span>${icon('save')}</button>
@@ -195,12 +196,14 @@ export function openGift(dialog, view, draft) {
       b.disabled = bad
     for (const b of all('#return,#leave')) b.disabled = busy
     $('#trySeal').disabled = !draft.envelope || bad
+    if ($('#publish')) $('#mailbox').inert = busy
   }
   function page(key) {
     if (busy || !macro) return
     const saving = key === 'save'
     if (saving && (!card.valid || pending)) return
     if (saving) {
+      refreshLinks()
       const format = type.includes('mp4') ? 'MP4' : 'WebM'
       $('#format').textContent =
         format +
@@ -339,6 +342,17 @@ export function openGift(dialog, view, draft) {
   $('#return').onclick = () => page(tab)
   $('#leave').onclick = () => dialog.close()
   $('#abort').onclick = () => record?.abort()
+  const refreshLinks = mountLinks({
+    root,
+    prepare: () => {
+      prepareMail()
+      return card
+    },
+    lock: (active) => {
+      busy = active
+      lock()
+    },
+  })
   const type = recorderType()
 
   $('[data-out=video]').hidden = !type || !player.dynamic

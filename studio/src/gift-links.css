@@ -1,0 +1,113 @@
+#mailbox {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 15px 0 22px;
+}
+#mailbox .mail-top,
+#mailbox .mail-actions,
+#history div div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+#mailbox .mail-top strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#mailbox .mail-top span,
+#mailbox small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#mailbox p {
+  margin: 9px 0 13px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+#mailbox a,
+#mailbox summary {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--accent);
+  font-size: 14px;
+}
+#mailbox summary {
+  padding: 10px 0;
+}
+#mailbox small {
+  display: block;
+  line-height: 1.65;
+  margin-top: 9px;
+}
+#mailbox .blue {
+  background: var(--primary);
+  color: var(--on-primary);
+  min-height: 43px;
+  padding-inline: 15px;
+}
+#publish {
+  width: 100%;
+  margin-top: 13px;
+}
+#mailbox input {
+  font-size: 14px;
+  margin: 8px 0 12px;
+}
+#mailbox .mail-actions button {
+  font-size: 14px;
+}
+#mailbox #withdraw,
+#history button {
+  font-size: 13px;
+  color: var(--danger);
+  padding: 8px 0;
+}
+#delivery:not(:empty) {
+  font-size: 13px;
+  margin: 11px 0;
+  line-height: 1.6;
+}
+#history {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#mail-qr:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  padding-top: 3px;
+}
+#letter-code {
+  display: block;
+  width: min(100%, 212px);
+  height: auto;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+#mailbox .mail-actions {
+  flex-wrap: wrap;
+}
+#mailbox .mail-actions button,
+#history button,
+#mailbox #save-code {
+  min-height: 44px;
+}
+#mailbox #save-code,
+#history button:not(:last-child),
+#mailbox #another {
+  color: var(--accent);
+  font-size: 14px;
+}
+#history a {
+  flex: 1;
+  min-width: 0;
+}
+#mailbox .sent-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+#history a small {
+  display: block;
+  margin: 1px 0 0;
+}
