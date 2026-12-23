@@ -6,7 +6,7 @@
 
 Arrange, wrap and photograph a bouquet in 3D. No account required.
 
-**[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
+**[打开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
 
 </div>
 
@@ -19,6 +19,26 @@ Arrange, wrap and photograph a bouquet in 3D. No account required.
 <p align="center"><sub>飞燕草与奶油玫瑰 · 22 枝　　绣球与铁线莲 · 7 枝　　洋牡丹与雪柳 · 15 枝</sub></p>
 
 **点照片，直接编辑这束花。** 试试把雪柳向外拨一点，给粉色花瓣留出空隙。拖动空白处就能绕到花束后面，看看包装与枝条是怎样叠在一起的。
+
+## 把花束做成一封花信
+
+[![三张可翻面的花礼，青金色的晴日来信、紫色的午后和墨绿色的春天的第一枝](media/letters.png)](https://charleskeeling65.github.io/FloraFold/gifts/)
+
+**轻点卡片读寄语，拖动看镭射流光。** 这三封示例可以直接在浏览器里打开，每封不到 1 MiB。想换一朵花或自己写信，点「编辑」进入三维工作室。
+
+| 花信 | 背面的花朵 | 编辑与分享 |
+| --- | --- | --- |
+| [晴日来信](https://charleskeeling65.github.io/FloraFold/gifts/1.html) | 奶油黄玫瑰 | [编辑](https://charleskeeling65.github.io/FloraFold/#gift-1) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/1.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/1.png) |
+| [紫色的午后](https://charleskeeling65.github.io/FloraFold/gifts/4.html) | 紫铁线莲 | [编辑](https://charleskeeling65.github.io/FloraFold/#gift-4) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/4.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/4.png) |
+| [春天的第一枝](https://charleskeeling65.github.io/FloraFold/gifts/5.html) | 河内洋牡丹 | [编辑](https://charleskeeling65.github.io/FloraFold/#gift-5) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/5.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/5.png) |
+
+1. 拍好花束，从「摄影」或「导出图片」预览进入「制作花礼」。选一款卡纸，调节光泽，决定保留原片背景还是让花束融入卡纸。
+2. 在整束照里轻点一朵花。工作室会按花瓣深度重新对焦，从三维场景拍摄 1.4–6 倍特写。翻到背面，填上称呼、寄语和署名。
+3. 选择「保存与分享」。互动 HTML 可以离线翻面，双面 PNG 适合直接发到聊天里。支持录制的浏览器还能生成约 10 秒的 MP4 或 WebM 竖屏短片。
+
+[![花信背面的玫瑰、铁线莲和洋牡丹特写及寄语](media/letters-back.png)](https://charleskeeling65.github.io/FloraFold/gifts/4.html)
+
+上表链接只指向公开示例。自己的花礼在设备上生成，寄语和署名会随成品交给收件人。离开作品前请导出花礼，并另存 `.flower.json` 以便继续插花。作品文件不保存寄语。
 
 ## 从三枝开始
 
