@@ -111,3 +111,60 @@
   display: block;
   margin: 1px 0 0;
 }
+.stamp-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stamp-heading svg {
+  flex: none;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 3px;
+}
+.stamp-heading strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#mailbox .stamp-heading small {
+  margin: 2px 0 0;
+}
+#replace-stamp {
+  margin-left: auto;
+  padding: 0;
+  min-height: 44px;
+  flex: none;
+  font-size: 14px;
+  color: var(--accent);
+}
+#mailbox #stamp {
+  margin: 14px 0 0;
+  padding: 11px 10px;
+  font-size: 16px;
+}
+#stamp::placeholder {
+  color: var(--muted);
+  font-size: 14px;
+}
+#mailbox .tabs button {
+  min-height: 40px;
+}
+#mailbox img#letter-code {
+  aspect-ratio: 1;
+  -webkit-touch-callout: default;
+}
+#history button {
+  min-width: 44px;
+}
+#mailbox .mail-actions a {
+  padding: 10px 0;
+}
+@media (max-width: 740px) {
+  #mailbox {
+    margin-top: 6px;
+    padding: 14px;
+  }
+  #mailbox input {
+    font-size: 16px;
+  }
+}

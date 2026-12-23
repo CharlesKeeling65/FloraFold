@@ -38,7 +38,7 @@ const quality = {
   flowers: 0.95,
   wax: 0.92,
 }
-export async function encodeGift(card) {
+export async function encodeGift(card, limit = maxBytes) {
   const test = document.createElement('canvas')
   test.width = test.height = 1
   const codec = test.toDataURL('image/webp').startsWith('data:image/webp')
@@ -46,7 +46,7 @@ export async function encodeGift(card) {
     : 'jpeg'
   const wrap = !!card.wrap
   const { desk, power, frontText, backText } = card
-  for (const delta of [0, 0.12]) {
+  for (const delta of [0, 0.12, 0.24, 0.36]) {
     const parts = []
     for (const name of layout(wrap)) {
       const c = card[name] || card.wrap[name]
@@ -66,7 +66,7 @@ export async function encodeGift(card) {
     const file = new Blob([info, ...parts], {
       type: 'application/octet-stream',
     })
-    if (file.size <= maxBytes) return file
+    if (file.size <= Math.min(limit, maxBytes)) return file
   }
-  throw Error('这封花信超过了 3 MiB，请改用离线文件。')
+  throw Error('花信过大，请简化卡面或改用离线文件。')
 }

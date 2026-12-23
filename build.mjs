@@ -1,3 +1,4 @@
+import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -15,6 +16,8 @@ const allowed = new Set([
   'design.md',
   'index.html',
   'classic.html',
+  'sent.html',
+  'card.html',
   'flowers.js',
 ])
 const demos = new Set([
@@ -115,11 +118,16 @@ if (
   (new URL(server).origin !== server || !server.startsWith('https://'))
 )
   throw Error('Use an HTTPS gift service origin without a path')
+const postageStart = await compile('studio/src/postage-start.js')
 const web =
   shell
     .replace(
       '</head>',
-      '<meta name="gift-server" content="' + server + '"></head>',
+      '<meta name="gift-server" content="' +
+        server +
+        '"><script>' +
+        postageStart +
+        '</script></head>',
     )
     .replace(
       '/*startup*/',
@@ -152,6 +160,28 @@ const sentScript = await compile('studio/src/gift-sent.js')
 await writeFile(
   'dist/sent.html',
   sentPage.replace('/*sent*/', () => sentScript) + studioLicense,
+)
+const pagesSent = await compile('studio/src/gift-sent-pages.js')
+const postcardsCSS = await read('studio/src/postcards.css')
+await writeFile(
+  'docs/sent.html',
+  sentPage
+    .replace('</style>', () => postcardsCSS + '</style>')
+    .replace('/*sent*/', () => pagesSent) + studioLicense,
+)
+const staticReader = await compile('studio/src/postcard-reader.js')
+await writeFile(
+  'docs/card.html',
+  `<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-${createHash('sha256').update(staticReader).digest('base64')}'; base-uri 'none'; form-action 'none'">
+<title>送你一束花 · FloraFold</title><style>${stageStyle}
+body{margin:0;background:#183149;color:#ffefd6;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.fg-view,#loading{height:100vh;height:100dvh}
+#loading{display:grid;place-content:center;text-align:center;padding:20px}
+</style></head><body><div id="loading" role="status">正在装入花信…</div>${stageMarkup.replace('class="fg-view"', 'class="fg-view" hidden')}
+<script>${staticReader}</script></body></html>` + license,
 )
 const offline = shell
   .replace('<a href="./classic.html">打开轻量版</a>', '')
