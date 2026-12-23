@@ -3,6 +3,15 @@ dist/
 .env*
 *.local
 *.blend*
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.hdr
+*.exr
+models/
+gpu/
+FloraFold.html
 *.flower.json
 *.log
 .DS_Store

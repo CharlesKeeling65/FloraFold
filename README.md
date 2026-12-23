@@ -2,34 +2,61 @@
 
 # FloraFold · 插花工作室
 
-**同一束花，看看插进花瓶和包成礼物有什么不同。**
+**从空花瓶开始，亲手摆好每一枝。换上包装，拍一张送给朋友。**
 
-A browser-based 3D flower studio. Arrange a few stems, fold the wrapping paper and take a photograph.
+Arrange flowers in 3D, wrap a bouquet and take a photograph. Runs in your browser, even offline.
 
-**[在线体验 · Open Studio](https://charleskeeling65.github.io/FloraFold/)** · [下载单文件原型](https://github.com/CharlesKeeling65/FloraFold/raw/refs/heads/main/docs/index.html) · [操作指南](docs/design.md) · [产品设计](planning/product.md)
+**[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [下载单文件版](https://github.com/CharlesKeeling65/FloraFold/raw/refs/heads/main/docs/index.html) · [操作指南](docs/design.md)
 
 </div>
 
-[![FloraFold 实际运行截图。左侧是六种花材，中间是可旋转的瓶插作品，右侧可调整选中的花枝。](media/studio.png)](https://charleskeeling65.github.io/FloraFold/)
+<a href="https://charleskeeling65.github.io/FloraFold/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/dark.png">
+    <img src="media/studio.png" alt="FloraFold 实际界面，左边挑选花材，中央查看春日来信，右边查看花材用量和光照。">
+  </picture>
+</a>
 
-## 试做一份「春日来信」
+## 挑一束开始改
 
-点击上方「在线体验」，或下载 HTML 文件并用启用了 WebGL 2 的浏览器打开。所有花材都由代码在本机生成。页面不需要登录，不会把作品上传到服务器。界面语言为简体中文。
+| [春日来信](https://charleskeeling65.github.io/FloraFold/#spring) | [晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/#meadow) | [蜜桃花礼](https://charleskeeling65.github.io/FloraFold/#peach) |
+| :---: | :---: | :---: |
+| [![粉玫瑰和珊瑚色郁金香的瓶插](media/spring.webp)](https://charleskeeling65.github.io/FloraFold/#spring) | [![白色小雏菊与飞燕草的瓶插](media/meadow.webp)](https://charleskeeling65.github.io/FloraFold/#meadow) | [![蜜桃色手捧花与缎面蝴蝶结](media/peach.webp)](https://charleskeeling65.github.io/FloraFold/#peach) |
+| 瓶插 · 13 枝 | 瓶插 · 9 枝 | 手捧花 · 12 枝 |
 
-1. **找出后排的花。** 拖动画布空白处环视，滚轮推近。点花或从「已插花枝」选取，拖动花枝改变朝向和倾角。点击花材卡可以再加一枝。
-2. **让出一点空间。** 选择「修剪」，剪短一枝，去掉一片遮挡花朵的叶子。试试撤销，再从上方切到「手捧花」。
-3. **换一层外纸。** 在「包装」里调换内外层顺序，试一张半透明纸。丝带可以独立换色或移除。换回花瓶后，包装搭配仍会保留。
-4. **选一朵花对焦。** 打开「摄影」，点花设置焦平面，试试 35、50、85 mm 镜头和不同光圈。点击「导出图片」检查方形构图，然后下载 PNG。
+三张图均由公开版直接导出。点图进入对应作品，或在工作室点「新建」切换示例。编辑前无需登录，作品只在浏览器中处理。关闭页面前记得保存。
 
-| 为手捧花搭配包装 | 在摄影模式下观察光影 |
+## 试着做一次插花
+
+1. **选一枝。** 点击花材卡，或把它拖到画布上。花茎会落在瓶口或手捧握点。点花瓣、叶片或花茎都能选中整枝，蓝色轮廓标出选中的部分。被挡住时可从「已插花枝」选取。
+2. **摆好位置。** 左右拖动花头调整伸展方向，上下拖动提起或插深。切换「落点」「倾斜」「提插」「转枝」可以单独微调。拖动画布空白处环视，滚轮或双指缩放。点「俯视」检查前后间距。
+3. **整理枝叶。** 在「修剪」里剪短花茎、移除或恢复叶片。切成手捧花，为每层纸选颜色和材质，调整内外次序，系上丝带。切回瓶插会保留包装设置。
+4. **拍照。** 在「摄影」里选 35、50 或 85 mm 镜头，轻点花瓣对焦。可用光圈优先或手动曝光，试试不同色温和背景。导出前可预览无控件、无选框的方形照片。
+
+| 手捧花与包装 | 摄影与曝光 |
 | --- | --- |
-| ![手捧花与纸层面板](media/wrapping.png) | ![摄影面板与花束](media/camera.png) |
+| ![蜜桃花礼的纸层与丝带设置](media/wrapping.png) | ![春日来信的取景与相机设置](media/camera.png) |
 
-**保存作品** 会下载可继续编辑的 `.flower.json`，下次用「打开」载入。**导出图片** 会下载 1600 × 1600 PNG。关闭网页前请自行保存。桌面支持 Ctrl / Cmd + S、Ctrl / Cmd + Z、Shift + Ctrl / Cmd + Z。窄屏使用底栏切换面板，再点当前面板可收起。
+**日夜外观** 默认跟随系统。点顶部撤销键旁的外观图标，可固定为浅色或深色。浏览器会在允许本地存储时记住选择。界面外观不改变作品背景、灯光或导出的 PNG。
+
+| 想做的事 | 操作 |
+| --- | --- |
+| 保存后继续编辑 | 「保存作品」下载 `.flower.json`，下次用「打开」载入 |
+| 发给朋友 | 「导出图片」→「下载图片」，得到 1600 × 1600 PNG |
+| 临时切换手势 | 空格拖动环视，Shift 拖动提插，Alt 拖动转枝，Esc 取消当前拖动 |
+| 撤销、重做、保存 | Ctrl / Cmd + Z、Ctrl / Cmd + Shift + Z、Ctrl / Cmd + S |
+| 在窄屏上收起面板 | 再点一次底栏当前选项 |
+
+## 公开版范围
+
+- 六种花材由代码生成，包含粉荔枝玫瑰、奶油洋牡丹、珊瑚郁金香、白色小雏菊、蓝紫飞燕草和圆叶尤加利。每件作品最多 32 枝、6 层包装纸。页面可离线运行，无需下载其他模型或连接素材服务。
+- 拖动时预览光影，松手后更新遮挡和反射。光照更新完成后再出图。可切换到「基础渲染」比较。花冠重叠只提醒，极端角度可能穿过包装。景深、透明纸和曝光均为实时近似。
+- 请使用支持 WebGL 2 的现代浏览器，建议开启硬件加速。界面为简体中文。窄屏已做浏览器模拟检查，手机和平板的性能及文件下载仍需真机验证。
+- 支持旧版公开作品 `FloraFold/1`。新版本按弯曲花茎定位插点，旧作品中花头位置可能略有变化。[产品规划](planning/product.md) 记录长期目标与早期试验，当前功能以此页和[操作指南](docs/design.md)为准。
 
 ## Run locally
 
-Open [docs/index.html](docs/index.html) from a local checkout, or build from source with Node.js 20+.
+Open [docs/index.html](docs/index.html) in a recent WebGL 2 browser, or build from source with Node.js 20+.
 
 ```sh
 git clone https://github.com/CharlesKeeling65/FloraFold.git
@@ -39,25 +66,18 @@ npm test
 npm start
 ```
 
-Open [localhost:4173](http://127.0.0.1:4173). Run `npm run build` after editing the source to regenerate the self-contained page. No API keys or external asset services are needed.
+Visit [localhost:4173](http://127.0.0.1:4173). Run `npm run build` after editing the source. GitHub Pages serves the generated, self-contained `docs/index.html` from `main`. The build checks bundle inputs and the files in the Pages directory.
 
-## 原型边界
+For an optional browser check, install Playwright locally with `npm install --no-save --package-lock=false playwright` and run `npx playwright install chromium`. Then run `node tools/theme-check.cjs docs/index.html dist/screens` to check contrast, appearance persistence, narrow layouts and identical PNG output across themes.
 
-当前版本用于评审摆放、修剪、包装和摄影流程。公开版使用原创程序化花材，包含粉荔枝玫瑰、奶油洋牡丹、珊瑚郁金香、白色小雏菊、蓝紫飞燕草和圆叶尤加利。示例中有 13 枝，目前最多 15 枝和 6 层包装纸。
-
-- 剪短采用参数化重建，选叶使用编号。花冠重叠只提醒，不会自动推开。包装采用折面近似，极端角度可能穿插。
-- 景深按深度缓冲近似计算，透明纸和细花瓣的边缘可能与真实摄影不同。手机端文件下载及实际性能仍需真机验证。
-- 设计文档描述目标版本。原型作品格式为 `FloraFold/1`，仅供本原型存取。使用自有花材替换程序模型时，请先确认公开分发范围。
-
-## 代码和评审资料
-
-| 内容 | 入口 |
+| 代码与评审资料 | 入口 |
 | --- | --- |
-| 花瓣、叶片、花瓶、纸张、丝带 | [garden.js](src/garden.js) |
-| 拾取、视角与光学预览 | [view.js](src/view.js) · [optics.js](src/optics.js) |
-| 交互、存档与历史 | [app.js](src/app.js) · [state.js](src/state.js) |
+| 花材、花瓶、包装与丝带 | [garden.js](src/garden.js) |
+| 拖动、拾取与选中轮廓 | [gesture.js](src/gesture.js) · [selection.js](src/selection.js) · [optics.js](src/optics.js) |
+| 动态光照与相机 | [view.js](src/view.js) · [lighting.js](src/lighting.js) · [transport.js](src/transport.js) |
+| 界面、外观、存档与历史 | [app.js](src/app.js) · [theme.js](src/theme.js) · [state.js](src/state.js) |
 | 产品与测试 | [需求](planning/requirements.md) · [交互](planning/interaction.md) · [验收](planning/testing.md) · [追踪矩阵](planning/traceability.csv) |
 
-欢迎通过 [Issues](https://github.com/CharlesKeeling65/FloraFold/issues) 反馈最难摆放的一枝花，附上浏览器、操作步骤和不含个人信息的截图即可。
+欢迎通过 [Issues](https://github.com/CharlesKeeling65/FloraFold/issues) 反馈最难摆放的一枝花。请附上浏览器、操作步骤和不含个人信息的截图。
 
 Built with [Three.js](https://threejs.org/) and [esbuild](https://esbuild.github.io/). The bundled page includes the Three.js MIT notice.

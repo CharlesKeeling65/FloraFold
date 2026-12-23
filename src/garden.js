@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { flowers, clamp } from './state.js'
+import { flowers } from './state.js'
 const pi = Math.PI,
   turn = 2 * pi,
   rad = pi / 180,
@@ -26,9 +26,8 @@ function surface() {
         }
       }
   }
-  function tube(points, r, c) {
-    const line = new T.CatmullRomCurve3(points)
-    const geo = new T.TubeGeometry(line, points.length * 3, r, 6, false)
+  function tube(line, r, c) {
+    const geo = new T.TubeGeometry(line, line.points.length * 3, r, 6, false)
     const a = geo.attributes.position,
       b = geo.index.array,
       off = pos.length / 3,
@@ -152,18 +151,45 @@ function bloom(s, o, axis, type, scale, seed) {
     }
   }
 }
+// TubeGeometry samples the spline at equal arc-length intervals. Keep these
+// exact ring centres for both posing and pointer tracking. Trimming rebuilds
+// the stem from its new bottom, so insertion depth alone locates the grip.
+const stems = new Map()
+function stem(type, cut) {
+  const key = type + '/' + cut
+  if (stems.has(key)) return stems.get(key)
+  const H = flowers[type][2] - cut
+  const bend = [1.4, -1.5, 3.2, 1, -2.3, 2.6][type]
+  const point = (y) => V(bend * (y / H) ** 2, y, 0.7 * sin((y / H) * 3))
+  const line = new T.CatmullRomCurve3([
+    point(0),
+    point(H * 0.42),
+    point(H * 0.8),
+    point(H),
+  ])
+  const rings = line.getSpacedPoints(line.points.length * 3)
+  const profile = { H, point, line, rings }
+  if (stems.size >= 128) stems.delete(stems.keys().next().value)
+  stems.set(key, profile)
+  return profile
+}
+
+export function gripPoint(type, depth, cut = 0) {
+  const { rings } = stem(type, cut)
+  for (let i = 1; i < rings.length; i++) {
+    const a = rings[i - 1],
+      b = rings[i]
+    if (depth <= b.y) return a.clone().lerp(b, (depth - a.y) / (b.y - a.y))
+  }
+  return rings.at(-1).clone()
+}
+
 export function sprig(b, thumb = false) {
   const s = surface(),
     t = b.type,
-    H = flowers[t][2] - b.cut
-  const bend = [1.4, -1.5, 3.2, 1, -2.3, 2.6][t]
-  const point = (y) => V(bend * (y / H) ** 2, y, 0.7 * sin((y / H) * 3))
+    { H, point, line } = stem(t, b.cut)
   const leaves = t === 5 ? 12 : 3
-  s.tube(
-    [point(0), point(H * 0.42), point(H * 0.8), point(H)],
-    t < 3 ? 0.21 : 0.13,
-    '#648249',
-  )
+  s.tube(line, t < 3 ? 0.21 : 0.13, '#648249')
   for (let j = 0; j < leaves; j++) {
     if (b.removed.includes(j)) continue
     const round = t === 5,
@@ -206,7 +232,7 @@ export function sprig(b, thumb = false) {
       const az = gold * i,
         h = t === 3 ? H - 4 + sin(i * 7.5) * 2.6 : H - i * 0.92
       const p = point(h).add(polar(t === 3 ? 3.1 : 1.2, az, i ? 0 : 2))
-      s.tube([point(h - 6), p], 0.075, '#688443')
+      s.tube(new T.CatmullRomCurve3([point(h - 6), p]), 0.075, '#688443')
       bloom(
         s,
         p,
@@ -219,16 +245,18 @@ export function sprig(b, thumb = false) {
   }
   return s.mesh()
 }
+export const gripRadius = (hand) => (hand ? 1.5 : 4)
+
 export function pose(b, obj, hand) {
   const a = b.az * rad,
     k = b.tilt * rad
   const dir = V(sin(k) * sin(a), cos(k), sin(k) * cos(a))
   obj.quaternion.setFromUnitVectors(V(0, 1, 0), dir)
   obj.rotateY(rad * b.spin)
-  const R = hand ? 1.5 : 4.8,
-    h = Math.max(1, Math.hypot(b.x, b.z) / R)
+  const h = Math.max(1, Math.hypot(b.x, b.z) / gripRadius(hand))
   const pivot = V(b.x / h, 0, b.z / h)
-  obj.position.copy(pivot).addScaledVector(dir, -b.depth)
+  const local = gripPoint(b.type, b.depth, b.cut)
+  obj.position.copy(pivot).sub(local.applyQuaternion(obj.quaternion))
   return pivot
 }
 export function vase() {
