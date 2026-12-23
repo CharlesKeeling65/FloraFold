@@ -25,7 +25,8 @@ export function makeTransport(rig, lane = 0, workers = 1) {
   function cluster(g) {
     const p = g.position,
       tri = g.index,
-      color = g.color
+      color = g.color,
+      tissue = g.transmission
     const n = p.length / 3,
       ids = new Uint32Array(n)
     const map = new Map(),
@@ -70,6 +71,11 @@ export function makeTransport(rig, lane = 0, workers = 1) {
         Y = w * s - u * r,
         Z = u * t - v * s
       const area = (0.5 * sqrt(X * X + Y * Y + Z * Z)) / (step * step)
+      // Less extinction on the thin lip of a petal than on a rib or stem.
+      // Keep the original sample count and probe locations on untagged meshes.
+      const coverage = tissue
+        ? area * (1 - (tissue[ia] + tissue[ib] + tissue[ic]) / (3 * 255))
+        : area
       if (area > 0.32) {
         const m = min(160, Math.ceil(area * 5))
         for (let j = 0; j < m; j++) {
@@ -80,14 +86,14 @@ export function makeTransport(rig, lane = 0, workers = 1) {
             x + u * f + s * bary,
             y + v * f + t * bary,
             z + w * f + r * bary,
-            area / m,
+            coverage / m,
             color[a],
             color[a + 1],
             color[a + 2],
           )
         }
       } else {
-        const w = area / 3
+        const w = coverage / 3
         areas[ia] += w
         areas[ib] += w
         areas[ic] += w
@@ -117,7 +123,15 @@ export function makeTransport(rig, lane = 0, workers = 1) {
     }
     // Discard source positions and pigment once the blocker cloud exists.
     const { normal, index, opacity, part } = g
-    return { normal, index, opacity, part, cloud: Float32Array.from(data), ids }
+    return {
+      normal,
+      index,
+      opacity,
+      part,
+      tissue,
+      cloud: Float32Array.from(data),
+      ids,
+    }
   }
 
   const world = rig.ambient
@@ -400,8 +414,9 @@ export function makeTransport(rig, lane = 0, workers = 1) {
     const flux = new Float32Array(P * 6)
     const output = new Uint8Array(P * 6)
     // Petals transmit more light than paper, glazed ceramic and ribbon.
-    const thin = g.part === 1 ? 0.25 : g.part === 3 ? 0.105 : 0.034
+    const defaultThin = g.part === 1 ? 0.25 : g.part === 3 ? 0.105 : 0.034
     for (let i = 0; i < P; i++) {
+      const thin = g.tissue ? g.tissue[i] / 255 : defaultThin
       const o = g.ids[i] * width,
         j = i * 3
       const a = n[j],
@@ -416,7 +431,13 @@ export function makeTransport(rig, lane = 0, workers = 1) {
         for (let h = 0; h < 3; h++) {
           const blocked = A[h + 3]
           const bounce = F[o + envIndex + 1 + h]
-          const loss = blocked * (0.91 - 0.8 * sqrt(bounce))
+          // Bright petals still occlude one another in a tightly folded
+          // blossom. Limit colour bleed there to retain the inner folds.
+          const loss =
+            blocked *
+            (g.tissue
+              ? 0.88 - (0.42 + 0.24 * thin) * sqrt(bounce)
+              : 0.91 - 0.8 * sqrt(bounce))
           flux[6 * i + side * 3 + h] = (0.105 + 0.91 * A[h]) * (1 - loss)
         }
       }

@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { runInNewContext } from 'node:vm'
+import { BufferAttribute, ShaderLib } from 'three'
 import { makeTransport } from '../src/transport.js'
+import { transmission } from '../src/botanical.js'
+import { liveLight } from '../src/live.js'
 import { prepare, target, lightController } from '../src/lighting.js'
 import { rig } from '../src/rig.js'
 import { initial, branch, flowers } from '../src/state.js'
@@ -143,4 +147,76 @@ test('paper layers, translucent stock and both ribbon types provide indexed shad
       if (i < n && p.layers[i].mat === 1) assert.ok(g.opacity < 1)
     })
   }
+})
+
+test('backlighting follows petal thickness and flips with the real surface', () => {
+  // Evaluate the same isolated function that runs in the offline Blob worker.
+  const create = runInNewContext('(' + makeTransport.toString() + ')')
+  const solve = create(overhead)
+  function shade(kind, thickness, flip = false) {
+    const face = square('flower', 0.4)
+    face.part = 1
+    const constant = (value) =>
+      new BufferAttribute(new Float32Array(4).fill(value), 1)
+    face.transmission = transmission({
+      attributes: { organ: constant(kind), thickness: constant(thickness) },
+    })
+    const matrix = translate(0, 0)
+    if (flip) {
+      // Rotate around the face diagonal. The measured corner and the
+      // triangulation stay in place relative to the sampled hemisphere.
+      matrix[0] = matrix[10] = 0
+      matrix[2] = matrix[8] = 1
+      matrix[5] = -1
+    }
+    const input = { sources: [face], objects: [{ key: face.key, matrix }] }
+    const [bytes] = solve(input)
+    assert.deepEqual([...bytes], [...makeTransport(overhead)(input)[0]])
+    return [bytes[0], bytes[3]]
+  }
+  const edge = shade(1, 0.22),
+    base = shade(1, 0.62)
+  const leaf = shade(2, 0.58),
+    stem = shade(3, 1)
+  assert.ok(edge[1] > base[1] && base[1] > leaf[1] && leaf[1] > stem[1])
+  assert.ok(edge[0] < base[0] && edge[0] > edge[1])
+  assert.deepEqual(shade(1, 0.22, true), [edge[1], edge[0]])
+})
+
+test('only the three detailed sprigs share the tissue program and texture across live and settled lighting', () => {
+  const live = liveLight()
+  const programs = new Map()
+  let shared
+  for (let type = 0; type < flowers.length; type++) {
+    const mesh = sprig(branch(1, type))
+    const data = prepare(mesh, 1)
+    const enabled = [0, 2, 5].includes(type)
+    if (enabled) {
+      assert.equal(
+        data.transmission.length,
+        mesh.geometry.attributes.position.count,
+      )
+      assert.ok(data.transmission.every((v) => v > 0 && v < 128))
+    } else assert.equal(data.transmission, undefined)
+    for (const moving of [false, true]) {
+      if (moving) live.attach(mesh)
+      const shader = { ...ShaderLib.standard, uniforms: {} }
+      mesh.material.onBeforeCompile(shader)
+      const key = mesh.material.customProgramCacheKey()
+      const variant = String(enabled) + '/' + moving
+      if (programs.has(key)) assert.equal(programs.get(key), variant)
+      programs.set(key, variant)
+      assert.equal(Boolean(shader.uniforms.tissueMap), enabled)
+      assert.equal(Boolean(shader.uniforms.litMix), moving)
+      if (enabled) {
+        assert.equal(shader.uniforms.species.value, type)
+        shared ??= shader.uniforms.tissueMap.value
+        assert.equal(shader.uniforms.tissueMap.value, shared)
+        assert.ok(shared.generateMipmaps)
+      }
+    }
+    mesh.geometry.dispose()
+    mesh.material.dispose()
+  }
+  assert.equal(programs.size, 4)
 })

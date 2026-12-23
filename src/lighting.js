@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { makeTransport } from './transport.js'
 import { rig } from './rig.js'
+import { botanicalLight, patchBotanical, transmission } from './botanical.js'
 
 function write(g, values) {
   const { frontLight: a, rearLight: b } = g.attributes
@@ -34,7 +35,9 @@ function patchStandard(m, part) {
     silky: { value: part === 4 ? 1 : 0 },
   }
   mat.userData.dynamic = uniforms
-  mat.customProgramCacheKey = () => name + '-transport'
+  const botanical = g.userData.botanical
+  mat.customProgramCacheKey = () =>
+    name + (botanical ? '-botanical' : '-transport')
   mat.onBeforeCompile = (s, r) => {
     prev.call(mat, s, r)
     Object.assign(s.uniforms, uniforms)
@@ -52,7 +55,9 @@ function patchStandard(m, part) {
       'uniform float received,silky;uniform vec3 wash;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
-        `
+        botanical
+          ? botanicalLight + '\n#include <opaque_fragment>'
+          : `
       if(received>0.){
         vec3 flux=gl_FrontFacing?lightA:lightB;
         float fresnel=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
@@ -61,6 +66,7 @@ function patchStandard(m, part) {
       }
       #include <opaque_fragment>`,
       )
+    if (botanical) patchBotanical(s, g.userData.species)
   }
   mat.needsUpdate = true
 }
@@ -76,6 +82,7 @@ export function prepare(mesh, part) {
     key: g.uuid,
     part,
     opacity: mesh.material.opacity,
+    transmission: g.userData.botanical ? transmission(g) : undefined,
     position: a.position.array,
     normal: a.normal.array,
     color: a.color.array,
