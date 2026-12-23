@@ -40,7 +40,7 @@
 |FR30 · T36|已实现，待新样本|人工把参考花束写成 `.arrangement.json`，可直接打开或生成工程。已有[三枝配方](../recipes/first-three.json)，待用新花店作品检验复刻成本。|
 |FR31 · T37|已实现|支持单点、主体追焦和整束清晰，按可见样本估计焦面和实际光圈。高遮挡及删枝后仍需逐版复查。|
 |FR32 · T38|已实现，部分依赖设备|整束成片、特写与寄语可制成双面镭射卡，支持艺术卡纸、可选拆封、翻面、减少动效及静态回退。支持离线 HTML 和合图 PNG。系统分享、MP4 或 WebM 依赖浏览器。|
-|FR33 · T39|已接通，待微信真机|CloudBase 免费环境已跑通 7 天与 30 天专属链接、二维码、拆封、翻面和撤回。短时花信实测到期拒读，清理后无法取回。可在原浏览器的[已发花信](http://127.0.0.1:4188/sent)补发或撤回。|
+|FR33 · T39|已接通，待微信真机|手机可在 [Pages](https://charleskeeling65.github.io/FloraFold/sent.html)试寄、管理邮票花信或制作免邮票固定花礼。以下为早期本机试发记录。CloudBase 免费环境已跑通 7 天与 30 天专属链接、二维码、拆封、翻面和撤回。短时花信实测到期拒读，清理后无法取回。可在原浏览器的[已发花信](http://127.0.0.1:4188/sent)补发或撤回。|
 
 **核查入口**　[工作室与操作](../studio/src/app.js) · [状态和历史](../studio/src/state.js) · [花库](../studio/src/shelf.js) · [姿态](../studio/src/garden.js) · [方向盘](../studio/src/compass.js) · [动态光照](../studio/src/transport.js) · [对焦](../studio/src/autofocus.js) · [配方工具](../tools/compose.mjs) · [花礼输出](../studio/src/gift-view.js) · [收信服务](../share/README.md)。
 

@@ -72,10 +72,12 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 
 ## 发布及回退
 
-从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、classic.html、flowers.js，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
+从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、classic.html、flowers.js、sent.html、card.html，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
 
 ## D23 个人花礼链接
 
-[收信服务与部署](../share/README.md) 包含二进制图层包、收信页面、上传与撤回契约、云端存储生命周期和回退说明。工作室只在构建时指定 HTTPS 服务地址或启动本机服务时显示发信控件。托管网页、云端服务、本地演示、个人内容四者分开管理。生产配置、测试令牌、私有信件和部署依赖不提交。
+[收信服务与部署](../share/README.md) 包含二进制图层包、收信页面、上传与撤回契约、云端存储生命周期和回退说明。部署的 Pages 工作室启用一次性邮票。自建站可单独指定 HTTPS 服务地址。本机入口优先，离线文件不联网发信。托管网页、云端服务、本地演示、个人内容四者分开管理。生产配置、测试令牌、私有信件和部署依赖不提交。
 
-CloudBase 试发在本机启用单独入口，公开端只负责阅读。工作室持有本机发信地址和公开收信地址，复制、二维码和系统分享只能使用后者。详见[配置、清理与权限边界](../share/cloudbase/README.md)。运行资料、回执、云端环境配置与示例严格分离。
+早期本机试发路径仍在使用，旧收信函数只负责阅读。工作室持有本机发信地址和公开收信地址，复制、二维码和系统分享只能使用后者。详见[配置、清理与权限边界](../share/cloudbase/README.md)。运行资料、回执、云端环境配置与示例严格分离。
+
+手机邀请制复用相同图层包与播放器，独立路由由云端校验单次邮票、期限、撤回和跨实例限额。参考[部署与保护](../share/postage/README.md)。不把票码、摘要列表、云端管理凭据或用户作品打包。免邮票路径只读公开原作，寄语以纯文本重绘，不能拼接到 HTML 中。
