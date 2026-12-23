@@ -6,7 +6,7 @@
 
 Arrange, wrap and photograph a bouquet in 3D. No account required.
 
-**[打开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
+**[拆开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
 
 </div>
 
@@ -20,11 +20,17 @@ Arrange, wrap and photograph a bouquet in 3D. No account required.
 
 **点照片，直接编辑这束花。** 试试把雪柳向外拨一点，给粉色花瓣留出空隙。拖动空白处就能绕到花束后面，看看包装与枝条是怎样叠在一起的。
 
-## 把花束做成一封花信
+## 寄一封能亲手拆开的花信
 
-[![三张可翻面的花礼，青金色的晴日来信、紫色的午后和墨绿色的春天的第一枝](media/letters.png)](https://charleskeeling65.github.io/FloraFold/gifts/)
+[![金晷、藤笺与雪柳三款信封，点图打开花信](media/envelopes.png)](https://charleskeeling65.github.io/FloraFold/gifts/)
 
-**轻点卡片读寄语，拖动看镭射流光。** 这三封示例可以直接在浏览器里打开，每封不到 1 MiB。想换一朵花或自己写信，点「编辑」进入三维工作室。
+**轻点火漆，或沿着信封向上滑。** 看花卡从折叠的纸页间抽出，拖动卡片看流光，再点一次读背面的寄语和花朵特写。点「重封」可以再拆一次。
+
+这三封花信用同一套工作室制作。金晷配飞燕草与奶油玫瑰，藤笺配绣球与铁线莲，雪柳配洋牡丹与细白花枝。
+
+[![三张拆开后的花礼，晴日来信、紫色的午后和春天的第一枝](media/letters.png)](https://charleskeeling65.github.io/FloraFold/gifts/)
+
+每封示例约 1.4–1.5 MiB，可在浏览器中单独打开。想换花或自己写信，点「编辑」进入三维工作室。
 
 | 花信 | 背面的花朵 | 编辑与分享 |
 | --- | --- | --- |
@@ -32,9 +38,10 @@ Arrange, wrap and photograph a bouquet in 3D. No account required.
 | [紫色的午后](https://charleskeeling65.github.io/FloraFold/gifts/4.html) | 紫铁线莲 | [编辑](https://charleskeeling65.github.io/FloraFold/#gift-4) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/4.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/4.png) |
 | [春天的第一枝](https://charleskeeling65.github.io/FloraFold/gifts/5.html) | 河内洋牡丹 | [编辑](https://charleskeeling65.github.io/FloraFold/#gift-5) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/5.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/5.png) |
 
-1. 拍好花束，从「摄影」或「导出图片」预览进入「制作花礼」。选一款卡纸，调节光泽，决定保留原片背景还是让花束融入卡纸。
+1. 拍好花束，从「摄影」或「导出图片」预览进入「制作花礼」。从三款艺术卡纸和五款经典配色中选一款，调节光泽，决定保留原片背景还是让花束融入卡纸。
 2. 在整束照里轻点一朵花。工作室会按花瓣深度重新对焦，从三维场景拍摄 1.4–6 倍特写。翻到背面，填上称呼、寄语和署名。
-3. 选择「保存与分享」。互动 HTML 可以离线翻面，双面 PNG 适合直接发到聊天里。支持录制的浏览器还能生成约 10 秒的 MP4 或 WebM 竖屏短片。
+3. 称呼会印在信封上。点「试拆」看收信效果，取消「加上信封和火漆」可以直接展示花卡。
+4. 选择「保存与分享」。互动 HTML 可离线拆封、翻面，双面 PNG 适合发到聊天里。支持录制的浏览器还能生成 MP4 或 WebM 竖屏短片，带拆封约 12.5 秒，直接翻面约 9.6 秒。
 
 [![花信背面的玫瑰、铁线莲和洋牡丹特写及寄语](media/letters-back.png)](https://charleskeeling65.github.io/FloraFold/gifts/4.html)
 
