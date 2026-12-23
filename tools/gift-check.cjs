@@ -76,6 +76,16 @@ const names = { 1: '晴日来信', 4: '紫色的午后', 5: '春天的第一枝'
         await p.waitForSelector('.fg-layout[data-ready=true]')
         await shot('studio-' + n)
         assert.ok(await query('.fg-gl').isVisible())
+        if (n === 1) {
+          await click('#trySeal')
+          await p.waitForSelector('.fg-layout .fg-stage[data-mail=sealed]')
+          await click('#endPreview')
+          await query('#envelope').uncheck()
+          await click('#look')
+          assert.equal(await query('.fg-stage').getAttribute('data-mail'), null)
+          await click('#endPreview')
+          await query('#envelope').check()
+        }
         await click('[data-tab=macro]')
         console.log(
           'focus',
@@ -96,10 +106,42 @@ const names = { 1: '晴日来信', 4: '紫色的午后', 5: '春天的第一枝'
         await p.waitForSelector('dialog.gift', { state: 'detached' })
         await p.goto(pathToFileURL(dest + '/' + names[n] + '.html').href)
         await p.waitForSelector('body[data-side=front]')
+        await p.waitForSelector('.fg-stage[data-mail=sealed]')
+        await shot('sealed-' + n)
+        if (n === 4) {
+          const b = await p.locator('.fg-stage').boundingBox()
+          await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.5)
+          await p.mouse.down()
+          await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.5 - 18, {
+            steps: 3,
+          })
+          await p.mouse.up()
+          assert.equal(
+            await p.locator('.fg-stage').getAttribute('data-mail'),
+            'sealed',
+          )
+          await p.mouse.down()
+          await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.33, {
+            steps: 8,
+          })
+          await p.mouse.up()
+        } else await p.locator('.fg-stage').click()
+        await p.waitForSelector('.fg-stage[data-mail=opening]')
+        await shot('hinge-' + n)
+        await shot('lift-' + n)
+        await p.waitForSelector('.fg-stage:not([data-mail])')
         await shot('viewer-' + n)
         await p.locator('.fg-stage').click()
         await p.waitForSelector('body[data-side=back]')
         await shot('view-back-' + n)
+        await p.locator('[data-reseal]').click()
+        await p.waitForSelector('.fg-stage[data-mail=sealed]')
+        await p.locator('.fg-stage').press('Enter')
+        await p.waitForSelector('.fg-stage[data-mail=opening]')
+        await p.locator('[data-flip]').click()
+        await p.waitForSelector(
+          'body[data-side=front] .fg-stage:not([data-mail])',
+        )
       }
     if (!process.argv.includes('--demos-only')) {
       const mini = await browser.newPage({
@@ -186,6 +228,9 @@ const names = { 1: '晴日来信', 4: '紫色的午后', 5: '春天的第一枝'
       )
       await tap('#look')
       await mshot('preview')
+      assert.equal(await stage.getAttribute('data-mail'), 'sealed')
+      await stage.tap()
+      assert.equal(await stage.getAttribute('data-mail'), null)
       await mini.keyboard.press('Escape')
       assert.ok(await el('#endPreview').isHidden())
       await tap('#share')
@@ -212,20 +257,25 @@ const names = { 1: '晴日来信', 4: '紫色的午后', 5: '春天的第一枝'
       await mini.waitForSelector('dialog.gift', { state: 'detached' })
       await mini.goto(pathToFileURL(custom).href)
       await mini.waitForSelector('body[data-side=front]')
-      await mini.locator('.fg-stage').tap()
+      await mini.locator('.fg-stage[data-mail=sealed]').tap()
+      await mini.locator('.fg-stage:not([data-mail])').tap()
       assert.ok(
         (await mini.locator('.fg-stage').getAttribute('aria-label')).includes(
           message,
         ),
       )
       await mshot('custom')
+      await mini.emulateMedia({ reducedMotion: 'no-preference' })
       await mini.addInitScript(() => {
+        delete CanvasRenderingContext2D.prototype.roundRect
         const original = HTMLCanvasElement.prototype.getContext
         HTMLCanvasElement.prototype.getContext = function (type, ...args) {
           return type === 'webgl2' ? null : original.call(this, type, ...args)
         }
       })
       await mini.reload()
+      await mini.locator('.fg-stage[data-mail=sealed]').tap()
+      await mini.waitForSelector('.fg-stage[data-mail=opening]')
       await mini.waitForSelector('.fg-still:visible')
       await mini.locator('[data-flip]').tap()
       await mini.waitForSelector('body[data-side=back]')

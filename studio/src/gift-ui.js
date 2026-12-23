@@ -1,3 +1,4 @@
+import { envelopePlates } from './envelope.js'
 import {
   papers,
   initialLetter,
@@ -38,6 +39,7 @@ const template = () => `
      <label>花礼名称<input id="title" maxlength="16" placeholder="给这束花起个名字"></label>
      <h3>卡纸</h3>
      <div class="swatches">${papers.map((p, i) => `<button data-color="${i}"><i style="--color:${p.base};--edge:${p.foil}"></i><span>${p.name}</span></button>`).join('')}</div>
+     <div class="seal-option"><label><input type="checkbox" id="envelope">加上信封和火漆</label><button id="trySeal">试拆</button></div>
      <h3>照片背景</h3>
      <div class="tabs"><button data-plain="0">融入卡纸</button><button data-plain="1">保留原片</button></div>
      <label>镭射光泽 <output id="percent"></output>
@@ -72,7 +74,7 @@ const template = () => `
      <p>文件仅保存到本机，由你选择发送方式。</p>
      <div class="files">
       <button data-out="html">${icon('card')}<span>互动闪卡<small>HTML · 用浏览器打开，可拖动和翻面</small></span>${icon('save')}</button>
-      <button data-out="video">${icon('film')}<span>翻面短片<small id="format"></small></span>${icon('save')}</button>
+      <button data-out="video">${icon('film')}<span>花信短片<small id="format"></small></span>${icon('save')}</button>
       <button data-out="pair">${icon('image')}<span>双面合图<small>PNG · 2640 × 2000</small></span>${icon('save')}</button>
       <button data-out="system" hidden>${icon('share')}<span>分享双面合图<small>选择应用和收件人</small></span></button>
      </div>
@@ -143,9 +145,23 @@ export function openGift(dialog, view, draft) {
       b.setAttribute('aria-pressed', +b.dataset.color === draft.paper)
     for (const b of all('[data-plain]'))
       b.setAttribute('aria-pressed', Boolean(+b.dataset.plain) === draft.plain)
+    $('#envelope').checked = draft.envelope
     $('#percent').textContent = Math.round(draft.power * 100) + '%'
     $('#times').textContent = draft.zoom.toFixed(1) + '×'
     $('#count').textContent = draft.text.length + ' / 96'
+  }
+  // Print the envelope lazily, never while the recipient is still typing.
+  let wrap
+  function prepareMail() {
+    if (!draft.envelope) return
+    if (wrap?.index !== draft.paper || wrap.name !== draft.to) {
+      wrap = {
+        index: draft.paper,
+        name: draft.to,
+        layers: envelopePlates(draft.paper, draft.to.trim()),
+      }
+    }
+    card.wrap = wrap.layers
   }
   function render(side = 'all') {
     if (closed || !macro) return
@@ -164,6 +180,7 @@ export function openGift(dialog, view, draft) {
         [draft.to, draft.text, draft.from].filter(Boolean).join('，') ||
         '花朵特写',
     })
+    card.wrap = null
     player.set(card)
     reflect()
     report(
@@ -177,11 +194,18 @@ export function openGift(dialog, view, draft) {
     for (const b of all('[data-out],#look,#share,[data-go=save]'))
       b.disabled = bad
     for (const b of all('#return,#leave')) b.disabled = busy
+    $('#trySeal').disabled = !draft.envelope || bad
   }
   function page(key) {
     if (busy || !macro) return
     const saving = key === 'save'
     if (saving && (!card.valid || pending)) return
+    if (saving) {
+      const format = type.includes('mp4') ? 'MP4' : 'WebM'
+      $('#format').textContent =
+        format +
+        (draft.envelope ? ' · 拆封与翻面 · 约 12 秒' : ' · 翻面 · 约 10 秒')
+    }
     $('#edit').hidden = saving
     $('#save').hidden = !saving
     $('#share').hidden = saving
@@ -198,6 +222,10 @@ export function openGift(dialog, view, draft) {
   }
   function inspect(active) {
     preview = active
+    if (active) {
+      prepareMail()
+      player.seal()
+    } else player.flip(tab !== 'front')
     layout.classList.toggle('preview', active)
     $('#endPreview').hidden = !active
     ;(active ? $('#endPreview') : $('#look')).focus({ preventScroll: true })
@@ -301,18 +329,18 @@ export function openGift(dialog, view, draft) {
     )
     retake()
   }
-  $('#look').onclick = () => inspect(true)
+  $('#envelope').onchange = (e) => {
+    draft.envelope = e.target.checked
+    render('light')
+  }
+  $('#trySeal').onclick = $('#look').onclick = () => inspect(true)
   $('#endPreview').onclick = () => inspect(false)
   $('#share').onclick = () => page('save')
   $('#return').onclick = () => page(tab)
   $('#leave').onclick = () => dialog.close()
   $('#abort').onclick = () => record?.abort()
   const type = recorderType()
-  $('#format').textContent = type.includes('mp4')
-    ? 'MP4 · 约 10 秒 · 竖屏'
-    : type
-      ? 'WebM · 约 10 秒 · 竖屏'
-      : '当前浏览器不支持录制'
+
   $('[data-out=video]').hidden = !type || !player.dynamic
   let fileSharing = false
   try {
@@ -337,6 +365,7 @@ export function openGift(dialog, view, draft) {
       try {
         let ext, blob
         report('正在准备文件…')
+        if (kind === 'html' || kind === 'video') prepareMail()
         if (kind === 'html') {
           await pause()
           if (closed) return

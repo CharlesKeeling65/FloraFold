@@ -1,4 +1,5 @@
 export const glyphs = {
+  envelope: 'M2 5h20v14H2ZM2 5l10 8 10-8M2 19l7-8m6 0 7 8',
   flip: 'M3 10c0-3 4-5 9-5s9 2 9 5-4 5-9 5H5m4-4-4 4 4 4',
   play: 'M7 5l11 7-11 7z',
   back: 'M15 5l-7 7 7 7',
@@ -18,12 +19,13 @@ export const stageMarkup = `
 <div class="fg-view">
  <div class="fg-space">
  <div class="fg-stage" tabindex="0" role="button" aria-label="花信，轻点翻面">
-   <canvas class="fg-still" hidden></canvas><canvas class="fg-gl"></canvas>
+   <canvas class="fg-still" hidden></canvas><canvas class="fg-gl"></canvas><canvas class="fg-envelope" hidden></canvas>
  </div>
  </div>
  <div class="fg-controls">
    <div class="fg-buttons">
      <button data-flip>${icon('flip')}<span>读寄语</span></button>
+     <button data-reseal hidden>${icon('envelope')}<span>重封</span></button>
      <button data-play>${icon('play')}<span>暂停</span></button>
    </div>
    <div class="fg-guide" aria-live="polite">正在装入花信…</div>
@@ -43,6 +45,9 @@ button:disabled{opacity:.48;cursor:default}
 .fg-space{container-type:size;min-height:0;min-width:0;display:grid;place-items:center}
 .fg-stage{position:relative;width:min(94vw,54vh);width:min(99cqw,66.4cqh);aspect-ratio:2/3;touch-action:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent;outline-offset:-5px}
 .fg-stage:active{cursor:grabbing}
+.fg-stage[data-mail]{cursor:pointer}
+.fg-stage[data-mail] .fg-still,.fg-stage[data-mail] .fg-gl{visibility:hidden}
+@media(max-width:380px){.fg-buttons button{padding-inline:8px!important;min-width:0!important}}
 .fg-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 14px 17px #02061155) drop-shadow(0 3px 3px #0809183d)}
 .fg-stage .fg-still{inset:6.3%;width:87.4%;height:87.4%;border-radius:3.3%/2.2%}
 .fg-controls{text-align:center;padding:0 8px max(20px,env(safe-area-inset-bottom))}
@@ -58,6 +63,23 @@ export function safeJSON(data) {
     .replaceAll('>', '\\u003e')
     .replaceAll('&', '\\u0026')
 }
+// Used verbatim by the single-file viewer and the local gallery.
+export async function decodeLetter(data) {
+  const load = async (source, key) => {
+    const img = new Image()
+    img.src = source[key]
+    await img.decode()
+    source[key] = img
+  }
+  const pending = ['front', 'back', 'frontFoil', 'backFoil', 'flowers'].map(
+    (k) => load(data, k),
+  )
+  if (data.wrap)
+    pending.push(
+      ...['pocket', 'flap', 'liner', 'wax'].map((k) => load(data.wrap, k)),
+    )
+  await Promise.all(pending)
+}
 // Package only flattened paper, subject, ink masks and accessible copy.
 // No studio state, mesh data, input files, or external code is needed.
 export function giftHTML(card) {
@@ -67,11 +89,25 @@ export function giftHTML(card) {
     frontText: card.frontText,
     backText: card.backText,
   }
-  for (const k of ['front', 'back', 'frontFoil', 'backFoil', 'flowers']) {
-    encoded[k] = card[k].toDataURL(
-      'image/webp',
-      k === 'flowers' ? 0.975 : 0.942,
-    )
+  // Preserve petal detail. The foil masks carry intensity, not printed text.
+  const quality = {
+    front: 0.83,
+    back: 0.884,
+    frontFoil: 0.76,
+    backFoil: 0.76,
+    flowers: 0.975,
+  }
+  for (const k of Object.keys(quality)) {
+    encoded[k] = card[k].toDataURL('image/webp', quality[k])
+  }
+  if (card.wrap) {
+    encoded.wrap = {}
+    for (const k of ['pocket', 'flap', 'liner', 'wax']) {
+      encoded.wrap[k] = card.wrap[k].toDataURL(
+        'image/webp',
+        k === 'wax' ? 0.94 : 0.805,
+      )
+    }
   }
   const player = document.getElementById('fg-player').textContent
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
@@ -86,9 +122,7 @@ ${stageStyle}</style></head><body>${stageMarkup}
 ;(async()=>{
 const data=JSON.parse(document.getElementById('gift').textContent)
 document.body.style.setProperty('--desk',data.desk)
-await Promise.all(['front','back','frontFoil','backFoil','flowers'].map(async k=>{
-const img=new Image();img.src=data[k];await img.decode();data[k]=img
-}))
+await (${decodeLetter.toString()})(data)
 flowerLetter(document.body).set(data)
 })().catch(()=>document.querySelector('.fg-guide').textContent='请用浏览器重新打开完整的花信文件。')
 </script></body></html>`
@@ -105,10 +139,11 @@ export function recorderType() {
     ].find((t) => MediaRecorder.isTypeSupported(t)) || ''
   )
 }
-// Record a repeatable nine-second movement. Use one canvas for the actual
+// Record the opening and both sides from the same player. Use one canvas for the actual
 // 3D scene and a second opaque portrait print for the recorder.
 export async function recordMovie(player, card, signal, progress) {
   const type = recorderType()
+  const duration = player.duration
   const c = document.createElement('canvas')
   c.width = 900
   c.height = 1440
@@ -150,8 +185,8 @@ export async function recordMovie(player, card, signal, progress) {
           g.shadowOffsetY = 19
           g.drawImage(src, 0, 45, 900, 1350)
           g.restore()
-          progress(Math.min(100, Math.floor((100 * t) / 9.6)))
-          if (t >= 9.6) rec.stop()
+          progress(Math.min(100, Math.floor((100 * t) / duration)))
+          if (t >= duration) rec.stop()
           else raf = requestAnimationFrame(paint)
         } catch (e) {
           reject(e)

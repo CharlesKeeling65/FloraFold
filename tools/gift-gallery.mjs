@@ -3,6 +3,7 @@
 import { readFile, writeFile, copyFile, mkdir, access } from 'node:fs/promises'
 import {
   stageStyle,
+  decodeLetter,
   stageMarkup,
   safeJSON,
   icon,
@@ -40,6 +41,8 @@ for (const [num, { title }] of Object.entries(scenes)) {
   if (publish) {
     const preset = scenes[num]
     if (
+      !json.wrap ||
+      !['pocket','flap','liner','wax'].every(k=>json.wrap[k]?.startsWith('data:image/webp;base64,')) ||
       movie !== title + '.mp4' ||
       json.backText !== [preset.to, preset.text, preset.from].join('，')
     )
@@ -61,7 +64,7 @@ for (const [num, { title }] of Object.entries(scenes)) {
   data.push(json)
   cards.push(`<article data-phase="${[0.6, 3.2, 5.6][n]}">
  ${stageMarkup}
- <h2>${bouquets[n]}</h2>
+ <h2><span>${['金晷', '藤笺', '雪柳'][n]}</span>${bouquets[n]}</h2>
  <div class="links">
  <a href="${file}.html">单独欣赏</a>
  ${movie ? '<a href="' + movie + '">短片</a>' : ''}
@@ -94,11 +97,13 @@ a{color:inherit;text-decoration:none}
 .intro span{font-size:20px;color:#94703b}
 main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-12px;gap:0}
 article{min-width:0;text-align:center}
-.fg-view{height:min(47vw,max(430px,calc(100dvh - 235px)));background:transparent;overflow:visible;display:grid;grid-template-rows:1fr}
+.fg-view{height:min(47vw,max(430px,calc(100vh - 235px)));height:min(47vw,max(430px,calc(100dvh - 235px)));background:transparent;overflow:visible;display:grid;grid-template-rows:1fr}
 .fg-view:before,.fg-view:after,.fg-controls{display:none}
 .fg-stage{width:min(30vw,56vh);width:min(99cqw,66.4cqh)}
 .fg-stage canvas{filter:drop-shadow(0 14px 15px #33231330) drop-shadow(0 3px 2px #1e1b132a)}
 h2{font:500 19px/1.5 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.09em;margin:0 0 7px}
+h2 span{font-size:.8em;color:#805e35;border-right:1px solid #9a815766;padding-right:12px;margin-right:12px;vertical-align:2px}
+#replay{font-size:13px;letter-spacing:0;border:1px solid #97826661;border-radius:20px;padding:5px 13px}
 .links{color:#635b51;font-size:13px;gap:0;justify-content:center;margin-bottom:18px}
 .links a{display:block;padding:7px 12px;position:relative}
 .links a+a:before{content:"";background:#baa88c80;width:1px;height:12px;position:absolute;left:0;top:11px}
@@ -117,9 +122,9 @@ h2{font:500 19px/1.5 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spaci
  .new{font-size:13px;padding:9px 14px}
  nav{gap:5px}
  nav button{font-size:12px;padding:9px 6px}
- .intro{font-size:12px;height:50px}
+ .intro{font-size:12px;height:50px;letter-spacing:0;gap:8px}.intro span{display:none}
  main{display:block}
- .fg-view{height:min(145vw,max(335px,calc(100dvh - 252px)))}
+ .fg-view{height:min(145vw,max(335px,calc(100vh - 252px)));height:min(145vw,max(335px,calc(100dvh - 252px)))}
  article:not(.current){display:none}
  .fg-stage{width:min(94vw,54vh);width:min(99cqw,66.4cqh)}
  h2{font-size:17px}
@@ -135,7 +140,7 @@ h2{font:500 19px/1.5 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spaci
  <div class="brand"><svg width="33" height="33" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 29C9 26 5 18 6 9c7 3 14 6 16 13 2-7 9-10 16-13 1 9-3 17-16 20Zm-8-16q7-12 16 0M22 29v12M5 30q13 0 17 10Q8 40 5 30Zm34 0q-13 0-17 10 14 0 17-10Z"/></svg>FloraFold <b>花 信</b></div>
  <nav><button id="pause">暂停动效</button><a class="new" href="${studio}#blank">自己插花 ↗</a></nav>
 </header>
-<div class="intro"><span>✧</span>轻点卡片读寄语　·　拖动看流光<span>✧</span></div>
+<div class="intro"><span>✧</span>轻点拆信 · 翻面读寄语 · 拖动看流光<button id="replay">重新封好</button></div>
 <main>${cards.join('')}</main>
 <div class="pager"><button id="prev" aria-label="上一封">${icon('back')}</button><span id="num">1 / 3</span><button aria-label="下一封" id="next" style="transform:rotate(180deg)">${icon('back')}</button></div>
 <script type="application/json" id="all">${safeJSON(data)}</script>
@@ -147,13 +152,12 @@ const label=document.getElementById('pause')
 const update=()=>label.textContent=paused?'播放动效':'暂停动效'
 label.onclick=()=>{paused=!paused;update();for(const root of roots)if(root.dataset.side)root.querySelector('[data-play]').click()}
 update()
+document.getElementById('replay').onclick=()=>players.forEach((app,i)=>{if(!small.matches||i===current)app.seal()})
 async function mount(i){
  const r=roots[i],d=list[i]
  if(r.dataset.loading||r.dataset.side)return
  r.dataset.loading='true'
- await Promise.all(['front','back','frontFoil','backFoil','flowers'].map(async k=>{
-  const img=new Image();img.src=d[k];await img.decode();d[k]=img
- }))
+ await (${decodeLetter.toString()})(d)
  const app=flowerLetter(r);app.set(d);players[i]=app
  if((r.querySelector('[data-play] span').textContent==='播放')!==paused)r.querySelector('[data-play]').click()
 }

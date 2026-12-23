@@ -1,5 +1,6 @@
 // Paper, spot foil, and the photographed subject are separate printing plates.
-export const papers = [
+import { stationery, artFrame } from './letter-art.js'
+const classicPapers = [
   {
     name: '青金',
     ink: '#ffebbc',
@@ -46,6 +47,7 @@ export const papers = [
     desk: '#774454',
   },
 ]
+export const papers = [...stationery, ...classicPapers]
 export const scenes = {
   1: {
     title: '晴日来信',
@@ -81,7 +83,8 @@ export function initialLetter(scene, title, demo = false) {
     title: Array.from(title && title !== '未命名花束' ? title : '送你一束花')
       .slice(0, 16)
       .join(''),
-    paper: preset.paper ?? 3,
+    paper: preset.paper ?? 0,
+    envelope: true,
     power: 0.82,
     plain: false,
     zoom: preset.zoom || 3,
@@ -349,18 +352,25 @@ export function frontPrint(d, shot, subject, previous) {
   const composite = !d.plain && !!subject
   const flowers = previous?.composite === composite ? previous : plate()
   flowers.composite = composite
-  frame(stamp)
-  header(stamp)
+  const themed = d.paper < stationery.length
+  if (themed) artFrame({ ctx, stamp }, d.paper)
+  else {
+    frame(stamp)
+    header(stamp)
+  }
   const square = shot.width === shot.height
   if (d.plain || !subject) {
     const w = 1020,
       h = square ? 1020 : 1360,
       y = 835 - h / 2
-    if (square) orbit(stamp)
+    if (square && !themed) orbit(stamp)
     ctx.save()
-    ctx.beginPath()
-    ctx.roundRect(90, y, w, h, [110, 110, 12, 12])
-    ctx.clip()
+    const ctxPath = new Path2D()
+    ctxPath.roundRect(90, y, w, h, [110, 110, 12, 12])
+    ctx.clip(ctxPath)
+    const foil = mask.getContext('2d')
+    foil.fillStyle = '#000'
+    foil.fill(ctxPath)
     ctx.drawImage(shot, 90, y, w, h)
     ctx.restore()
     stamp((c) => {
@@ -370,7 +380,7 @@ export function frontPrint(d, shot, subject, previous) {
       c.stroke()
     })
   } else {
-    orbit(stamp)
+    if (!themed) orbit(stamp)
     const w = square ? 1120 : 1062,
       h = (w * subject.height) / subject.width
     if (flowers !== previous) {
@@ -380,32 +390,34 @@ export function frontPrint(d, shot, subject, previous) {
       img.shadowOffsetY = 20
       img.drawImage(subject, (1200 - w) / 2, 835 - h / 2, w, h)
     }
-    stamp((c) => {
-      sprig(c, 165, 1490, -0.56, 1.28)
-      sprig(c, 1035, 1490, 0.56, -1.28)
-      c.beginPath()
-      c.moveTo(153, 1485)
-      c.quadraticCurveTo(175, 1450, 240, 1442)
-      c.stroke()
-      c.beginPath()
-      c.moveTo(1047, 1485)
-      c.quadraticCurveTo(1025, 1450, 960, 1442)
-      c.stroke()
-    }, 0.81)
+    if (!themed)
+      stamp((c) => {
+        sprig(c, 165, 1490, -0.56, 1.28)
+        sprig(c, 1035, 1490, 0.56, -1.28)
+        c.beginPath()
+        c.moveTo(153, 1485)
+        c.quadraticCurveTo(175, 1450, 240, 1442)
+        c.stroke()
+        c.beginPath()
+        c.moveTo(1047, 1485)
+        c.quadraticCurveTo(1025, 1450, 960, 1442)
+        c.stroke()
+      }, 0.81)
   }
   ctx.fillStyle = p.ink
   print(ctx, d.title || '花信', 600, 1610, 72, 925, 'center', serif, 11)
-  stamp((c) => {
-    c.beginPath()
-    c.moveTo(410, 1700)
-    c.lineTo(552, 1700)
-    c.moveTo(648, 1700)
-    c.lineTo(790, 1700)
-    c.stroke()
-    star(c, 600, 1700, 25)
-    star(c, 560, 1700, 7)
-    star(c, 640, 1700, 7)
-  })
+  if (!themed)
+    stamp((c) => {
+      c.beginPath()
+      c.moveTo(410, 1700)
+      c.lineTo(552, 1700)
+      c.moveTo(648, 1700)
+      c.lineTo(790, 1700)
+      c.stroke()
+      star(c, 600, 1700, 25)
+      star(c, 560, 1700, 7)
+      star(c, 640, 1700, 7)
+    })
   return { front: art, frontFoil: mask, flowers }
 }
 // The card's window is wider than the square close-up sensor. When a
@@ -421,7 +433,9 @@ export function windowTop(v, zoom, aspect) {
 export function backPrint(d, macro, point, aspect) {
   const p = papers[d.paper]
   const { art, mask, ctx, stamp } = cardBase(p, true)
-  frame(stamp)
+  const themed = d.paper < stationery.length
+  if (themed) artFrame({ ctx, stamp }, d.paper, true)
+  else frame(stamp)
   ctx.save()
   ctx.beginPath()
   ctx.roundRect(93, 95, 1014, 681, [80, 80, 10, 10])
@@ -445,6 +459,7 @@ export function backPrint(d, macro, point, aspect) {
     c.beginPath()
     c.roundRect(85, 87, 1030, 697, [88, 88, 16, 16])
     c.stroke()
+    if (themed) return
     c.beginPath()
     c.moveTo(145, 840)
     c.lineTo(523, 840)

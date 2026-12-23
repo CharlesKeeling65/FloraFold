@@ -138,9 +138,36 @@ output {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.swatches {
+.seal-option {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+.seal-option label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 0;
+}
+.seal-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#trySeal {
+  color: var(--accent);
+  margin-left: auto;
+  background: var(--tint);
+}
+.fg-layout:not(.preview) [data-reseal] {
+  display: none;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
   margin: 0 -3px;
 }
 .swatches button {
@@ -176,6 +203,16 @@ output {
   font-size: 21px;
   color: var(--edge);
   font-style: normal;
+}
+.swatches [data-color='0'] i:after {
+  content: '☼';
+}
+.swatches [data-color='1'] i:after {
+  content: '❀';
+}
+.swatches [data-color='2'] i:after {
+  content: '⚘';
+  color: #a43d31;
 }
 .swatches [aria-pressed='true'] i {
   outline: 2.5px solid var(--accent);
