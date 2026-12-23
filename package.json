@@ -8,7 +8,12 @@
     "test": "node --test",
     "test:gifts": "node tools/gift-check.cjs",
     "test:browser": "node tools/studio-check.cjs",
-    "start": "npm run build && node serve.mjs"
+    "build:links": "node share/build.mjs",
+    "start:links": "npm run build && npm run build:links && node serve.mjs --links",
+    "test:links": "node tools/link-check.cjs",
+    "start": "npm run build && node serve.mjs",
+    "build:cloudbase": "npm run build:links && node share/cloudbase/build.mjs",
+    "start:cloudbase": "npm run build && node serve.mjs --cloudbase"
   },
   "dependencies": {
     "three": "0.180.0"

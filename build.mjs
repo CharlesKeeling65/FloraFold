@@ -4,6 +4,12 @@ import { createHash } from 'node:crypto'
 const read = (file) => readFile(file, 'utf8')
 const license =
   '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->'
+const studioLicense =
+  license +
+  '\n<!--\n' +
+  (await read('studio/vendor/qr/NOTICE')) +
+  (await read('studio/vendor/qr/LICENSE')) +
+  '\n-->'
 const allowed = new Set([
   '.nojekyll',
   'design.md',
@@ -55,7 +61,7 @@ async function compile(entry) {
   })
   for (const name of Object.keys(metafile.inputs)) {
     if (
-      !/^(?:(?:studio\/)?src\/[\w-]+\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
+      !/^(?:(?:studio\/)?src\/[\w-]+\.js|studio\/vendor\/qr\/(?:index|QR\w+)\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
         name,
       )
     )
@@ -87,7 +93,8 @@ const css = (
 ).join('\n')
 const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')
 const player = await read('studio/src/gift-player.js')
-const letterStyle = await read('studio/src/gift.css')
+const mailStyle = await read('studio/src/gift-links.css')
+const letterStyle = (await read('studio/src/gift.css')) + mailStyle
 if (/<\/script/i.test(player + letterStyle))
   throw Error('Invalid embedded card source')
 const shell = (await read('studio/src/page.html'))
@@ -102,10 +109,21 @@ const shell = (await read('studio/src/page.html'))
   )
   .replace('/*style*/', () => css)
   .replace('/*cover*/', () => cover)
+const server = process.env.GIFT_ORIGIN || ''
+if (
+  server &&
+  (new URL(server).origin !== server || !server.startsWith('https://'))
+)
+  throw Error('Use an HTTPS gift service origin without a path')
 const web =
-  shell.replace(
-    '/*startup*/',
-    () => `
+  shell
+    .replace(
+      '</head>',
+      '<meta name="gift-server" content="' + server + '"></head>',
+    )
+    .replace(
+      '/*startup*/',
+      () => `
 if (/^#(spring|meadow|peach)$/.test(location.hash)) {
   location.replace('./classic.html' + location.hash)
 } else {
@@ -120,16 +138,25 @@ if (/^#(spring|meadow|peach)$/.test(location.hash)) {
   }
   document.head.append(bundle)
 }`,
-  ) + license
+    ) + studioLicense
 if (Math.max(Buffer.byteLength(light), Buffer.byteLength(web)) > 1_500_000)
   throw Error('Review shell size')
 await writeFile('docs/classic.html', light)
 await writeFile('docs/index.html', web)
 await mkdir('dist', { recursive: true })
+const sentPage = (await read('studio/src/gift-sent.html')).replace(
+  '/*mail-styles*/',
+  () => mailStyle,
+)
+const sentScript = await compile('studio/src/gift-sent.js')
+await writeFile(
+  'dist/sent.html',
+  sentPage.replace('/*sent*/', () => sentScript) + studioLicense,
+)
 const offline = shell
   .replace('<a href="./classic.html">打开轻量版</a>', '')
   .replace('/*startup*/', () => pack + app)
-await writeFile('dist/FloraFold.html', offline + license)
+await writeFile('dist/FloraFold.html', offline + studioLicense)
 console.log(
   'FloraFold · docs/index.html + flowers.js · docs/classic.html · dist/FloraFold.html',
 )
