@@ -2,9 +2,9 @@
 
 # FloraFold · 插花工作室
 
-**从花店里的一束花开始，换上你喜欢的枝叶，拍一张送给朋友。**
+**在手机上插一束花，拍下最喜欢的一朵，把想说的话藏在花卡背面。**
 
-Arrange, wrap and photograph a bouquet in 3D. No account required.
+Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign-in needed to create.
 
 **[拆开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
 
@@ -47,13 +47,29 @@ Arrange, wrap and photograph a bouquet in 3D. No account required.
 
 上表链接只指向公开示例。自己的花礼在设备上生成，寄语和署名会随成品交给收件人。离开作品前请导出花礼，并另存 `.flower.json` 以便继续插花。作品文件不保存寄语。
 
-### 在本机试用专属链接
+### 在手机上做一封自己的花信
 
-本分支提供[专属链接测试服务](share/README.md)。安装依赖后运行 `npm run start:links`，打开[试用工作室](http://127.0.0.1:4186/#gift-1)，在「保存与分享」选择期限，再点「生成专属链接」。在同一台电脑用另一个窗口打开，或回到原浏览器撤回。本机链接只在本机可达。
+打开[空白工作室](https://charleskeeling65.github.io/FloraFold/#blank)，从底栏进入「花材库」，点「三枝起手」。轻点要调整的花，拖动空白处环视，双指缩放。点相机按钮预览成片，再选「制作花礼」。只想写信，也可以[直接编辑晴日来信](https://charleskeeling65.github.io/FloraFold/#gift-1)。
 
-要用手机扫码，按 [CloudBase 试发指南](share/cloudbase/README.md)配置自己的免费环境后运行 `npm run start:cloudbase`。在[本机完整版](http://127.0.0.1:4188/#blank)完成插花、拍摄和制卡，选择 7 天或 30 天，主动生成后可复制链接或保存二维码发到微信。收件人点火漆拆封，再轻触卡片查看特写和寄语。原浏览器可在[已发花信](http://127.0.0.1:4188/sent)中补发或撤回，转存的照片和截图仍会保留。公开工作室没有开放匿名上传。
+**想把什么送给朋友？**
 
-[查看需求完成情况与下一阶段计划](planning/review-and-roadmap.md)
+| 想要的收信体验 | 怎样送出 |
+| --- | --- |
+| 打开微信就能看照片和寄语 | 在「保存与分享」导出双面合图。支持系统分享的设备还能直接选择微信 |
+| 亲手拆信、翻面和转动花卡 | 保存互动闪卡 HTML，发送文件，请朋友下载后用浏览器打开。聊天窗口无法预览时可改发短片 |
+| 点专属链接或扫码拆封 | 目前由[配置了 CloudBase 的工作室](share/cloudbase/README.md)试发，支持 7 天或 30 天有效期、补发和提前撤回 |
+
+**GitHub Pages 公开版**可以在手机上完成插花、拍摄、制卡和文件分享。花礼保留在当前设备上，公开版暂未开放个人花礼上传。复制工作室地址只会分享入口，无法带走你的作品和寄语。
+
+### 用自己的 CloudBase 环境试发
+
+按[试发指南](share/cloudbase/README.md)配置环境后，运行 `npm run start:cloudbase`。在[发信工作室](http://127.0.0.1:4188/#blank)选择有效期并点「生成专属链接」，再复制链接或保存二维码。收件人无需安装工作室，发信电脑关机后也能打开。默认测试域名可能显示访问提示，仅适合小范围试用。
+
+要补发或撤回，请在原电脑、原浏览器打开[已发花信](http://127.0.0.1:4188/sent)。持有链接的人都可转发，撤回只阻止后续读取。已保存的图片、截图或正在查看的页面仍可能保留。清理浏览器数据会影响撤回。
+
+开发者也可运行 `npm run start:links`，在[本机演练](http://127.0.0.1:4186/#gift-1)中测试生成和撤回。这个入口仅在同一台电脑可用。
+
+[手机发信方案评估](planning/mobile-sharing.md) · [阶段回顾与计划](planning/review-and-roadmap.md) · [其他部署方式](share/README.md)
 
 ## 从三枝开始
 
@@ -106,4 +122,4 @@ npm start
 
 [产品决策](planning/product.md) · [需求](planning/requirements.md) · [交互](planning/interaction.md) · [验收](planning/testing.md) · [追踪矩阵](planning/traceability.csv) · [问题反馈](https://github.com/CharlesKeeling65/FloraFold/issues)
 
-Built with [Three.js](https://threejs.org/) and [esbuild](https://esbuild.github.io/). The bundled pages include the Three.js MIT notice.
+Built with [Three.js](https://threejs.org/) and [esbuild](https://esbuild.github.io/). The studio generates QR codes on-device with [QRCode for JavaScript](studio/vendor/qr/NOTICE). The bundled pages include the applicable license notices.

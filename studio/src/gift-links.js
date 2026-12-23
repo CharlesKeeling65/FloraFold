@@ -9,7 +9,8 @@ const publicOrigin = () =>
   document.querySelector('meta[name="gift-public"]')?.content || endpoint()
 const local = () => publicOrigin().startsWith('http://127.0.0.1:')
 export function linkPanel(manage = false) {
-  if (!endpoint()) return '<p>文件仅保存到本机，由你选择发送方式。</p>'
+  if (!endpoint())
+    return '<p>花信保存在这台设备上。发到微信可选双面合图，想让朋友亲手拆封可发送互动闪卡。</p>'
   return `<section id="mailbox">
     <div class="mail-top" ${manage ? 'hidden' : ''}><strong>专属链接</strong><span>${local() ? '本机试用' : '微信 · 浏览器'}</span></div>
     <div id="send-letter" ${manage ? 'hidden' : ''}>

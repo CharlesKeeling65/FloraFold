@@ -235,6 +235,8 @@ const names = { 1: '晴日来信', 4: '紫色的午后', 5: '春天的第一枝'
       assert.ok(await el('#endPreview').isHidden())
       await tap('#share')
       await mshot('share')
+      assert.equal(await el('#publish').count(), 0)
+      assert.ok(await el('[data-out=pair]').isVisible())
       const dl = mini.waitForEvent('download')
       await tap('[data-out=html]')
       const custom = path.join(dest, 'qa-demo.html')
