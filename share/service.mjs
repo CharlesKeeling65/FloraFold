@@ -16,15 +16,15 @@ const fail = (status) => {
 const matchId = /^\/api\/gifts\/([0-9a-f]{32})$/
 const letter = /^\/g\/[0-9a-f]{32}\/?$/
 
-async function readCard(req) {
+export async function readCard(req, limit = maxBytes) {
   if (req.headers['content-type'] !== type || req.headers['content-encoding'])
     fail(415)
-  if (Number(req.headers['content-length']) > maxBytes) fail(413)
+  if (Number(req.headers['content-length']) > limit) fail(413)
   let n = 0
   const chunks = []
   for await (const chunk of req) {
     n += chunk.length
-    if (n > maxBytes) fail(413)
+    if (n > limit) fail(413)
     chunks.push(chunk)
   }
   const packet = Buffer.concat(chunks)

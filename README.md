@@ -57,9 +57,20 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 | --- | --- |
 | 打开微信就能看照片和寄语 | 在「保存与分享」导出双面合图。支持系统分享的设备还能直接选择微信 |
 | 亲手拆信、翻面和转动花卡 | 保存互动闪卡 HTML，发送文件，请朋友下载后用浏览器打开。聊天窗口无法预览时可改发短片 |
-| 点专属链接或扫码拆封 | 目前由[配置了 CloudBase 的工作室](share/cloudbase/README.md)试发，支持 7 天或 30 天有效期、补发和提前撤回 |
+| 点专属链接或扫码拆封 | 用一枚花信邮票寄出自己的作品，支持 7 天或 30 天有效期、补发和提前撤回 |
 
-**GitHub Pages 公开版**可以在手机上完成插花、拍摄、制卡和文件分享。花礼保留在当前设备上，公开版暂未开放个人花礼上传。复制工作室地址只会分享入口，无法带走你的作品和寄语。
+### 手机寄花信
+
+**想先送一句祝福？** 打开[免邮票花信](https://charleskeeling65.github.io/FloraFold/sent.html#postcards)，从三束原作里选一张，写下最多 36 个字。链接和二维码在浏览器生成。寄语会写进链接，任何拿到链接的人都能读，无法撤回。
+
+**想寄出自己插的花？** 邀请试用期间，每枚花信邮票可寄一封。电脑关机也能用。
+
+1. 扫私人邮票进入[空白工作室](https://charleskeeling65.github.io/FloraFold/#blank)，或直接打开工作室，稍后手输票码。在花材库选「三枝起手」或逐枝插花。
+2. 点相机 → 制作花礼，选花朵特写与信封，写好寄语。在「保存与分享」核对邮票和期限。
+3. 点「生成专属链接」才上传成片、寄语和信封。把收信链接粘贴到微信，或保存收信二维码发给朋友。**别把邮票发出去**，谁拿到都能兑换。
+4. 在发信的手机和浏览器打开[已发花信](https://charleskeeling65.github.io/FloraFold/sent.html)补发或撤回。请保留网站数据。微信内置浏览器与系统浏览器的记录可能不同。
+
+[邀请制试寄](share/postage/README.md)使用免费测试环境，每封每天最多取信 10 次，微信预览可能占用次数。打开默认域名可能遇到访问提示。网络中断请在原标签页用原票重试。没有邮票或试寄暂停时，仍能保存合图和互动文件。
 
 ### 用自己的 CloudBase 环境试发
 
@@ -69,7 +80,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 开发者也可运行 `npm run start:links`，在[本机演练](http://127.0.0.1:4186/#gift-1)中测试生成和撤回。这个入口仅在同一台电脑可用。
 
-[手机发信方案评估](planning/mobile-sharing.md) · [阶段回顾与计划](planning/review-and-roadmap.md) · [其他部署方式](share/README.md)
+[手机发信与资源预算](planning/mobile-sharing.md) · [阶段回顾与计划](planning/review-and-roadmap.md) · [其他部署方式](share/README.md)
 
 ## 从三枝开始
 

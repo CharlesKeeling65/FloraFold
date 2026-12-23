@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="gift-server" content="" />
+    <link rel="icon" href="data:," />
+    <title>已发花信 · FloraFold</title>
+    <style>
+      #mailbox {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  margin: 15px 0 22px;
+}
+#mailbox .mail-top,
+#mailbox .mail-actions,
+#history div div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+#mailbox .mail-top strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#mailbox .mail-top span,
+#mailbox small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#mailbox p {
+  margin: 9px 0 13px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+#mailbox a,
+#mailbox summary {
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--accent);
+  font-size: 14px;
+}
+#mailbox summary {
+  padding: 10px 0;
+}
+#mailbox small {
+  display: block;
+  line-height: 1.65;
+  margin-top: 9px;
+}
+#mailbox .blue {
+  background: var(--primary);
+  color: var(--on-primary);
+  min-height: 43px;
+  padding-inline: 15px;
+}
+#publish {
+  width: 100%;
+  margin-top: 13px;
+}
+#mailbox input {
+  font-size: 14px;
+  margin: 8px 0 12px;
+}
+#mailbox .mail-actions button {
+  font-size: 14px;
+}
+#mailbox #withdraw,
+#history button {
+  font-size: 13px;
+  color: var(--danger);
+  padding: 8px 0;
+}
+#delivery:not(:empty) {
+  font-size: 13px;
+  margin: 11px 0;
+  line-height: 1.6;
+}
+#history {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#mail-qr:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  padding-top: 3px;
+}
+#letter-code {
+  display: block;
+  width: min(100%, 212px);
+  height: auto;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+#mailbox .mail-actions {
+  flex-wrap: wrap;
+}
+#mailbox .mail-actions button,
+#history button,
+#mailbox #save-code {
+  min-height: 44px;
+}
+#mailbox #save-code,
+#history button:not(:last-child),
+#mailbox #another {
+  color: var(--accent);
+  font-size: 14px;
+}
+#history a {
+  flex: 1;
+  min-width: 0;
+}
+#mailbox .sent-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+#history a small {
+  display: block;
+  margin: 1px 0 0;
+}
+.stamp-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stamp-heading svg {
+  flex: none;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 3px;
+}
+.stamp-heading strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+#mailbox .stamp-heading small {
+  margin: 2px 0 0;
+}
+#replace-stamp {
+  margin-left: auto;
+  padding: 0;
+  min-height: 44px;
+  flex: none;
+  font-size: 14px;
+  color: var(--accent);
+}
+#mailbox #stamp {
+  margin: 14px 0 0;
+  padding: 11px 10px;
+  font-size: 16px;
+}
+#stamp::placeholder {
+  color: var(--muted);
+  font-size: 14px;
+}
+#mailbox .tabs button {
+  min-height: 40px;
+}
+#mailbox img#letter-code {
+  aspect-ratio: 1;
+  -webkit-touch-callout: default;
+}
+#history button {
+  min-width: 44px;
+}
+#mailbox .mail-actions a {
+  padding: 10px 0;
+}
+@media (max-width: 740px) {
+  #mailbox {
+    margin-top: 6px;
+    padding: 14px;
+  }
+  #mailbox input {
+    font-size: 16px;
+  }
+}
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        color-scheme: light dark;
+        --accent: #0063c6;
+        --muted: #60646b;
+        --secondary: #484d54;
+        --line: #dbdfe4;
+        --primary: #0066cc;
+        --on-primary: white;
+        --danger: #bb2835;
+        --paper: white;
+        --surface: #f6f7f8;
+        margin: 0;
+        background: var(--surface);
+        color: #202328;
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          --paper: #222326;
+          --surface: #141517;
+          --muted: #b8bcc4;
+          --secondary: #dadce2;
+          --line: #414247;
+          --danger: #ff8984;
+          --accent: #76bbfc;
+          color: #f7f7fa;
+        }
+      }
+      main {
+        width: min(490px, 100%);
+        margin: clamp(18px, 7vh, 76px) auto;
+        padding: 0 16px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      header a {
+        color: var(--accent);
+        font-size: 14px;
+        text-decoration: none;
+        padding: 10px 0;
+      }
+      header strong {
+        font:
+          italic 19px Georgia,
+          serif;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0;
+      }
+      #mailbox {
+        background: var(--paper);
+        padding: clamp(14px, 4vw, 25px);
+      }
+      #mailbox p {
+        font-size: 14px;
+      }
+      #mailbox small {
+        margin-top: 18px;
+      }
+      #history {
+        border-top: 0;
+        margin-top: 0;
+      }
+      #history div div {
+        border-top: 1px solid var(--line);
+        padding-block: 5px;
+      }
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 12px;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        padding: 10px;
+        border-radius: 10px;
+        background: var(--surface);
+      }
+    #postcards {
+  padding: clamp(14px, 4vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 14px;
+}
+#postcards h2,
+#postcards label,
+.postcard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#postcards h2 {
+  margin: 0;
+  font-size: 19px;
+}
+#postcards span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#postcards p {
+  margin: 8px 0 14px;
+  line-height: 1.65;
+  color: var(--secondary);
+}
+.postcard-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 2vw, 12px);
+  margin-bottom: 17px;
+}
+.postcard-choices button {
+  padding: 4px 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+.postcard-choices button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.postcard-choices canvas {
+  display: block;
+  margin: 0 auto 6px;
+  width: calc(100% - 8px);
+  border-radius: 5px;
+}
+#postcard-note {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  margin-top: 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+#postcards #postcard-info {
+  color: var(--muted);
+  font-size: 13px;
+}
+#postcards a {
+  color: var(--accent);
+  text-decoration: none;
+  padding: 10px 0;
+}
+#postcard-copy,
+#postcard-make {
+  min-height: 44px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+#postcard-copy {
+  flex: 1;
+  margin-right: 18px;
+}
+#postcard-make {
+  width: 100%;
+}
+#postcard-url {
+  margin-top: 10px;
+  font-size: 16px;
+}
+#postcard-save {
+  display: block;
+  text-align: center;
+}
+#postcard-qr {
+  display: block;
+  width: min(100%, 232px);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  border-radius: 12px;
+  image-rendering: pixelated;
+  -webkit-touch-callout: default;
+}
+#postcard-status:not(:empty) {
+  margin-block: 8px;
+  color: var(--secondary);
+}
+</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>FloraFold</strong><a href="./#blank">回到工作室 ↗</a>
+      </header>
+      <h1>已发花信</h1>
+    </main>
+    <script>
+      (()=>{var re=Object.create;var st=Object.defineProperty;var oe=Object.getOwnPropertyDescriptor;var ne=Object.getOwnPropertyNames;var ae=Object.getPrototypeOf,ie=Object.prototype.hasOwnProperty;var C=(t,e)=>()=>(e||t((e={exports:{}}).exports,e),e.exports);var se=(t,e,r,o)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of ne(e))!ie.call(t,n)&&n!==r&&st(t,n,{get:()=>e[n],enumerable:!(o=oe(e,n))||o.enumerable});return t};var lt=(t,e,r)=>(r=t!=null?re(ae(t)):{},se(e||!t||!t.__esModule?st(r,"default",{value:t,enumerable:!0}):r,t));var Y=C((Ee,xt)=>{xt.exports={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8}});var Tt=C((Se,Lt)=>{var ce=Y();function kt(t){this.mode=ce.MODE_8BIT_BYTE,this.data=t}kt.prototype={getLength:function(){return this.data.length},write:function(t){for(var e=0;e<this.data.length;e++)t.put(this.data.charCodeAt(e),8)}};Lt.exports=kt});var j=C((Ce,Et)=>{var E={glog:function(t){if(t<1)throw new Error("glog("+t+")");return E.LOG_TABLE[t]},gexp:function(t){for(;t<0;)t+=255;for(;t>=256;)t-=255;return E.EXP_TABLE[t]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)};for(b=0;b<8;b++)E.EXP_TABLE[b]=1<<b;var b;for(b=8;b<256;b++)E.EXP_TABLE[b]=E.EXP_TABLE[b-4]^E.EXP_TABLE[b-5]^E.EXP_TABLE[b-6]^E.EXP_TABLE[b-8];var b;for(b=0;b<255;b++)E.LOG_TABLE[E.EXP_TABLE[b]]=b;var b;Et.exports=E});var tt=C((Pe,St)=>{var Q=j();function G(t,e){if(t.length===void 0)throw new Error(t.length+"/"+e);for(var r=0;r<t.length&&t[r]===0;)r++;this.num=new Array(t.length-r+e);for(var o=0;o<t.length-r;o++)this.num[o]=t[o+r]}G.prototype={get:function(t){return this.num[t]},getLength:function(){return this.num.length},multiply:function(t){for(var e=new Array(this.getLength()+t.getLength()-1),r=0;r<this.getLength();r++)for(var o=0;o<t.getLength();o++)e[r+o]^=Q.gexp(Q.glog(this.get(r))+Q.glog(t.get(o)));return new G(e,0)},mod:function(t){if(this.getLength()-t.getLength()<0)return this;for(var e=Q.glog(this.get(0))-Q.glog(t.get(0)),r=new Array(this.getLength()),o=0;o<this.getLength();o++)r[o]=this.get(o);for(var n=0;n<t.getLength();n++)r[n]^=Q.gexp(Q.glog(t.get(n))+e);return new G(r,0).mod(t)}};St.exports=G});var Pt=C((Ae,Ct)=>{Ct.exports={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7}});var Dt=C((Be,Bt)=>{var L=Y(),At=tt(),ue=j(),D=Pt(),w={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(t){for(var e=t<<10;w.getBCHDigit(e)-w.getBCHDigit(w.G15)>=0;)e^=w.G15<<w.getBCHDigit(e)-w.getBCHDigit(w.G15);return(t<<10|e)^w.G15_MASK},getBCHTypeNumber:function(t){for(var e=t<<12;w.getBCHDigit(e)-w.getBCHDigit(w.G18)>=0;)e^=w.G18<<w.getBCHDigit(e)-w.getBCHDigit(w.G18);return t<<12|e},getBCHDigit:function(t){for(var e=0;t!==0;)e++,t>>>=1;return e},getPatternPosition:function(t){return w.PATTERN_POSITION_TABLE[t-1]},getMask:function(t,e,r){switch(t){case D.PATTERN000:return(e+r)%2===0;case D.PATTERN001:return e%2===0;case D.PATTERN010:return r%3===0;case D.PATTERN011:return(e+r)%3===0;case D.PATTERN100:return(Math.floor(e/2)+Math.floor(r/3))%2===0;case D.PATTERN101:return e*r%2+e*r%3===0;case D.PATTERN110:return(e*r%2+e*r%3)%2===0;case D.PATTERN111:return(e*r%3+(e+r)%2)%2===0;default:throw new Error("bad maskPattern:"+t)}},getErrorCorrectPolynomial:function(t){for(var e=new At([1],0),r=0;r<t;r++)e=e.multiply(new At([1,ue.gexp(r)],0));return e},getLengthInBits:function(t,e){if(1<=e&&e<10)switch(t){case L.MODE_NUMBER:return 10;case L.MODE_ALPHA_NUM:return 9;case L.MODE_8BIT_BYTE:return 8;case L.MODE_KANJI:return 8;default:throw new Error("mode:"+t)}else if(e<27)switch(t){case L.MODE_NUMBER:return 12;case L.MODE_ALPHA_NUM:return 11;case L.MODE_8BIT_BYTE:return 16;case L.MODE_KANJI:return 10;default:throw new Error("mode:"+t)}else if(e<41)switch(t){case L.MODE_NUMBER:return 14;case L.MODE_ALPHA_NUM:return 13;case L.MODE_8BIT_BYTE:return 16;case L.MODE_KANJI:return 12;default:throw new Error("mode:"+t)}else throw new Error("type:"+e)},getLostPoint:function(t){var e=t.getModuleCount(),r=0,o=0,n=0;for(o=0;o<e;o++)for(n=0;n<e;n++){for(var a=0,i=t.isDark(o,n),s=-1;s<=1;s++)if(!(o+s<0||e<=o+s))for(var d=-1;d<=1;d++)n+d<0||e<=n+d||s===0&&d===0||i===t.isDark(o+s,n+d)&&a++;a>5&&(r+=3+a-5)}for(o=0;o<e-1;o++)for(n=0;n<e-1;n++){var f=0;t.isDark(o,n)&&f++,t.isDark(o+1,n)&&f++,t.isDark(o,n+1)&&f++,t.isDark(o+1,n+1)&&f++,(f===0||f===4)&&(r+=3)}for(o=0;o<e;o++)for(n=0;n<e-6;n++)t.isDark(o,n)&&!t.isDark(o,n+1)&&t.isDark(o,n+2)&&t.isDark(o,n+3)&&t.isDark(o,n+4)&&!t.isDark(o,n+5)&&t.isDark(o,n+6)&&(r+=40);for(n=0;n<e;n++)for(o=0;o<e-6;o++)t.isDark(o,n)&&!t.isDark(o+1,n)&&t.isDark(o+2,n)&&t.isDark(o+3,n)&&t.isDark(o+4,n)&&!t.isDark(o+5,n)&&t.isDark(o+6,n)&&(r+=40);var g=0;for(n=0;n<e;n++)for(o=0;o<e;o++)t.isDark(o,n)&&g++;var M=Math.abs(100*g/e/e-50)/5;return r+=M*10,r}};Bt.exports=w});var et=C((De,Rt)=>{Rt.exports={L:1,M:0,Q:3,H:2}});var _t=C((Re,It)=>{var W=et();function P(t,e){this.totalCount=t,this.dataCount=e}P.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]];P.getRSBlocks=function(t,e){var r=P.getRsBlockTable(t,e);if(r===void 0)throw new Error("bad rs block @ typeNumber:"+t+"/errorCorrectLevel:"+e);for(var o=r.length/3,n=[],a=0;a<o;a++)for(var i=r[a*3+0],s=r[a*3+1],d=r[a*3+2],f=0;f<i;f++)n.push(new P(s,d));return n};P.getRsBlockTable=function(t,e){switch(e){case W.L:return P.RS_BLOCK_TABLE[(t-1)*4+0];case W.M:return P.RS_BLOCK_TABLE[(t-1)*4+1];case W.Q:return P.RS_BLOCK_TABLE[(t-1)*4+2];case W.H:return P.RS_BLOCK_TABLE[(t-1)*4+3];default:return}};It.exports=P});var Nt=C((Ie,Qt)=>{function Ht(){this.buffer=[],this.length=0}Ht.prototype={get:function(t){var e=Math.floor(t/8);return(this.buffer[e]>>>7-t%8&1)==1},put:function(t,e){for(var r=0;r<e;r++)this.putBit((t>>>e-r-1&1)==1)},getLengthInBits:function(){return this.length},putBit:function(t){var e=Math.floor(this.length/8);this.buffer.length<=e&&this.buffer.push(0),t&&(this.buffer[e]|=128>>>this.length%8),this.length++}};Qt.exports=Ht});var zt=C((_e,qt)=>{var he=Tt(),R=Dt(),pe=tt(),Ot=_t(),$t=Nt();function A(t,e){this.typeNumber=t,this.errorCorrectLevel=e,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}A.prototype={addData:function(t){var e=new he(t);this.dataList.push(e),this.dataCache=null},isDark:function(t,e){if(t<0||this.moduleCount<=t||e<0||this.moduleCount<=e)throw new Error(t+","+e);return this.modules[t][e]},getModuleCount:function(){return this.moduleCount},make:function(){if(this.typeNumber<1){var t=1;for(t=1;t<40;t++){for(var e=Ot.getRSBlocks(t,this.errorCorrectLevel),r=new $t,o=0,n=0;n<e.length;n++)o+=e[n].dataCount;for(var a=0;a<this.dataList.length;a++){var i=this.dataList[a];r.put(i.mode,4),r.put(i.getLength(),R.getLengthInBits(i.mode,t)),i.write(r)}if(r.getLengthInBits()<=o*8)break}this.typeNumber=t}this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(t,e){this.moduleCount=this.typeNumber*4+17,this.modules=new Array(this.moduleCount);for(var r=0;r<this.moduleCount;r++){this.modules[r]=new Array(this.moduleCount);for(var o=0;o<this.moduleCount;o++)this.modules[r][o]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(t,e),this.typeNumber>=7&&this.setupTypeNumber(t),this.dataCache===null&&(this.dataCache=A.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,e)},setupPositionProbePattern:function(t,e){for(var r=-1;r<=7;r++)if(!(t+r<=-1||this.moduleCount<=t+r))for(var o=-1;o<=7;o++)e+o<=-1||this.moduleCount<=e+o||(0<=r&&r<=6&&(o===0||o===6)||0<=o&&o<=6&&(r===0||r===6)||2<=r&&r<=4&&2<=o&&o<=4?this.modules[t+r][e+o]=!0:this.modules[t+r][e+o]=!1)},getBestMaskPattern:function(){for(var t=0,e=0,r=0;r<8;r++){this.makeImpl(!0,r);var o=R.getLostPoint(this);(r===0||t>o)&&(t=o,e=r)}return e},createMovieClip:function(t,e,r){var o=t.createEmptyMovieClip(e,r),n=1;this.make();for(var a=0;a<this.modules.length;a++)for(var i=a*n,s=0;s<this.modules[a].length;s++){var d=s*n,f=this.modules[a][s];f&&(o.beginFill(0,100),o.moveTo(d,i),o.lineTo(d+n,i),o.lineTo(d+n,i+n),o.lineTo(d,i+n),o.endFill())}return o},setupTimingPattern:function(){for(var t=8;t<this.moduleCount-8;t++)this.modules[t][6]===null&&(this.modules[t][6]=t%2===0);for(var e=8;e<this.moduleCount-8;e++)this.modules[6][e]===null&&(this.modules[6][e]=e%2===0)},setupPositionAdjustPattern:function(){for(var t=R.getPatternPosition(this.typeNumber),e=0;e<t.length;e++)for(var r=0;r<t.length;r++){var o=t[e],n=t[r];if(this.modules[o][n]===null)for(var a=-2;a<=2;a++)for(var i=-2;i<=2;i++)Math.abs(a)===2||Math.abs(i)===2||a===0&&i===0?this.modules[o+a][n+i]=!0:this.modules[o+a][n+i]=!1}},setupTypeNumber:function(t){for(var e=R.getBCHTypeNumber(this.typeNumber),r,o=0;o<18;o++)r=!t&&(e>>o&1)===1,this.modules[Math.floor(o/3)][o%3+this.moduleCount-8-3]=r;for(var n=0;n<18;n++)r=!t&&(e>>n&1)===1,this.modules[n%3+this.moduleCount-8-3][Math.floor(n/3)]=r},setupTypeInfo:function(t,e){for(var r=this.errorCorrectLevel<<3|e,o=R.getBCHTypeInfo(r),n,a=0;a<15;a++)n=!t&&(o>>a&1)===1,a<6?this.modules[a][8]=n:a<8?this.modules[a+1][8]=n:this.modules[this.moduleCount-15+a][8]=n;for(var i=0;i<15;i++)n=!t&&(o>>i&1)===1,i<8?this.modules[8][this.moduleCount-i-1]=n:i<9?this.modules[8][15-i-1+1]=n:this.modules[8][15-i-1]=n;this.modules[this.moduleCount-8][8]=!t},mapData:function(t,e){for(var r=-1,o=this.moduleCount-1,n=7,a=0,i=this.moduleCount-1;i>0;i-=2)for(i===6&&i--;;){for(var s=0;s<2;s++)if(this.modules[o][i-s]===null){var d=!1;a<t.length&&(d=(t[a]>>>n&1)===1);var f=R.getMask(e,o,i-s);f&&(d=!d),this.modules[o][i-s]=d,n--,n===-1&&(a++,n=7)}if(o+=r,o<0||this.moduleCount<=o){o-=r,r=-r;break}}}};A.PAD0=236;A.PAD1=17;A.createData=function(t,e,r){for(var o=Ot.getRSBlocks(t,e),n=new $t,a=0;a<r.length;a++){var i=r[a];n.put(i.mode,4),n.put(i.getLength(),R.getLengthInBits(i.mode,t)),i.write(n)}for(var s=0,d=0;d<o.length;d++)s+=o[d].dataCount;if(n.getLengthInBits()>s*8)throw new Error("code length overflow. ("+n.getLengthInBits()+">"+s*8+")");for(n.getLengthInBits()+4<=s*8&&n.put(0,4);n.getLengthInBits()%8!==0;)n.putBit(!1);for(;!(n.getLengthInBits()>=s*8||(n.put(A.PAD0,8),n.getLengthInBits()>=s*8));)n.put(A.PAD1,8);return A.createBytes(n,o)};A.createBytes=function(t,e){for(var r=0,o=0,n=0,a=new Array(e.length),i=new Array(e.length),s=0;s<e.length;s++){var d=e[s].dataCount,f=e[s].totalCount-d;o=Math.max(o,d),n=Math.max(n,f),a[s]=new Array(d);for(var g=0;g<a[s].length;g++)a[s][g]=255&t.buffer[g+r];r+=d;var M=R.getErrorCorrectPolynomial(f),T=new pe(a[s],M.getLength()-1),p=T.mod(M);i[s]=new Array(M.getLength()-1);for(var h=0;h<i[s].length;h++){var u=h+p.getLength()-i[s].length;i[s][h]=u>=0?p.get(u):0}}for(var x=0,N=0;N<e.length;N++)x+=e[N].totalCount;for(var O=new Array(x),U=0,S=0;S<o;S++)for(var _=0;_<e.length;_++)S<a[_].length&&(O[U++]=a[_][S]);for(var H=0;H<n;H++)for(var l=0;l<e.length;l++)H<i[l].length&&(O[U++]=i[l][H]);return O};qt.exports=A});var $="florafold/postage";function F(t){let e=String(t??"").normalize("NFKC").replace(/[\s-]/g,"");return/^[A-HJ-NP-Z2-9]{20}$/i.test(e)?e.toUpperCase():""}function ft(t){try{let e=new URL(t);if(e.protocol==="https:"&&e.origin===t)return t}catch{}return""}var X=new Map,dt=t=>Array.from(t,e=>e.toString(16).padStart(2,"0")).join("");async function ct(t){let e=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)),r=$+"/retry/"+dt(new Uint8Array(e)),o=X.get(r);try{o??(o=sessionStorage.getItem(r))}catch{}if(!/^[a-f0-9]{32}$/.test(o)){o=dt(crypto.getRandomValues(new Uint8Array(16)));try{sessionStorage.setItem(r,o)}catch{X.set(r,o)}}return{nonce:o,clear(){X.delete(r);try{sessionStorage.removeItem(r)}catch{}}}}var ut=`
+  <div class="postage">
+    <div class="stamp-heading">
+      <svg viewBox="0 0 44 50" width="44" height="50" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="2" width="40" height="46" rx="1" stroke-dasharray="3.55 2.45" stroke-width="3" />
+        <path d="M5 5h34v40H5z" stroke-width=".8" />
+        <g stroke-width="1.5">
+          <path d="M22 30Q11 27 12 14q7 1 10 8 3-7 10-8 1 13-10 16Zm-6-15q2-4 6-6 4 2 6 6M22 30v10M22 39q-9 0-12-9 9 1 12 9Zm0-2q3-7 12-9-2 7-12 9Z" />
+        </g>
+      </svg>
+      <div><strong>\u82B1\u4FE1\u90AE\u7968</strong><small id="stamp-tip" aria-live="polite">\u6BCF\u679A\u53EF\u5BC4\u4E00\u5C01\u82B1\u4FE1</small></div>
+      <button id="replace-stamp" hidden>\u6362\u4E00\u679A</button>
+    </div>
+    <input id="stamp" aria-label="\u82B1\u4FE1\u90AE\u7968\u7801" aria-describedby="stamp-tip" type="password" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="64" placeholder="\u7C98\u8D34\u6216\u8F93\u5165 20 \u4F4D\u90AE\u7968\u7801" />
+  </div>`;function ht(t,e){let r=t.querySelector("#stamp"),o=t.querySelector("#replace-stamp"),n=t.querySelector("#stamp-tip"),a=()=>{try{return F(sessionStorage.getItem($))}catch{return""}},i=()=>F(r.value);function s(){e?.();let f=!!i();n.textContent=f?"\u5DF2\u8D34\u597D \xB7 \u6BCF\u679A\u5BC4\u4E00\u5C01":"\u6BCF\u679A\u53EF\u5BC4\u4E00\u5C01\u82B1\u4FE1",o.hidden=!f,r.hidden=f,f&&r.blur()}function d(){r.value="";try{sessionStorage.removeItem($)}catch{}s()}return r.value=a(),r.oninput=s,o.onclick=()=>{d(),r.focus()},s(),{code:i,clear:d}}var pt={400:"\u82B1\u4FE1\u683C\u5F0F\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u5236\u4F5C\u3002",401:"\u90AE\u7968\u65E0\u6548\u6216\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u6362\u4E00\u679A\u3002",403:"\u5F53\u524D\u8BF7\u6C42\u65E0\u6CD5\u9A8C\u8BC1\uFF0C\u8BF7\u7528\u539F\u6D4F\u89C8\u5668\u91CD\u8BD5\u3002",409:"\u90AE\u7968\u5DF2\u5151\u6362\uFF0C\u8BF7\u5728\u539F\u8BBE\u5907\u7684\u539F\u6D4F\u89C8\u5668\u4E2D\u67E5\u770B\u5DF2\u53D1\u82B1\u4FE1\u3002",410:"\u8FD9\u679A\u90AE\u7968\u5DF2\u5931\u6548\uFF0C\u8BF7\u6362\u4E00\u679A\u3002",413:"\u8FD9\u5C01\u82B1\u4FE1\u8D85\u51FA\u5927\u5C0F\u9650\u5236\uFF0C\u8BF7\u4FDD\u5B58\u79BB\u7EBF\u6587\u4EF6\u3002",429:"\u6682\u65F6\u8FBE\u5230\u8BD5\u5BC4\u9650\u989D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002\u4E5F\u53EF\u4EE5\u76F4\u63A5\u4FDD\u5B58\u53CC\u9762\u5408\u56FE\u3002",502:"\u7F51\u7EDC\u6682\u65F6\u4E0D\u901A\uFF0C\u8BF7\u4FDD\u7559\u8FD9\u679A\u90AE\u7968\u5E76\u7A0D\u540E\u91CD\u8BD5\u3002",503:"\u8BD5\u5BC4\u5DF2\u6682\u505C\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u6216\u4FDD\u5B58\u79BB\u7EBF\u6587\u4EF6\u3002"};if(location.origin==="https://charleskeeling65.github.io"&&location.pathname.startsWith("/FloraFold/")&&!document.querySelector('meta[name="gift-server"]')?.content){let t=document.createElement("meta");t.name="gift-stamps",t.content="https://florafold-d6gza5lssc576ba39-1307535894.ap-shanghai.app.tcloudbase.com",document.head.append(t);let e=F(/^#stamp-([A-Z2-9]{20})$/.exec(location.hash)?.[1]);if(e){history.replaceState(null,"",location.pathname+location.search+"#blank");try{sessionStorage.setItem($,e),t.dataset.scanned="true"}catch{t.dataset.scanned="manual"}}}var mt=["pocket","flap","wax","liner"],gt=["front","flowers","back","frontFoil","backFoil"];function vt(t){return t?[...mt,...gt]:gt}function bt(t){return t==="flowers"||mt.includes(t)}function yt(t){let e=new TextEncoder().encode(JSON.stringify(t)),r=new Uint8Array(e.length+4);return new DataView(r.buffer).setUint32(0,e.length),r.set(e,4),r}function le(t){let{width:e,height:r}=t,o=document.createElement("canvas");o.width=e,o.height=r*2;let n=o.getContext("2d");n.drawImage(t,0,0);let a=n.getImageData(0,0,e,r),i=a.data;for(let s=0;s<i.length;s+=4)i[s]=i[s+1]=i[s+2]=i[s+3],i[s+3]=255;return n.putImageData(a,0,r),o}var de=(t,e,r)=>new Promise((o,n)=>t.toBlob(a=>a?.type==="image/"+e?o(a):n(Error("\u65E0\u6CD5\u7F16\u7801\u82B1\u4FE1\uFF0C\u8BF7\u4FDD\u5B58\u53CC\u9762\u56FE\u3002")),"image/"+e,r)),fe={front:.83,back:.88,frontFoil:.72,backFoil:.72,flowers:.95,wax:.92};async function Mt(t,e=3145216){let r=document.createElement("canvas");r.width=r.height=1;let o=r.toDataURL("image/webp").startsWith("data:image/webp")?"webp":"jpeg",n=!!t.wrap,{desk:a,power:i,frontText:s,backText:d}=t;for(let f of[0,.12,.24,.36]){let g=[];for(let p of vt(n)){let h=t[p]||t.wrap[p],u=o==="jpeg"&&bt(p)?le(h):h;g.push(await de(u,o,(fe[p]??.8)-f))}let M=yt({v:1,codec:o,wrap:n,desk:a,power:i,frontText:s,backText:d,sizes:g.map(p=>p.size)}),T=new Blob([M,...g],{type:"application/octet-stream"});if(T.size<=Math.min(e,3145216))return T}throw Error("\u82B1\u4FE1\u8FC7\u5927\uFF0C\u8BF7\u7B80\u5316\u5361\u9762\u6216\u6539\u7528\u79BB\u7EBF\u6587\u4EF6\u3002")}var Ut=lt(zt(),1),Ft=lt(et(),1);function V(t,e){let r=new Ut.default(0,Ft.default.M);r.addData(new URL(e).href),r.make();let o=r.getModuleCount(),n=4,a=14,i=(o+2*n)*a;t.width=t.height=i;let s=t.getContext("2d");s.fillStyle="#fff",s.fillRect(0,0,i,i),s.fillStyle="#102c37";for(let d=0;d<o;d++)for(let f=0;f<o;f++)r.isDark(d,f)&&s.fillRect((n+f)*a,(n+d)*a,a,a)}var ge={envelope:"M2 5h20v14H2ZM2 5l10 8 10-8M2 19l7-8m6 0 7 8",flip:"M3 10c0-3 4-5 9-5s9 2 9 5-4 5-9 5H5m4-4-4 4 4 4",play:"M7 5l11 7-11 7z",back:"M15 5l-7 7 7 7",close:"M5 5l14 14M5 19 19 5",share:"M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11H3v10h18V11h-2",save:"M12 3v13M7 11l5 5 5-5M4 17v4h16v-4",eye:"M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",image:"M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M16 8h.01",film:"M3 5h18v14H3zM9 5v14M15 5v14M3 10h6M3 14h6M15 10h6M15 14h6",card:"M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM12 6q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6"},q=t=>'<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+ge[t]+'"/></svg>',Qe=`
+<div class="fg-view">
+ <div class="fg-space">
+ <div class="fg-stage" tabindex="0" role="button" aria-label="\u82B1\u4FE1\uFF0C\u8F7B\u70B9\u7FFB\u9762">
+   <canvas class="fg-still" hidden></canvas><canvas class="fg-gl"></canvas><canvas class="fg-envelope" hidden></canvas>
+ </div>
+ </div>
+ <div class="fg-controls">
+   <div class="fg-buttons">
+     <button data-flip>${q("flip")}<span>\u8BFB\u5BC4\u8BED</span></button>
+     <button data-reseal hidden>${q("envelope")}<span>\u91CD\u5C01</span></button>
+     <button data-play>${q("play")}<span>\u6682\u505C</span></button>
+   </div>
+   <div class="fg-guide" aria-live="polite">\u6B63\u5728\u88C5\u5165\u82B1\u4FE1\u2026</div>
+ </div>
+</div>`;var z=()=>document.querySelector('meta[name="gift-server"]')?.content||"",Vt=()=>z()?"":ft(document.querySelector('meta[name="gift-stamps"]')?.content),rt=()=>document.querySelector('meta[name="gift-public"]')?.content||z(),I=()=>rt().startsWith("http://127.0.0.1:");function Zt(t=!1){let e=!!Vt();return!z()&&!e?"<p>\u82B1\u4FE1\u4FDD\u5B58\u5728\u8FD9\u53F0\u8BBE\u5907\u4E0A\u3002\u53D1\u5230\u5FAE\u4FE1\u53EF\u9009\u53CC\u9762\u5408\u56FE\uFF0C\u60F3\u8BA9\u670B\u53CB\u4EB2\u624B\u62C6\u5C01\u53EF\u53D1\u9001\u4E92\u52A8\u95EA\u5361\u3002</p>":`<section id="mailbox">
+    <div class="mail-top" ${t||e?"hidden":""}><strong>\u4E13\u5C5E\u94FE\u63A5</strong><span>${I()?"\u672C\u673A\u8BD5\u7528":"\u5FAE\u4FE1 \xB7 \u6D4F\u89C8\u5668"}</span></div>
+    <div id="send-letter" ${t?"hidden":""}>
+      ${e?ut:""}
+      <p>${I()?"\u6210\u54C1\u4FDD\u5B58\u5728\u672C\u673A\uFF0C\u4EC5\u80FD\u5728\u8FD9\u53F0\u7535\u8111\u4E0A\u6253\u5F00\u3002":"\u70B9\u51FB\u751F\u6210\u540E\uFF0C\u6210\u7247\u3001\u5BC4\u8BED\u548C\u53EF\u9009\u4FE1\u5C01\u5C06\u4E0A\u4F20\u3002\u6301\u6709\u94FE\u63A5\u7684\u4EBA\u5747\u53EF\u9605\u8BFB\u548C\u8F6C\u53D1\u3002"}</p>
+      <div class="tabs" aria-label="\u94FE\u63A5\u6709\u6548\u671F"><button data-days="7" aria-pressed="true">7 \u5929\u6709\u6548</button><button data-days="30" aria-pressed="false">30 \u5929\u6709\u6548</button></div>
+      <label id="invite" hidden>\u53D1\u4FE1\u9080\u8BF7\u7801<input type="password" autocomplete="off" maxlength="128" placeholder="\u5411\u82B1\u4FE1\u670D\u52A1\u7BA1\u7406\u5458\u83B7\u53D6"></label>
+      <button id="publish" class="blue">${q("envelope")}<span>\u751F\u6210\u4E13\u5C5E\u94FE\u63A5</span></button>
+    </div>
+    <div id="receipt" hidden>
+      <p id="expires"></p>
+      <div id="mail-qr" hidden>
+        ${e?'<img id="letter-code" alt="\u5FAE\u4FE1\u626B\u4E00\u626B\uFF0C\u6253\u5F00\u8FD9\u5C01\u82B1\u4FE1" />':'<canvas id="letter-code" aria-label="\u5FAE\u4FE1\u626B\u4E00\u626B\uFF0C\u6253\u5F00\u8FD9\u5C01\u82B1\u4FE1"></canvas>'}
+        <button id="save-code">\u4FDD\u5B58\u4E8C\u7EF4\u7801</button>
+      </div>
+      <input id="url" aria-label="\u6536\u4FE1\u94FE\u63A5" readonly>
+      <div class="mail-actions">
+        <button class="blue" id="copy">\u590D\u5236\u94FE\u63A5</button>
+        <a id="visit" target="_blank" rel="noopener noreferrer">\u6253\u5F00\u82B1\u4FE1 \u2197</a>
+        <button id="systemLink" hidden>\u5206\u4EAB</button>
+      </div>
+      <p>${I()?"\u4EC5\u672C\u673A\u53EF\u7528\u3002":"\u590D\u5236\u94FE\u63A5\u7C98\u8D34\u5230\u5FAE\u4FE1\uFF0C\u6216\u4FDD\u5B58\u4E8C\u7EF4\u7801\u53D1\u7ED9\u670B\u53CB\u3002"}</p>
+      <div class="mail-actions">
+        <button id="another">${t?"\u8FD4\u56DE\u5217\u8868":"\u8FD4\u56DE\u5BC4\u4FE1"}</button>
+        <button id="withdraw">\u64A4\u56DE\u8FD9\u5C01\u82B1\u4FE1</button>
+      </div>
+    </div>
+    <div id="delivery" role="status"></div>
+    ${t?'<p id="empty" hidden>\u672C\u6D4F\u89C8\u5668\u6682\u65E0\u6709\u6548\u7684\u82B1\u4FE1\u8BB0\u5F55\u3002\u8BF7\u5728\u751F\u6210\u94FE\u63A5\u65F6\u7528\u7684\u6D4F\u89C8\u5668\u4E2D\u6253\u5F00\u6B64\u9875\u3002</p>':""}
+    <details id="history" hidden ${t?"open":""}><summary>\u7BA1\u7406\u5DF2\u53D1\u82B1\u4FE1</summary><div></div></details>
+    <small>\u64A4\u56DE\u51ED\u636E\u4EC5\u5B58\u4E8E\u5F53\u524D\u6D4F\u89C8\u5668\u3002\u6E05\u7406\u540E\u53EF\u80FD\u65E0\u6CD5\u64A4\u56DE\u3002\u5DF2\u4FDD\u5B58\u7684\u526F\u672C\u4E0D\u53D7\u5F71\u54CD\u3002</small>
+    ${!t&&(e||z()!==rt())?`<a class="sent-link" href="${e?"./sent.html":"/sent"}" target="_blank" rel="noopener noreferrer">\u5355\u72EC\u7BA1\u7406\u5DF2\u53D1\u82B1\u4FE1 \u2197</a>`:""}
+    ${!t&&e?'<br><a href="./sent.html#postcards" target="_blank" rel="noopener noreferrer">\u6CA1\u6709\u90AE\u7968\uFF1F\u9009\u4E00\u675F\u56FA\u5B9A\u82B1\u793C\u5199\u5BC4\u8BED \u2197</a>':""}
+  </section>${t?"":"<h3>\u4E5F\u53EF\u4FDD\u5B58\u5230\u672C\u673A</h3>"}`}function Gt(t){return t&&/^[a-f0-9]{32}$/.test(t.id)&&/^[a-f0-9]{64}$/.test(t.key)&&Number.isSafeInteger(t.expires)}function Z(t){return new Date(t).toLocaleString("zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:!1})}var Wt={400:"\u8FD9\u5C01\u82B1\u4FE1\u683C\u5F0F\u4E0D\u5B8C\u6574\uFF0C\u8BF7\u91CD\u65B0\u5236\u4F5C\u3002",401:"\u9700\u8981\u6709\u6548\u7684\u53D1\u4FE1\u9080\u8BF7\u7801\u3002",403:"\u6CA1\u6709\u64CD\u4F5C\u6743\u9650\uFF0C\u8BF7\u6838\u5BF9\u670D\u52A1\u8BBE\u7F6E\u3002",409:"\u672A\u80FD\u786E\u8BA4\u514D\u8D39\u73AF\u5883\uFF0C\u64CD\u4F5C\u5DF2\u6682\u505C\u3002\u8BF7\u68C0\u67E5\u5957\u9910\u3001\u7EED\u8D39\u548C\u8D85\u989D\u8BBE\u7F6E\u3002",502:"\u8BF7\u5728\u53D1\u4FE1\u7535\u8111\u4E0A\u91CD\u65B0\u767B\u5F55 CloudBase\uFF0C\u518D\u8BD5\u4E00\u6B21\u3002",413:"\u82B1\u4FE1\u8D85\u8FC7\u5927\u5C0F\u9650\u5236\uFF0C\u8BF7\u4F7F\u7528\u79BB\u7EBF\u6587\u4EF6\u3002",429:"\u64CD\u4F5C\u8F83\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",503:"\u6536\u4FE1\u670D\u52A1\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u53EF\u5148\u4FDD\u5B58\u672C\u673A\u6587\u4EF6\u3002"};function Jt({root:t,prepare:e,lock:r}){let o=Vt(),n=o||z();if(!n)return()=>{};let a=l=>t.querySelector(l),i=[...t.querySelectorAll("[data-days]")],s=o?o+"/post":rt(),d=o?s:n+"/api/gifts",f=o&&e?ht(t,u):null,g="florafold/mail/1/"+s+"/",M=new Map,T=7,p,h=!1;function u(l=""){a("#delivery").textContent=l,o&&l&&a("#delivery").scrollIntoView({block:"nearest"})}let x=l=>s+"/g/"+l.id,N=()=>t.querySelectorAll("#mailbox button");function O(){let l=new Map(M);try{for(let c=localStorage.length-1;c>=0;c--){let m=localStorage.key(c);if(!m?.startsWith(g))continue;let v;try{v=JSON.parse(localStorage.getItem(m))}catch{continue}!Gt(v)||m!==g+v.id||(v.expires<=Date.now()?localStorage.removeItem(m):l.set(v.id,v))}}catch{}return[...l.values()].filter(c=>c.expires>Date.now()).sort((c,m)=>m.created-c.created)}function U(){let l=a("#history div");l.replaceChildren();for(let c of O()){if(p?.id===c.id)continue;let m=document.createElement("div"),v=document.createElement("a");if(v.href=x(c),v.target="_blank",v.rel="noopener noreferrer",v.textContent=Z(c.created)+" \xB7 "+c.id.slice(0,5)+" \u2197",!e){let y=document.createElement("small");y.textContent=Z(c.expires)+" \u5230\u671F",v.append(y)}let k=document.createElement("button");if(k.textContent="\u64A4\u56DE",k.onclick=()=>H(c),m.append(v,k),!I()){let y=document.createElement("button");y.textContent="\u4E8C\u7EF4\u7801",y.onclick=()=>S(c),m.insertBefore(y,k)}l.append(m)}a("#history").hidden=!l.childElementCount,e||(a("#empty").hidden=!!p||!!l.childElementCount)}function S(l){if(p=l,a("#send-letter").hidden=!e||!!l,a("#receipt").hidden=!l,a("#url").value=l?x(l):"",a("#mail-qr").hidden=!0,o&&a("#letter-code").removeAttribute("src"),u(),l){if(!I())try{let c=o?document.createElement("canvas"):a("#letter-code");V(c,x(l)),o&&(a("#letter-code").src=c.toDataURL("image/png")),a("#mail-qr").hidden=!1}catch{u("\u4E8C\u7EF4\u7801\u6682\u65F6\u4E0D\u53EF\u7528\uFF0C\u8BF7\u590D\u5236\u94FE\u63A5\u3002")}a("#expires").textContent="\u5DF2\u751F\u6210 \xB7 "+Z(l.expires)+" \u5230\u671F",a("#visit").href=x(l),a("#systemLink").hidden=I()||!navigator.share}else a("#visit").removeAttribute("href");U(),l&&a("#receipt").scrollIntoView({block:"start"})}async function _(l,c,m=!1){if(h)return;h=!0,r(!0);for(let y of N())y.disabled=!0;u(l);let v=new AbortController,k=setTimeout(()=>v.abort(),o||n===s?45e3:15e4);try{await c(v.signal)}catch(y){u(y.message?.includes("\u8BF7")?y.message:f&&m?"\u672A\u6536\u5230\u56DE\u6267\uFF0C\u8BF7\u4FDD\u7559\u82B1\u4FE1\u548C\u539F\u90AE\u7968\uFF0C\u7A0D\u540E\u7528\u540C\u4E00\u679A\u91CD\u8BD5\u3002":"\u8FDE\u63A5\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002\u4E5F\u53EF\u4EE5\u4FDD\u5B58\u79BB\u7EBF\u6587\u4EF6\u3002")}finally{clearTimeout(k);for(let y of N())y.disabled=!1;h=!1,r(!1)}}for(let l of i)l.onclick=()=>{T=Number(l.dataset.days);for(let c of i)c.setAttribute("aria-pressed",c===l)};e&&(a("#publish").onclick=()=>_("\u6B63\u5728\u6253\u5305\u82B1\u4FE1\u2026",async l=>{let c=f?.code();if(f&&!c)return u("\u8BF7\u8F93\u5165\u5B8C\u6574\u7684 20 \u4F4D\u82B1\u4FE1\u90AE\u7968\u7801\u3002\u6CA1\u6709\u90AE\u7968\u4E5F\u53EF\u4EE5\u4FDD\u5B58\u79BB\u7EBF\u6587\u4EF6\u3002");let m=await Mt(e(),f?1572864:void 0),v=c?await ct(c):null,k={"X-Gift-Days":String(T)};c?(k.Authorization="Bearer "+c,k["X-Post-Nonce"]=v.nonce,k["Content-Type"]="application/octet-stream"):a("#invite").hidden||(k["X-Gift-Code"]=a("#invite input").value),u(I()?"\u6B63\u5728\u4FDD\u5B58\u2026":"\u6B63\u5728\u4E0A\u4F20\u6210\u54C1\u2026");let y=await fetch(d,{method:"POST",headers:k,body:m,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:l});if(!y.ok)return f?u(pt[y.status]||"\u672A\u80FD\u5B8C\u6210\u8BD5\u5BC4\uFF0C\u8BF7\u4FDD\u7559\u539F\u90AE\u7968\u5E76\u7A0D\u540E\u91CD\u8BD5\u3002"):(y.status===401&&(a("#invite").hidden=!1),u(Wt[y.status]||"\u672A\u80FD\u751F\u6210\u94FE\u63A5\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002"));let{id:jt,key:te,expires:ee}=await y.json(),B={id:jt,key:te,expires:ee};if(!Gt(B))throw Error();a("#invite input").value="",B.created=Date.now();try{localStorage.setItem(g+B.id,JSON.stringify(B))}catch{B.temporary=!0,M.set(B.id,B)}v?.clear(),f?.clear(),S(B),B.temporary&&u("\u6D4F\u89C8\u5668\u672A\u80FD\u4FDD\u5B58\u64A4\u56DE\u51ED\u636E\uFF0C\u8BF7\u5728\u79BB\u5F00\u524D\u5B8C\u6210\u7BA1\u7406\u3002")},!0));async function H(l){confirm("\u786E\u5B9A\u64A4\u56DE "+Z(l.created)+" \u7684\u82B1\u4FE1\uFF08"+l.id.slice(0,5)+"\uFF09\uFF1F\u6240\u6709\u6536\u4EF6\u4EBA\u90FD\u5C06\u65E0\u6CD5\u518D\u6B21\u6253\u5F00\u3002")&&await _("\u6B63\u5728\u64A4\u56DE\u2026",async c=>{let m=await fetch(d+"/"+l.id,{method:"DELETE",credentials:"omit",redirect:"error",headers:{Authorization:"Bearer "+l.key},referrerPolicy:"no-referrer",signal:c});if(!(o?m.status===204||m.status===410:m.ok||[404,410].includes(m.status)))return u(o?"\u672A\u80FD\u786E\u8BA4\u64A4\u56DE\uFF0C\u8BB0\u5F55\u5DF2\u4FDD\u7559\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002":Wt[m.status]||"\u64A4\u56DE\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002");M.delete(l.id);try{localStorage.removeItem(g+l.id)}catch{}S(p?.id===l.id?null:p),u("\u94FE\u63A5\u5DF2\u5931\u6548\u3002")})}return a("#another").onclick=()=>{S(null),o&&a(e?"#send-letter":"#history").scrollIntoView({block:"start"})},a("#save-code").onclick=()=>{if(!p)return;let l=document.createElement("a");l.href=o?a("#letter-code").src:a("#letter-code").toDataURL("image/png"),l.download="\u82B1\u4FE1-"+p.id.slice(0,5)+".png",l.click(),o&&u("\u5982\u679C\u4E0B\u8F7D\u672A\u5F00\u59CB\uFF0C\u4E5F\u53EF\u4EE5\u957F\u6309\u4E8C\u7EF4\u7801\u4FDD\u5B58\u56FE\u7247\u3002")},a("#withdraw").onclick=()=>H(p),a("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(x(p)),u(I()?"\u5DF2\u590D\u5236\uFF0C\u53EF\u5728\u8FD9\u53F0\u7535\u8111\u7684\u53E6\u4E00\u4E2A\u7A97\u53E3\u6253\u5F00\u3002":"\u5DF2\u590D\u5236\uFF0C\u53EF\u7C98\u8D34\u5230\u5FAE\u4FE1\u804A\u5929\u3002")}catch{a("#url").focus(),a("#url").select(),u("\u8BF7\u957F\u6309\u6216\u7528\u952E\u76D8\u590D\u5236\u9009\u4E2D\u7684\u94FE\u63A5\u3002")}},a("#url").onclick=l=>l.target.select(),a("#systemLink").onclick=async()=>{try{await navigator.share({title:"\u6536\u5230\u4E00\u5C01\u82B1\u4FE1",url:x(p)})}catch(l){l.name!=="AbortError"&&u("\u53EF\u4EE5\u590D\u5236\u94FE\u63A5\u540E\u53D1\u7ED9\u670B\u53CB\u3002")}},()=>S(null)}var ot=document.querySelector("main");ot.insertAdjacentHTML("beforeend",Zt(!0));var nt=Jt({root:ot,lock:t=>{ot.inert=t}});nt();addEventListener("storage",nt);addEventListener("pageshow",t=>{t.persisted&&nt()});var Kt=[{name:"\u91D1\u6677",ink:"#ffe6aa",foil:"#e2b564",edge:"#08152b",base:"#0c2749",light:"#4182a5",desk:"#293f56",seal:"#23476a"},{name:"\u85E4\u7B3A",ink:"#433251",foil:"#8f7ea5",edge:"#d9cfe5",base:"#eeeaf7",light:"#fffdf9",desk:"#716681",seal:"#8b689f"},{name:"\u96EA\u67F3",ink:"#46302a",foil:"#ac8051",edge:"#ecd9bb",base:"#fbf1db",light:"#fffdf5",desk:"#8d7460",seal:"#aa4337"}],K=Math.PI*2;function J(t,e){t.stroke(new Path2D(e))}function at(t,e,r,o,n=o,a=0,i=!1){t.beginPath(),t.ellipse(e,r,o,n,a,0,K),i?t.stroke():t.fill()}function it(t,e,r,o,n,a){t.save(),t.translate(e,r),t.scale(o,n),a(t),t.restore()}function me(t,e,r,o){it(t,e,r,o,o,()=>{t.fill(new Path2D("M0 -1 Q.08 -.1 .68 0 Q.08 .1 0 1 Q-.08 .1 -.68 0 Q-.08 -.1 0 -1"))})}function Xt(t,e,r,o,n){it(t,r,o,n/100,n/100,()=>{if(t.lineWidth=4.2,t.lineCap="round",t.lineJoin="round",e===0){for(let a=0;a<24;a++)t.rotate(K/24),a%3===2?t.fill(new Path2D("M-7 -44 L0 -97 L7 -44Z")):J(t,"M0 -45 V-70");at(t,0,0,35,35,0,!0),me(t,0,0,28)}else if(e===1){t.rotate(.55);for(let a=0;a<4;a++)J(t,"M0 -14 C-46 -28 -56 -92 -20 -87 Q-4 -95 10 -83 C59 -90 42 -28 0 -14 Z M0 -14 Q-5 -31 3 -59 M0 -14 Q0 -25 17 -40"),t.rotate(K/4);at(t,0,0,8)}else J(t,"M-47 74 Q-6 30 43 -86 M2 4 Q16 -2 44 -4 M-23 43 Q-32 25 -39 5"),t.fill(new Path2D("M-9 29 Q20 -6 82 18 Q43 35 -9 29 M-41 64 Q-88 32 -83 -10 Q-48 6 -41 64 M15 -32 Q38 -71 88 -47 Q47 -25 15 -32")),it(t,-27,-34,.85,.85,()=>{for(let a=0;a<5;a++)t.rotate(K/5),J(t,"M-4 -10 C-56 -65 42 -73 4 -10");at(t,0,0,7)})})}var ve=[[1,"\u6674\u65E5\u6765\u4FE1"],[4,"\u7D2B\u8272\u7684\u5348\u540E"],[5,"\u6625\u5929\u7684\u7B2C\u4E00\u679D"]];function be(t,e){let r=t.getContext("2d"),o=Kt[e];r.fillStyle=o.edge,r.fillRect(0,0,300,192),r.fillStyle=o.base,r.fill(new Path2D("M0 192L150 72L300 192Z"));let n=r.createLinearGradient(0,0,0,120);n.addColorStop(0,o.base),n.addColorStop(1,o.light),r.fillStyle=n,r.shadowColor="#100a1833",r.shadowBlur=10,r.shadowOffsetY=4,r.fill(new Path2D("M0 0H300L161 113Q150 122 139 113Z")),r.fillStyle=o.seal,r.beginPath(),r.arc(150,112,41,0,Math.PI*2),r.fill(),r.shadowColor="transparent",r.strokeStyle=r.fillStyle="#ffe6b5",r.lineWidth=2,r.beginPath(),r.arc(150,112,35,0,Math.PI*2),r.stroke(),Xt(r,e,150,112,27)}function ye(t,e){let r=new TextEncoder().encode(e),o=btoa(String.fromCharCode(...r)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,""),n=new URL("./card.html",location.href);return n.hash=t+"."+o,n.href}function Yt(t){let e=document.createElement("section");e.id="postcards",e.setAttribute("aria-labelledby","postcard-title"),e.innerHTML=`
+    <h2 id="postcard-title">\u5BC4\u4E00\u5C01\u82B1\u4FE1<span>\u514D\u8D39 \xB7 \u514D\u90AE\u7968</span></h2>
+    <p>\u9009\u4E00\u5F20\u539F\u4F5C\u5361\u9762\uFF0C\u5199\u53E5\u795D\u798F\u3002\u5361\u9762\u56FA\u5B9A\uFF0C\u4E0D\u5305\u542B\u4F60\u81EA\u5DF1\u7684\u4F5C\u54C1\u3002</p>
+    <div class="postcard-choices" role="group" aria-label="\u9009\u62E9\u5361\u9762">
+      ${ve.map(([h,u],x)=>`
+        <button data-card="${h}" aria-pressed="${x===0}">
+          <canvas width="300" height="192" aria-hidden="true"></canvas>${u}
+        </button>`).join("")}
+    </div>
+    <label for="postcard-note">\u5BC4\u8BED\uFF08\u9009\u586B\uFF09<span id="postcard-count">0 / 36</span></label>
+    <textarea id="postcard-note" rows="2" aria-describedby="postcard-count postcard-info" placeholder="\u4ECA\u5929\u7684\u82B1\uFF0C\u60F3\u5148\u7ED9\u4F60\u770B\u3002" autocomplete="off"></textarea>
+    <p id="postcard-info">\u5BC4\u8BED\u5199\u5728\u94FE\u63A5\u91CC\uFF0C\u4EFB\u4F55\u62FF\u5230\u94FE\u63A5\u7684\u4EBA\u90FD\u80FD\u8BFB\u3002\u53D1\u51FA\u540E\u65E0\u6CD5\u64A4\u56DE\uFF0C\u8BF7\u52FF\u586B\u5199\u9690\u79C1\u4FE1\u606F\u3002</p>
+    <button id="postcard-make">\u751F\u6210\u82B1\u4FE1\u94FE\u63A5</button>
+    <div id="postcard-status" role="status"></div>
+    <div id="postcard-result" hidden>
+      <div class="postcard-actions">
+        <button id="postcard-copy">\u590D\u5236\u94FE\u63A5</button>
+        <a id="postcard-open" target="_blank" rel="noopener noreferrer">\u6253\u5F00\u82B1\u4FE1 \u2197</a>
+      </div>
+      <input id="postcard-url" aria-label="\u82B1\u4FE1\u94FE\u63A5" readonly hidden>
+      <img id="postcard-qr" alt="\u82B1\u4FE1\u4E8C\u7EF4\u7801">
+      <a id="postcard-save" download="\u82B1\u4FE1.png">\u4FDD\u5B58\u4E8C\u7EF4\u7801\uFF08\u4E5F\u53EF\u957F\u6309\u56FE\u7247\uFF09</a>
+    </div>`,t.append(e);let r=h=>e.querySelector(h),o=e.querySelectorAll("[data-card]"),n=r("#postcard-note"),a=r("#postcard-make"),i=r("#postcard-result"),s=r("#postcard-open"),d=r("#postcard-url"),f=r("#postcard-qr"),g=r("#postcard-save"),M=r("#postcard-status"),T=o[0].dataset.card;function p(){let h=Array.from(n.value).length;r("#postcard-count").textContent=h+" / 36",a.disabled=h>36,M.textContent=a.disabled?"\u8BF7\u628A\u5BC4\u8BED\u7F29\u77ED\u5230 36 \u4E2A\u5B57\u4EE5\u5185\u3002":"",i.hidden=d.hidden=!0,d.value="",f.removeAttribute("src"),s.removeAttribute("href"),g.removeAttribute("href"),a.hidden=!1}o.forEach((h,u)=>{be(h.querySelector("canvas"),u),h.onclick=()=>{if(T!==h.dataset.card){T=h.dataset.card;for(let x of o)x.setAttribute("aria-pressed",x===h);p()}}}),n.oninput=p,a.onclick=()=>{if(p(),a.disabled)return;let h=n.value.replace(/[\x00-\x1f\x7f-\x9f]/g," ").trim();s.href=d.value=ye(T,h);try{let u=document.createElement("canvas");V(u,d.value),f.src=g.href=u.toDataURL("image/png"),f.hidden=g.hidden=!1}catch{f.hidden=g.hidden=!0,M.textContent="\u4E8C\u7EF4\u7801\u4E0D\u53EF\u7528\uFF0C\u8BF7\u590D\u5236\u94FE\u63A5\u3002"}i.hidden=!1,a.hidden=!0,i.scrollIntoView({block:"nearest"})},r("#postcard-copy").onclick=async()=>{try{await navigator.clipboard.writeText(d.value),M.textContent="\u5DF2\u590D\u5236\uFF0C\u53EF\u4EE5\u7C98\u8D34\u5230\u5FAE\u4FE1\u804A\u5929\u3002"}catch{d.hidden=!1,d.focus(),d.select(),M.textContent="\u8BF7\u957F\u6309\u6216\u7528\u952E\u76D8\u590D\u5236\u9009\u4E2D\u7684\u94FE\u63A5\u3002"}},d.onclick=()=>d.select()}Yt(document.querySelector("main"));})();
+
+    </script>
+  </body>
+</html>
+
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<!--
+QRCode for JavaScript. Copyright (c) 2009 Kazuhiko Arase.
+https://www.d-project.com/ · MIT License
+Adapted by qrcode-terminal 0.12.0, https://github.com/gtanner/qrcode-terminal (Apache-2.0).
+Only vendor/QRCode is included. Trailing whitespace normalized for this repository.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+==============================================================
+This product also include the following software:
+==============================================================
+
+ QRCode for JavaScript
+
+ Copyright (c) 2009 Kazuhiko Arase
+
+ URL: http://www.d-project.com/
+
+ Licensed under the MIT license:
+   http://www.opensource.org/licenses/mit-license.php
+
+ The word "QR Code" is registered trademark of
+ DENSO WAVE INCORPORATED
+   http://www.denso-wave.com/qrcode/faqpatent-e.html
+
+Located in ./vendor/QRCode
+- project has been modified to work in Node and some refactoring was done for code cleanup
+
+-->

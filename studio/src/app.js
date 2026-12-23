@@ -1461,6 +1461,14 @@ async function startStudio() {
     )
     refresh()
     document.getElementById('boot')?.remove()
+    const scan = document.querySelector('meta[name="gift-stamps"]')?.dataset
+      .scanned
+    if (scan)
+      toast(
+        scan === 'true'
+          ? '已贴好花信邮票 · 拍摄制卡后即可寄出'
+          : '请在寄信时手动输入邮票码',
+      )
     if (giftDemo) {
       letter = giftDraft(p, true)
       action('gift')

@@ -12,10 +12,12 @@ const wait = $('#wait'),
   retry = $('#retry')
 const stage = $('.fg-view'),
   front = $('#front')
-const id = location.pathname.split('/')[2]
-const api = document.querySelector('meta[name=cloudbase-reader]')
-  ? '/g/data/'
-  : '/api/gifts/'
+const id = location.pathname.split('/').filter(Boolean).pop()
+const api = document.querySelector('meta[name=postage-reader]')
+  ? '/post/data/'
+  : document.querySelector('meta[name=cloudbase-reader]')
+    ? '/g/data/'
+    : '/api/gifts/'
 const offline = '网络暂时不通，稍后可以重试。'
 let player,
   controller,

@@ -1,0 +1,111 @@
+#postcards {
+  padding: clamp(14px, 4vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  font-size: 14px;
+}
+#postcards h2,
+#postcards label,
+.postcard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#postcards h2 {
+  margin: 0;
+  font-size: 19px;
+}
+#postcards span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#postcards p {
+  margin: 8px 0 14px;
+  line-height: 1.65;
+  color: var(--secondary);
+}
+.postcard-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 2vw, 12px);
+  margin-bottom: 17px;
+}
+.postcard-choices button {
+  padding: 4px 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+.postcard-choices button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.postcard-choices canvas {
+  display: block;
+  margin: 0 auto 6px;
+  width: calc(100% - 8px);
+  border-radius: 5px;
+}
+#postcard-note {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  margin-top: 6px;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+#postcard-note::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#postcards #postcard-info {
+  color: var(--muted);
+  font-size: 13px;
+}
+#postcards a {
+  color: var(--accent);
+  text-decoration: none;
+  padding: 10px 0;
+}
+#postcard-copy,
+#postcard-make {
+  min-height: 44px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+#postcard-copy {
+  flex: 1;
+  margin-right: 18px;
+}
+#postcard-make {
+  width: 100%;
+}
+#postcard-url {
+  margin-top: 10px;
+  font-size: 16px;
+}
+#postcard-save {
+  display: block;
+  text-align: center;
+}
+#postcard-qr {
+  display: block;
+  width: min(100%, 232px);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  border-radius: 12px;
+  image-rendering: pixelated;
+  -webkit-touch-callout: default;
+}
+#postcard-status:not(:empty) {
+  margin-block: 8px;
+  color: var(--secondary);
+}
