@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+*.local
+*.blend*
+*.flower.json
+*.log
+.DS_Store
+.idea/
+.vscode/
