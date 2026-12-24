@@ -130,6 +130,21 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 工作室需要 WebGL 2，首次加载的花材文件约 38 MiB，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
 
+## B 站 Toy · 本地试用
+
+从「绣球与铁线莲」开始，轻拖一枝花，也可以从空瓶混搭 53 项花材。三束示例共用 Web 工作室的网格、材质、布光和镜头。这个版本只用内置素材，拍照后可在电脑下载 PNG，在手机点开大图欣赏。离开前请先保留喜欢的成片，试用包不保存工程。
+
+在 `feature/bilibili-toy` 分支安装依赖后执行以下命令。
+
+```sh
+npm run build:toy
+python3 -m http.server 4195 --bind 127.0.0.1 --directory dist/toy
+```
+
+[本机看绣球](http://127.0.0.1:4195/?spacing=auto&guard=1&elastic=1#4) · [从空瓶开始](http://127.0.0.1:4195/?spacing=auto&guard=1&elastic=1#blank) · [申请权限和密码试用指南](planning/toy-publish.md)
+
+上传候选文件是 `dist/FloraFold-Toy-0.7.0.zip`。尚未提交 B 站审核。Web 和 Toy 分开构建，Pages 不包含这个试用包。
+
 ## 本地运行与离线使用
 
 使用 Node.js 20.19 或更高版本。

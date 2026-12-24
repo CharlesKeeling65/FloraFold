@@ -99,3 +99,9 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 Web 继续独立构建和发布，保留无需安装即可创作、打开花信的路径。第一阶段计划用 Tauri 2 装载同一套 Three.js 工作室。场景状态、手势、花间距、摄影与文件格式归共用代码。Rust 优先适配本地文件、系统保存及分享等能力，按需授予权限。拖动和回弹逐帧计算留在视图内，避免逐帧跨进程传输网格。
 
 先验证离线打开、编辑、保存、重启回读、导图与 Web 互通。列出各平台 WebView、图形能力、权限和签名差异，实机结果单独记录。签名、分发、商店与[内容平台试点](platform-pilots.md)分开立项。
+
+### D29 · Toy 构建
+
+`npm run build:toy` 从 `docs/flowers.js` 和现有工作室源码生成独立 ZIP。编译常量 `FLORAFOLD_TOY` 将宿主差异限定在构建阶段。共享的光照计算在 Web 通过内嵌 Worker 加载，在 Toy 通过同源 `light.js` 加载。禁止仅在界面隐藏仍会执行的寄信或导入逻辑。新增入口、快捷键或资源类型时，同步维护 `tools/build-toy.mjs` 的允许列表和 [T40](testing.md)。
+
+包内目录保留所有花材编号和缩略图。按花束拆出网格、独立照明和纸层数据，每个脚本独立赋值。加载不全可重试，确认完整后才替换作品。保留三束默认机位，同机比对导出 PNG。不要将 ZIP、测试截图或个人投稿信息写入 `docs/`。
