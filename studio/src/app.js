@@ -135,6 +135,7 @@ const requestedSpacing = new URLSearchParams(location.search).get('spacing')
 if (['warn', 'auto'].includes(requestedSpacing)) spacing = requestedSpacing
 // Keep the stronger stop opt-in and session-local, separate from a project.
 let guard = new URLSearchParams(location.search).get('guard') === '1'
+let elastic = new URLSearchParams(location.search).get('elastic') !== '0'
 function spacingPanel() {
   return (
     '<div class="spacing" title="仅对下一次摆放生效。点加和复制先找空位，拖入微调最多 5 毫米，移动或倾斜时最多 18.5 毫米。"><span>花间距</span>' +
@@ -148,7 +149,8 @@ function spacingPanel() {
       ],
       spacing,
     ) +
-    `</div><button id="spacingGuard" data-act="guard" aria-pressed="${guard}" ${spacing === 'auto' ? '' : 'hidden'}><span>挤压限位</span><span class="brakeSwitch" aria-hidden="true"></span></button>`
+    `</div><button id="spacingGuard" data-act="guard" aria-pressed="${guard}" ${spacing === 'auto' ? '' : 'hidden'}><span>挤压限位</span><span class="brakeSwitch" aria-hidden="true"></span></button>
+    <button id="elasticToggle" data-act="elastic" title="外层小花受挤时收拢，移开后恢复" aria-pressed="${elastic}" ${spacing === 'auto' ? '' : 'hidden'}><span>绣球回弹</span><span class="brakeSwitch" aria-hidden="true"></span></button>`
   )
 }
 const note = $('#warn')
@@ -197,6 +199,7 @@ function preview(kind) {
     render(latest)
   })
 }
+let springFrame = 0
 function render(fast = false) {
   if (!fast) {
     cancelAnimationFrame(queued)
@@ -214,7 +217,12 @@ function render(fast = false) {
           ),
         }
       : p
+  cancelAnimationFrame(springFrame)
+  view.setElastic(spacing === 'auto' && elastic)
   view.draw(shown, mode === 'photo' ? null : id, 0, enhanced, fast)
+  // Keep recovery alive even when the pointer or the aiming damper stops.
+  if (view.springActive && !animation)
+    springFrame = requestAnimationFrame(() => render(glide ? 'branch' : false))
   compass?.paint()
   if ((fast === 'branch' || (!fast && mode === 'adjust')) && current()) {
     for (const key of ['az', 'tilt', 'spin', 'depth']) {
@@ -836,6 +844,12 @@ function action(code) {
     return
   }
   switch (a) {
+    case 'elastic':
+      elastic = !elastic
+      $('#elasticToggle').setAttribute('aria-pressed', elastic)
+      render()
+      toast(elastic ? '绣球受挤时收拢，移开后回弹' : '已恢复绣球的自然花形')
+      return
     case 'guard':
       guard = !guard
       $('#spacingGuard').setAttribute('aria-pressed', guard)
@@ -851,6 +865,8 @@ function action(code) {
         localStorage.setItem(spacingKey, spacing)
       } catch {}
       $('#spacingGuard').hidden = spacing !== 'auto'
+      $('#elasticToggle').hidden = spacing !== 'auto'
+      render()
       all('#spacing button').forEach((el) =>
         el.setAttribute('aria-pressed', el.dataset.act === code),
       )

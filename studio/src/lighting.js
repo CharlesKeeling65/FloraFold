@@ -7,6 +7,7 @@ import { cut, layout, collar } from './arrangements.js'
 import { specimen } from './models.js'
 import { portraitMesh, cutSheet, relight } from './portrait.js'
 import { wrapper } from './garden.js'
+import { compression } from './elastic-field.js'
 import { makeTransport } from './transport.js'
 
 const { isolated: packets, sheets } = assets
@@ -93,14 +94,19 @@ export function prepare(m, doc, slot, b, part = 1) {
       write(g, solo)
     } else key = 'mesh-' + g.uuid
   }
+  // Keep the light worker's reference clusters in the undeformed pose,
+  // including when the first thing opened is an already arranged project.
+  const flexible = (b ? cut(b.type) : doc?.stems[slot - 1])?.name.includes(
+    '绣球',
+  )
   const source = {
     key,
     solo,
     baked,
     part,
     opacity: m.material.opacity,
-    position: a.position.array,
-    normal: a.normal.array,
+    position: flexible ? a.position.array.slice() : a.position.array,
+    normal: flexible ? a.normal.array.slice() : a.normal.array,
     norm: a.normal.normalized ? 1 / 127 : 1,
     color: a.color.array,
     index: g.index.array,
@@ -114,7 +120,7 @@ export function prepare(m, doc, slot, b, part = 1) {
   return source
 }
 
-function inWorker(create) {
+function inWorker(create, warp) {
   let run, outlets
   self.onmessage = ({ data }) => {
     if (data.inbox) {
@@ -126,7 +132,7 @@ function inWorker(create) {
       self.postMessage({ started: true })
       return
     }
-    run ??= create(data.lane)
+    run ??= create(data.lane, warp)
     if (outlets) {
       // Worker-to-worker transfers let the browser keep drawing while a new
       // bouquet is unpacked. Each mesh is clustered once. Only the small
@@ -251,9 +257,14 @@ export function lightController(refresh, notify, live) {
       }
     }
     if (!prime) {
-      message.objects = targets.map(({ source, matrix, clip }) => {
+      message.objects = targets.map(({ source, matrix, clip, mesh }) => {
         add(source)
-        return { key: source.key, matrix, clip }
+        return {
+          key: source.key,
+          matrix,
+          clip,
+          elastic: mesh.userData.restingPressure,
+        }
       })
       sources = new Set([...reference, ...message.objects].map((r) => r.key))
     }
@@ -314,7 +325,15 @@ export function lightController(refresh, notify, live) {
       try {
         url = URL.createObjectURL(
           new Blob(
-            ['(' + inWorker.toString() + ')(' + makeTransport.toString() + ')'],
+            [
+              '(' +
+                inWorker.toString() +
+                ')(' +
+                makeTransport.toString() +
+                ',' +
+                compression.toString() +
+                ')',
+            ],
             { type: 'text/javascript' },
           ),
         )

@@ -127,7 +127,10 @@ export function dragContact({
       const contact = pressure(world, n.world) - base[i]
       worst = Math.max(
         worst,
-        (current - initial) / (3 + 0.1 * initial),
+        // Start braking before the surface mask saturates the spring.
+        // Preserve the authored contact allowance on a dense original.
+        (current - initial) /
+          (n.soft ? 2.25 + 0.085 * initial : 3 + 0.1 * initial),
         contact / 0.34,
       )
       if (worst >= 1) break

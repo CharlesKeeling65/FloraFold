@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.6.0",
+  "version": "0.7.0-beta.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "test:gifts": "node tools/gift-check.cjs",
     "test:postage": "node tools/postage-check.cjs",
     "test:placement": "node tools/placement-check.cjs && node tools/placement-review.mjs",
+    "test:hydrangea": "node tools/hydrangea-review.cjs && node tools/hydrangea-audit.mjs",
     "test:browser": "node tools/studio-check.cjs",
     "build:postage": "npm run build:links && node share/postage/build.mjs",
     "build:links": "node share/build.mjs",

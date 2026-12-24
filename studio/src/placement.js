@@ -1,5 +1,6 @@
 // All distances are in studio centimetres. Nothing here mutates a document
 // or a displayed mesh. A gesture freezes its neighbours until pointerup.
+import { hydrangea } from './hydrangea.js'
 import { density, dragContact } from './drag-contact.js'
 import { hits, petalField } from './petal-guard.js'
 import { Object3D, Vector3, Matrix4 } from 'three'
@@ -193,7 +194,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
     return data
   }
 
-  function begin(p, b, kind, limit = 1.85) {
+  function begin(p, b, kind, limit = 1.85, elastic = false) {
     const loose = kind === 'copy' || kind === 'add'
     const inserting = loose || kind === 'drop'
     const floor = (p.hand ? collar(p.scene) : 0) + 1.5
@@ -214,6 +215,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         const grid = field?.toGrid.clone().multiply(obj.matrix.clone().invert())
         return {
           id: n.id,
+          soft: elastic && (hydrangea(n.type) || hydrangea(b.type)),
           world: transform(worldShape(shape), shape, obj),
           field,
           grid,

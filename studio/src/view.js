@@ -5,6 +5,7 @@ import {
   standardLight,
   fittedWrap,
 } from './lighting.js'
+import { createHydrangeas, hydrangea } from './hydrangea.js'
 import { motion } from './motion.js'
 import { liveLight } from './live.js'
 import { stemGesture, worldHit } from './gesture.js'
@@ -212,6 +213,16 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
 
   // Drawing, precise drops and collision checks share one mesh per stem.
   const placement = createPlacement(meshFor)
+  const springs = createHydrangeas()
+  let elastic = false,
+    springActive = false,
+    springTime = 0,
+    springVersion = 0
+  function warmContact(b, m) {
+    const input = placement.prepare(b, m)
+    if (hydrangea(b.type)) springs.prepare(b, m, input.field)
+    return input
+  }
   function meshFor(b, p) {
     let m = meshMap.get(b.id)
     const hash = [
@@ -231,7 +242,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       meshMap.set(b.id, m)
       scene.add(m)
       const warm = () => {
-        if (meshMap.get(b.id) === m) placement.prepare(b, m)
+        if (meshMap.get(b.id) === m) warmContact(b, m)
       }
       if (window.requestIdleCallback)
         window.requestIdleCallback(warm, { timeout: 1300 })
@@ -256,7 +267,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     let w = square * aspect || canvas.clientWidth,
       h = square || canvas.clientHeight
     if (!h || !w) return
-    const content = JSON.stringify([
+    let content = JSON.stringify([
       p.scene,
       p.hand,
       p.originalWrap,
@@ -268,7 +279,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       !hardware &&
       !fast &&
       !square &&
-      shown === content &&
+      shown === content + '/' + springVersion &&
       lighting.status === 'pending'
     const d = square
       ? 1
@@ -354,7 +365,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const heads = [],
       focusHeads = []
     const targets = []
-    const moved = content !== lastContent
+    const moved = content + '/' + springVersion !== lastContent
     const dragging = fast === 'branch' && id != null && meshMap.has(id)
     const previewing =
       !continuous &&
@@ -460,6 +471,45 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       if (b.type !== 5) heads.push([b.id, head, flowers[b.type][3]])
     }
     seed.length = 0
+    // Pose all stems before solving contacts. All passes consume the same
+    // buffers, including the ID/depth pick pass and full-resolution export.
+    if (!square) {
+      const now = performance.now()
+      if (elastic && p.stems.some((b) => hydrangea(b.type))) {
+        for (const b of p.stems) {
+          const m = meshMap.get(b.id)
+          m.updateMatrixWorld(true)
+          springs.prepare(b, m, warmContact(b, m).field)
+        }
+      }
+      const spring = springs.update(
+        p,
+        meshMap,
+        elastic,
+        springTime ? Math.min(64, now - springTime) : Infinity,
+        content,
+        dragging && previewing && hardware && quality,
+      )
+      springTime = now
+      springVersion = spring.version
+      springActive = spring.active
+      const mm = spring.mm.toFixed(2),
+        state = springActive ? '1' : '0'
+      if (canvas.dataset.elasticMm !== mm) canvas.dataset.elasticMm = mm
+      if (canvas.dataset.elasticActive !== state)
+        canvas.dataset.elasticActive = state
+      if (spring.changed) {
+        if (
+          !(hardware && quality && dragging && previewing) &&
+          spring.changedMeshes.some((m) => m !== meshMap.get(id))
+        )
+          preview.reset()
+        renderer.shadowMap.needsUpdate = true
+        lastGeometry = ''
+      }
+    }
+    const exposure = content + '/' + Number(elastic)
+    content += '/' + springVersion
     if (previewing) {
       shown = dragging ? content : null
       if (dragging) lighting.update(content, p, [], false, true)
@@ -471,6 +521,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         doc,
         quality,
         origin.get(id),
+        false,
+        dragging && hardware && quality && elastic,
       )
       lastGeometry = ''
       return false
@@ -479,7 +531,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     active = false
     if (!square) {
       if (doc) live?.present(1)
-      lighting.update(content, p, targets, !!doc && !edited, moving)
+      lighting.update(exposure, p, targets, !!doc && !edited, moving)
       if (!continuous) {
         origin.clear()
         for (const [id, m] of meshMap) origin.set(id, m.matrixWorld.clone())
@@ -516,12 +568,18 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     ])
     const changed = square || geometry !== lastGeometry
     if (!square && changed) {
-      selector.draw(scene, cam, meshMap, floor, hardware && !fast)
-      cacheOnRest = fast && hardware
+      selector.draw(
+        scene,
+        cam,
+        meshMap,
+        floor,
+        hardware && !fast && !springActive,
+      )
+      cacheOnRest = (fast || springActive) && hardware
       needsPick = false
       lastGeometry = geometry
     }
-    if (!square && !fast && cacheOnRest) {
+    if (!square && !fast && !springActive && cacheOnRest) {
       selector.cache()
       cacheOnRest = false
     }
@@ -549,7 +607,17 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         warmed = true
         paint(scene, cam, c, 1, d, true, quality, doc)
         shaded = true
-        preview.render(scene, cam, c, stem, doc, quality, stem.matrixWorld)
+        preview.render(
+          scene,
+          cam,
+          c,
+          stem,
+          doc,
+          quality,
+          stem.matrixWorld,
+          false,
+          elastic,
+        )
         preview.reset()
       }
     }
@@ -639,6 +707,12 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   observer.observe(canvas)
   return {
     draw,
+    setElastic(enabled) {
+      elastic = enabled
+    },
+    get springActive() {
+      return springActive
+    },
     focus: af,
     giftPoints,
     giftSubject,
@@ -656,7 +730,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         ((kind === 'move' || kind === 'tilt' ? 28 : 16) *
           Math.max(1, distance)) /
         (canvas.clientHeight * cam.projectionMatrix.elements[5])
-      return placement.begin(p, b, kind, limit)
+      return placement.begin(p, b, kind, limit, elastic)
     },
     placement(b, p, e) {
       const rect = canvas.getBoundingClientRect()
@@ -719,6 +793,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
           enhanced,
           origin.get(id),
           true,
+          elastic && enhanced,
         )
     },
     pick: (e, focus) => {
@@ -729,9 +804,16 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       return selector.pick(e, focus)
     },
     thumbs,
-    settle: () => lighting.settle(),
+    async settle() {
+      do {
+        await lighting.settle()
+        if (springActive) await new Promise(requestAnimationFrame)
+      } while (springActive || lighting.status === 'pending')
+    },
     get lighting() {
-      return lighting.status
+      return springActive && lighting.status === 'ready'
+        ? 'pending'
+        : lighting.status
     },
     get computeTime() {
       return lighting.milliseconds

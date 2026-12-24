@@ -1570,10 +1570,10 @@ dialog.gift #modal {
   }
 }
 
-#spacingGuard[hidden] {
+:is(#spacingGuard, #elasticToggle)[hidden] {
   display: none;
 }
-#spacingGuard:not([hidden]) {
+:is(#spacingGuard, #elasticToggle):not([hidden]) {
   display: flex;
   width: 100%;
   min-height: 36px;
@@ -1598,9 +1598,9 @@ dialog.gift #modal {
   height: 16px;
   background: white;
 }
-#spacingGuard[aria-pressed='true'] .brakeSwitch {
+:is(#spacingGuard, #elasticToggle)[aria-pressed='true'] .brakeSwitch {
   background: var(--primary);
 }
-#spacingGuard[aria-pressed='true'] .brakeSwitch::after {
+:is(#spacingGuard, #elasticToggle)[aria-pressed='true'] .brakeSwitch::after {
   transform: translateX(12px);
 }

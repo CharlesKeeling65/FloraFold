@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>绣球的回弹 · FloraFold</title>
+    <style>
+      /*shared*/
+      .stage {
+        --split: 50%;
+        cursor: ew-resize;
+        touch-action: pan-y;
+        isolation: isolate;
+      }
+      .stage img {
+        position: absolute;
+        max-width: none;
+        pointer-events: none;
+        user-select: none;
+      }
+      #front {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #divider {
+        position: absolute;
+        left: var(--split);
+        height: 100%;
+        width: 2px;
+        background: white;
+        box-shadow: 0 0 8px #0003;
+        pointer-events: none;
+        transform: translateX(-50%);
+      }
+      #divider::after {
+        content: '‹  ›';
+        white-space: pre;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font: 500 23px/40px system-ui;
+        text-align: center;
+        background: #fffe;
+        color: #34323d;
+        width: 40px;
+        border-radius: 50%;
+        box-shadow: 0 1px 8px #0003;
+      }
+      #right {
+        left: auto;
+        right: 16px;
+        background: #fffef1ef;
+        color: #2a2932;
+      }
+      .stage input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+      .stage:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .meta {
+        margin: 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .meta p {
+        margin: 0;
+      }
+      .meta a {
+        font-size: 14px;
+      }
+      @media (max-width: 720px) {
+        #right {
+          right: 10px;
+        }
+        .meta {
+          gap: 6px;
+        }
+        #buttons {
+          flex: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>FloraFold<small>花艺工作室</small></strong
+      ><a id="replay" href="replay.html">看三维回放 ↗</a>
+    </header>
+    <div class="row">
+      <div>
+        <h1>绣球受挤时，花瓣怎样让开</h1>
+        <p id="subtitle"></p>
+      </div>
+      <a class="primary" id="try">亲手拖动这束花 ↗</a>
+    </div>
+    <nav>
+      <div class="group" id="buttons" role="group" aria-label="对照方式">
+        <button data-mode="new">花瓣收拢</button
+        ><button data-mode="guard">挤压限位</button
+        ><button data-mode="away">拉开后</button>
+      </div>
+      <select id="scene" aria-label="选择花束"></select>
+      <div class="group" id="zoom" role="group" aria-label="查看范围">
+        <button data-scale="1">全景</button
+        ><button data-scale="2.6">局部</button
+        ><button data-scale="5.4">特写</button>
+      </div>
+    </nav>
+    <section class="stage">
+      <img id="after" draggable="false" alt="" />
+      <div id="front"><img id="before" draggable="false" alt="" /></div>
+      <span class="badge" id="left"></span
+      ><span class="badge" id="right"></span>
+      <div id="divider"></div>
+      <input
+        id="split"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="左右拖动，比较两张成片"
+      />
+    </section>
+    <div class="meta">
+      <p>左右拖动分隔线，观察小花交界处的轮廓和阴影。</p>
+      <div>
+        <button id="sweep">自动对照</button>　<a id="download" download
+          >下载右侧原图 ↓</a
+        >
+      </div>
+    </div>
+    <footer>
+      <p id="caption"></p>
+      <a id="edit">继续编辑右侧作品 ↗</a
+      ><a id="start" download>下载初始作品 ↓</a>
+    </footer>
+    <script>
+      const rows = /*data*/ []
+      const $ = (s) => document.querySelector(s)
+      const scene = $('#scene'),
+        stage = $('.stage'),
+        split = $('#split')
+      let r =
+        rows.find((r) => String(r.scene) === location.hash.slice(1)) || rows[0]
+      let mode = 'new',
+        scale = 5.4
+      const pair = {
+        new: ['new-rigid', 'new', '关闭回弹', '开启回弹'],
+        guard: ['new', 'guard', '自由拖动', '开启限位'],
+        away: ['new', 'away', '受挤时', '拉开后'],
+      }
+      for (const row of rows)
+        scene.add(
+          new Option(
+            row.scene === 4 ? '绣球与铁线莲' : '从空瓶插入四枝',
+            row.scene,
+          ),
+        )
+      scene.value = r.scene
+      const mm = (n) => Number(n.toFixed(1)) + ' 毫米'
+      function fit() {
+        const w = stage.clientWidth,
+          h = stage.clientHeight
+        const [cx, cy] =
+          scale === 1
+            ? [50, 50]
+            : scale > 3 && w < 620 && r.scene === 4
+              ? [35, 55]
+              : r.centre || [50, 50]
+        const aspect = r.scene === 4 ? 0.75 : 1
+        const H = Math.min(h, w / aspect) * scale,
+          W = H * aspect
+        function offset(size, span, c) {
+          return size <= span
+            ? (span - size) / 2
+            : Math.min(0, Math.max(span - size, span / 2 - (size * c) / 100))
+        }
+        for (const img of stage.querySelectorAll('img'))
+          Object.assign(img.style, {
+            width: W + 'px',
+            height: H + 'px',
+            left: offset(W, w, cx) + 'px',
+            top: offset(H, h, cy) + 'px',
+          })
+      }
+      function render() {
+        if (!r.poses[mode]) mode = 'new'
+        const [a, b, left, right] = pair[mode],
+          s = r.scene
+        for (const x of document.querySelectorAll('[data-mode]')) {
+          x.hidden = !r.poses[x.dataset.mode]
+          x.setAttribute('aria-pressed', x.dataset.mode === mode)
+        }
+        for (const x of document.querySelectorAll('[data-scale]'))
+          x.setAttribute('aria-pressed', +x.dataset.scale === scale)
+        const photo = (key) => s + '-' + key + '-photo.png'
+        $('#left').textContent = $('#before').alt = left
+        $('#right').textContent = $('#after').alt = right
+        $('#after').src = photo(b)
+        $('#before').src = photo(a)
+        $('#download').href = photo(b)
+        $('#start').href = s + '-start.flower.json'
+        const target = (key) =>
+          'FloraFold.html?spacing=auto&elastic=1&guard=' +
+          Number(mode === 'guard') +
+          '&sample=' +
+          s +
+          '-' +
+          key +
+          '#' +
+          s
+        $('#try').href = target('start')
+        $('#edit').href = target(b)
+        $('#replay').href = 'replay.html?mode=' + mode + '#' + s
+        const lines = {
+          new: [
+            '同一落点、同一机位，只切换绣球回弹。',
+            '保持花枝姿态不变。受挤时，绣球外层小花向内收拢，最大位移约 ' +
+              mm(r.mm) +
+              '。',
+          ],
+          guard: [
+            '同一拖动手势，两边都开启回弹。',
+            '限位会让花枝更早停下。最大形变从 ' +
+              mm(r.mm) +
+              ' 降至 ' +
+              mm(r.guardMm ?? r.mm) +
+              '。',
+          ],
+          away: [
+            '从相挤的落点向外拉开同一枝。',
+            '拉开后，绣球恢复花形。此时实测最大形变为 ' + mm(r.released) + '。',
+          ],
+        }
+        $('#subtitle').textContent =
+          '第 ' + r.id + ' 枝 · ' + r.name + '　' + lines[mode][0]
+        $('#caption').textContent = lines[mode][1]
+        fit()
+      }
+      scene.onchange = () => {
+        r = rows.find((row) => String(row.scene) === scene.value)
+        history.replaceState(null, '', '#' + r.scene)
+        render()
+      }
+      for (const b of document.querySelectorAll('[data-mode]'))
+        b.onclick = () => {
+          mode = b.dataset.mode
+          render()
+        }
+      for (const b of document.querySelectorAll('[data-scale]'))
+        b.onclick = () => {
+          scale = +b.dataset.scale
+          render()
+        }
+      let playback
+      function seek(n) {
+        split.value = n
+        stage.style.setProperty('--split', split.value + '%')
+        $('#divider').hidden = +split.value === 0 || +split.value === 100
+        $('#left').hidden = +split.value < 14
+        $('#right').hidden = +split.value > 86
+      }
+      function stop() {
+        cancelAnimationFrame(playback)
+        playback = 0
+        $('#sweep').textContent = '自动对照'
+      }
+      split.oninput = () => {
+        stop()
+        seek(split.value)
+      }
+      $('#sweep').onclick = () => {
+        if (playback) {
+          stop()
+          seek(50)
+          return
+        }
+        const start = performance.now()
+        $('#sweep').textContent = '停止对照'
+        function loop(now) {
+          const t = (now - start) / 5200
+          if (t >= 2) {
+            stop()
+            seek(50)
+            return
+          }
+          seek(50 + 61 * Math.sin(t * 2 * Math.PI))
+          playback = requestAnimationFrame(loop)
+        }
+        loop(start)
+      }
+      new ResizeObserver(fit).observe(stage)
+      render()
+    </script>
+  </body>
+</html>

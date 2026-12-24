@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>绣球回弹回放 · FloraFold</title>
+    <style>
+      /*shared*/
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: pan-y;
+        cursor: ew-resize;
+      }
+      #mm {
+        top: auto;
+        bottom: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      #renderer {
+        position: absolute;
+        bottom: 15px;
+        right: 18px;
+        color: #232327;
+        background: #ffffffe0;
+        padding: 4px 9px;
+        font-size: 12px;
+        border-radius: 7px;
+      }
+      #progress {
+        flex: 1;
+        min-width: 120px;
+        height: 34px;
+        cursor: pointer;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 12px 0;
+      }
+      #play {
+        min-width: 100px;
+      }
+      #press,
+      #release {
+        padding: 7px 14px;
+      }
+      @media (max-width: 720px) {
+        .bar {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        #progress {
+          order: -1;
+          flex-basis: 100%;
+        }
+        .bar button {
+          flex: auto;
+        }
+        nav .group:last-child {
+          flex: auto;
+        }
+        #renderer {
+          right: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>FloraFold<small>三维回放</small></strong
+      ><a id="back" href="index.html">回到成片对照 ↗</a>
+    </header>
+    <div class="row">
+      <div>
+        <h1>靠近、轻压，再拉开</h1>
+        <p id="tip">观察绣球外侧的小花如何收拢、舒展。</p>
+      </div>
+      <a id="try" class="primary">亲手试插 ↗</a>
+    </div>
+    <nav>
+      <div role="group" class="group" aria-label="回放方式">
+        <button data-mode="rigid">关闭回弹</button
+        ><button data-mode="new">开启回弹</button
+        ><button data-mode="guard">回弹与限位</button>
+      </div>
+      <select id="scene" aria-label="选择花束"></select>
+      <div class="group">
+        <button id="zoom" aria-pressed="true">放大</button
+        ><button id="edge" aria-pressed="true">选中轮廓</button>
+      </div>
+    </nav>
+    <section class="stage">
+      <canvas aria-label="在花束上向右拖动，可逐步靠近、压紧和拉开"></canvas>
+      <output class="badge" id="phase">正在准备三维花材…</output>
+      <output class="badge" id="mm" hidden></output><span id="renderer"></span>
+    </section>
+    <div class="bar">
+      <button class="primary" id="play" disabled>播放回弹</button>
+      <input
+        type="range"
+        id="progress"
+        min="0"
+        max="200"
+        value="100"
+        aria-label="从原位到受挤及拉开的进度"
+      />
+      <button id="press">停在受挤处</button
+      ><button id="release">快速拉开</button>
+    </div>
+    <footer>
+      <p>
+        拖动进度条，前半段靠近，后半段拉开。回放在实测起点、受挤点和拉开点之间平滑移动整枝，工作室实时计算花瓣形变与光影。数值表示花瓣相对自然花形的最大位移。
+      </p>
+    </footer>
+    <script>
+      window.hydrangeas = /*data*/ []
+    </script>
+    <script>
+      /*player*/
+    </script>
+  </body>
+</html>
