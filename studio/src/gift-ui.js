@@ -405,7 +405,10 @@ export function openGift(dialog, view, draft) {
           }
         }
         if (closed) return
-        saveBlob(blob, name + '.' + ext)
+        if (__FLORAFOLD_DESKTOP__) {
+          if (!(await window.floraFoldSave(blob, name + '.' + ext)))
+            return report('已取消')
+        } else saveBlob(blob, name + '.' + ext)
         report(
           '已生成 ' +
             ext.toUpperCase() +

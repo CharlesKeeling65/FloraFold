@@ -2,6 +2,7 @@ import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+const desktop = process.argv.includes('--desktop')
 const read = (file) => readFile(file, 'utf8')
 const license =
   '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->'
@@ -44,6 +45,7 @@ async function compile(entry) {
   } = await build({
     entryPoints: [entry],
     format: 'iife',
+    define: { __FLORAFOLD_DESKTOP__: String(desktop) },
     bundle: true,
     minify: true,
     write: false,
@@ -112,13 +114,13 @@ const shell = (await read('studio/src/page.html'))
   )
   .replace('/*style*/', () => css)
   .replace('/*cover*/', () => cover)
-const server = process.env.GIFT_ORIGIN || ''
+const server = desktop ? '' : process.env.GIFT_ORIGIN || ''
 if (
   server &&
   (new URL(server).origin !== server || !server.startsWith('https://'))
 )
   throw Error('Use an HTTPS gift service origin without a path')
-const postageStart = await compile('studio/src/postage-start.js')
+const postageStart = desktop ? '' : await compile('studio/src/postage-start.js')
 const web =
   shell
     .replace(
@@ -149,6 +151,39 @@ if (/^#(spring|meadow|peach)$/.test(location.hash)) {
     ) + studioLicense
 if (Math.max(Buffer.byteLength(light), Buffer.byteLength(web)) > 1_500_000)
   throw Error('Review shell size')
+if (desktop) {
+  // An embedded WebView must not inherit a configured mail gateway or
+  // accidentally include a workstation's receipts or test data.
+  const folder = 'dist/desktop-app'
+  await mkdir(folder, { recursive: true })
+  for (const f of await readdir(folder, { withFileTypes: true }))
+    if (!f.isFile() || !['index.html', 'flowers.js'].includes(f.name))
+      throw Error('Unexpected desktop asset: ' + f.name)
+  const bridge = await read('desktop/save.js')
+  const entry = web
+    .replace('<a href="./classic.html">打开轻量版</a>', '')
+    .replace('或打开轻量版。', '或在浏览器中打开工作室。')
+    .replace('</head>', () => '<script>' + bridge + '</script></head>')
+  const scripts = Array.from(
+    entry.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi),
+    ([, code]) =>
+      "'sha256-" + createHash('sha256').update(code).digest('base64') + "'",
+  )
+  const csp =
+    "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; worker-src blob:; script-src 'self' " +
+    scripts.join(' ')
+  const offlineEntry = entry.replace(
+    '<head>',
+    () =>
+      '<head><meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+  )
+  if (/<meta name="gift-(server|stamps)" content="[^"]+"/i.test(entry))
+    throw Error('Desktop must have no mail server configured')
+  await writeFile(folder + '/flowers.js', pack)
+  await writeFile(folder + '/index.html', offlineEntry)
+  console.log('FloraFold · offline desktop assets ready')
+  process.exit(0)
+}
 await writeFile('docs/classic.html', light)
 await writeFile('docs/index.html', web)
 await mkdir('dist', { recursive: true })

@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:desktop": "node build.mjs --desktop && cargo build --locked --manifest-path desktop/Cargo.toml",
+    "test:desktop": "node build.mjs --desktop && cargo test --locked --manifest-path desktop/Cargo.toml",
+    "start:desktop": "node build.mjs --desktop && cargo run --locked --manifest-path desktop/Cargo.toml --",
     "test": "node --test",
     "test:gifts": "node tools/gift-check.cjs",
     "test:postage": "node tools/postage-check.cjs",

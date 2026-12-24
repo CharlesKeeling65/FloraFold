@@ -747,6 +747,18 @@ function downloadFile(file, extension) {
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 function save() {
+  if (__FLORAFOLD_DESKTOP__) {
+    const json = JSON.stringify(p)
+    const file = new Blob([json], { type: 'application/json' })
+    return window
+      .floraFoldSave(file, p.title + '.flower.json')
+      .then((saved) => {
+        if (!saved) return
+        if (JSON.stringify(p) === json) dirty = false
+        toast('已保存可编辑的作品文件')
+      })
+      .catch(() => toast('未能保存作品，请检查文件名和保存位置'))
+  }
   downloadFile(
     new Blob([JSON.stringify(p)], { type: 'application/json' }),
     '.flower.json',
@@ -1177,6 +1189,17 @@ function action(code) {
       $('#modal img').src = view.snapshot()
       return
     case 'png':
+      if (__FLORAFOLD_DESKTOP__) {
+        window
+          .floraFoldSave($('#modal img').src, p.title + '.png')
+          .then((saved) => {
+            if (!saved) return
+            modal.close()
+            toast('已保存作品图片')
+          })
+          .catch(() => toast('未能写入 PNG，请检查保存位置'))
+        return
+      }
       download($('#modal img').src, '.png')
       modal.close()
       return
