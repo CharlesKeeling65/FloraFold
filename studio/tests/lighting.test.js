@@ -157,6 +157,20 @@ test('distributed lighting matches unsplit rendering across shared triangles, mo
   ]
   const full = whole({ rig, sources, reference, objects })
   const edited = whole({ sources: [], objects: next })
+  // One copy of the same source bends, its sibling retains the rest field.
+  const elastic = {
+    cx: 0,
+    cy: 0,
+    cz: 0,
+    n: 5,
+    step: 4,
+    count: 4,
+    values: Float32Array.from({ length: 125 }, (_, i) => 0.22 + 0.05 * (i % 5)),
+  }
+  const pressed = [objects[0], { ...objects[1], elastic }]
+  const flexed = whole({ sources: [], objects: pressed })
+  assert.notDeepEqual(flexed, full)
+  assert.deepEqual(whole({ sources: [], objects }), full)
   for (const lanes of [2, 3, 12]) {
     const jobs = makeTransport()({ rig, sources, split: lanes })
     const workers = jobs.map((sources, i) => {
@@ -167,6 +181,8 @@ test('distributed lighting matches unsplit rendering across shared triangles, mo
     for (const [pose, truth] of [
       [objects, full],
       [next, edited],
+      [pressed, flexed],
+      [objects, full],
     ]) {
       const combined = truth.map((a) => new Uint8Array(a.length))
       const count = truth.map(() => 0)

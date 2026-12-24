@@ -1,7 +1,8 @@
+import { compression } from './elastic-field.js'
 // Self contained so the same solver runs in an offline Blob worker and in tests.
 // All distances are in centimetres. The grid only stores light blockers, never
 // the mesh used for drawing or picking.
-export function makeTransport(lane) {
+export function makeTransport(lane, warp = compression) {
   const floor = Math.floor,
     min = Math.min,
     max = Math.max,
@@ -167,6 +168,7 @@ export function makeTransport(lane) {
       probes,
       start,
       length: n,
+      halo: Uint32Array.from(halo.keys()),
       index: Uint32Array.from(faces),
       normal: gather(g.normal, 3),
       norm: g.norm,
@@ -572,6 +574,7 @@ export function makeTransport(lane) {
     let unchanged
     if (
       g.probes &&
+      !g.restNormal &&
       prior &&
       m !== identity &&
       m.every((v, i) => v === identity[i])
@@ -605,7 +608,13 @@ export function makeTransport(lane) {
       for (let side = 0; side < 2; side++) {
         const sign = side ? -1 : 1
         incident(A, F, o, sign * x, sign * y, sign * z, thin)
-        if (prior) incident(B, prior, o, sign * a, sign * b, sign * c, thin)
+        if (prior) {
+          if (g.restNormal) {
+            const f = sign * unit,
+              q = g.restNormal
+            incident(B, prior, o, f * q[j], f * q[j + 1], f * q[j + 2], thin)
+          } else incident(B, prior, o, sign * a, sign * b, sign * c, thin)
+        }
         for (let h = 0; h < 3; h++) {
           const idx = 6 * i + side * 3 + h
           const occ = A[h + 3]
@@ -689,22 +698,86 @@ export function makeTransport(lane) {
   }
 
   let previous = []
+  // Keep the original sample indices and reference irradiance. Warp only
+  // this object's light blockers, and the receiving probes on its own lane.
+  function pressed(source, grid) {
+    const grad = new Float64Array(3)
+    const normal = source.normal?.slice()
+    function transform(points, receiver) {
+      const result = points.slice()
+      const gradients = receiver
+        ? new Float32Array((points.length / 7) * 3)
+        : null
+      for (let i = 0; i < points.length; i += 7) {
+        const x = points[i],
+          y = points[i + 1],
+          z = points[i + 2]
+        const k = warp(grid, x, y, z, receiver ? grad : null)
+        if (!k) continue
+        result[i] -= k * (x - grid.cx)
+        result[i + 1] -= k * (y - grid.cy)
+        result[i + 2] -= k * (z - grid.cz)
+        if (receiver) gradients.set(grad, (i / 7) * 3)
+      }
+      if (receiver && normal) {
+        for (let j = 0; j < source.ids.length; j++) {
+          const vertex =
+            j >= source.length
+              ? source.halo[j - source.length]
+              : j + (source.start || 0)
+          if (vertex >= grid.count) continue
+          const id = source.ids[j],
+            at = id * 7,
+            h = id * 3,
+            i = j * 3
+          if (!gradients[h] && !gradients[h + 1] && !gradients[h + 2]) continue
+          const dot =
+            (points[at] - grid.cx) * normal[i] +
+            (points[at + 1] - grid.cy) * normal[i + 1] +
+            (points[at + 2] - grid.cz) * normal[i + 2]
+          const a = normal[i] + dot * gradients[h],
+            b = normal[i + 1] + dot * gradients[h + 1],
+            c = normal[i + 2] + dot * gradients[h + 2]
+          const s = 1 / (source.norm * sqrt(a * a + b * b + c * c || 1))
+          if (source.norm === 1) {
+            normal[i] = a * s
+            normal[i + 1] = b * s
+            normal[i + 2] = c * s
+          } else {
+            normal[i] = Math.round(a * s)
+            normal[i + 1] = Math.round(b * s)
+            normal[i + 2] = Math.round(c * s)
+          }
+        }
+      }
+      return result
+    }
+    return {
+      ...source,
+      normal,
+      restNormal: source.normal,
+      cloud: transform(source.cloud, !source.probes && !!normal),
+      probes: source.probes && transform(source.probes, true),
+    }
+  }
   function project(objects, reference, offsets) {
     clear()
     const sameOrder =
       !reference &&
       previous.length === objects.length &&
-      objects.every((o, i) => previous[i].g === cache.get(o.key))
+      objects.every((o, i) => previous[i].source === cache.get(o.key))
     const current = []
     let available = 200000
     bounds = [192, 192, 192, 0, 0, 0]
     for (let i = 0; i < objects.length; i++) {
       const obj = objects[i]
-      const g = cache.get(obj.key),
+      const source = cache.get(obj.key)
+      const g = obj.elastic ? pressed(source, obj.elastic) : source,
         m = obj.matrix ? new Float64Array(obj.matrix) : identity
       const prior = previous[i]
       const steady =
         sameOrder &&
+        g === prior.g &&
         sameClip(obj.clip, prior.clip) &&
         m.every((a, j) => a === prior.matrix[j])
       let footprint, box
@@ -730,7 +803,15 @@ export function makeTransport(lane) {
           bounds[j + 3] = max(bounds[j + 3], box[j + 3], prior.box[j + 3])
         }
       }
-      current.push({ g, box, matrix: m, clip: obj.clip, steady, footprint })
+      current.push({
+        g,
+        source,
+        box,
+        matrix: m,
+        clip: obj.clip,
+        steady,
+        footprint,
+      })
     }
     const result = []
     let budget = 1048576

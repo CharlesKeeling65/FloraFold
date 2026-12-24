@@ -258,7 +258,7 @@ export function place(b, obj, dir, hand) {
 
 // A packed slice may include disconnected twigs and leaf veins alongside
 // the main tube. The first vertex on that tube lies at the cut end.
-function mainTube(n, faces, vertex) {
+export function mainTube(n, faces, vertex) {
   const parent = Int32Array.from({ length: n }, (_, i) => i)
   function root(i) {
     while (parent[i] !== i) {

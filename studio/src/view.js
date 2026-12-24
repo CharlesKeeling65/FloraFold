@@ -5,6 +5,7 @@ import {
   standardLight,
   fittedWrap,
 } from './lighting.js'
+import { createHydrangeas, hydrangea } from './hydrangea.js'
 import { motion } from './motion.js'
 import { liveLight } from './live.js'
 import { stemGesture, worldHit } from './gesture.js'
@@ -17,7 +18,8 @@ import { selection } from './selection.js'
 import { specimen } from './models.js'
 import * as T from 'three'
 import { optics } from './optics.js'
-import { sprig, vase, pose } from './garden.js'
+import { sprig, vase } from './garden.js'
+import { arrangeStem, createPlacement } from './placement.js'
 import { flowers, branch, initial } from './state.js'
 const rad = Math.PI / 180
 export async function studio(canvas, notify, initialDoc, showFocus) {
@@ -209,6 +211,46 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     }
   }
 
+  // Drawing, precise drops and collision checks share one mesh per stem.
+  const placement = createPlacement(meshFor)
+  const springs = createHydrangeas()
+  let elastic = false,
+    springActive = false,
+    springTime = 0,
+    springVersion = 0
+  function warmContact(b, m) {
+    const input = placement.prepare(b, m)
+    if (hydrangea(b.type)) springs.prepare(b, m, input.field)
+    return input
+  }
+  function meshFor(b, p) {
+    let m = meshMap.get(b.id)
+    const hash = [
+      p.scene,
+      cut(b.type) || specimen(b.type) ? 0 : b.cut,
+      b.type,
+      b.petals?.color,
+      b.petals?.scale,
+      ...b.removed,
+    ].join('/')
+    if (m?.userData.hash !== hash) {
+      if (m) dispose(m)
+      origin.delete(b.id)
+      m = seed[cut(b.type)?.slot] || sprig(b)
+      preview.prime(m)
+      m.userData = { id: b.id, hash }
+      meshMap.set(b.id, m)
+      scene.add(m)
+      const warm = () => {
+        if (meshMap.get(b.id) === m) warmContact(b, m)
+      }
+      if (window.requestIdleCallback)
+        window.requestIdleCallback(warm, { timeout: 1300 })
+      else setTimeout(warm, 0)
+    }
+    return m
+  }
+
   function draw(p, id, square = 0, quality = enhanced, fast = false) {
     active = fast
     enhanced = quality
@@ -225,7 +267,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     let w = square * aspect || canvas.clientWidth,
       h = square || canvas.clientHeight
     if (!h || !w) return
-    const content = JSON.stringify([
+    let content = JSON.stringify([
       p.scene,
       p.hand,
       p.originalWrap,
@@ -237,7 +279,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       !hardware &&
       !fast &&
       !square &&
-      shown === content &&
+      shown === content + '/' + springVersion &&
       lighting.status === 'pending'
     const d = square
       ? 1
@@ -323,7 +365,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const heads = [],
       focusHeads = []
     const targets = []
-    const moved = content !== lastContent
+    const moved = content + '/' + springVersion !== lastContent
     const dragging = fast === 'branch' && id != null && meshMap.has(id)
     const previewing =
       !continuous &&
@@ -360,24 +402,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       })
 
     for (const [order, b] of p.stems.entries()) {
-      let m = meshMap.get(b.id)
-      const hash = [
-        p.scene,
-        cut(b.type) || specimen(b.type) ? 0 : b.cut,
-        b.type,
-        b.petals?.color,
-        b.petals?.scale,
-        ...b.removed,
-      ].join('/')
-      if (m?.userData.hash !== hash) {
-        if (m) dispose(m)
-        origin.delete(b.id)
-        m = seed[cut(b.type)?.slot] || sprig(b)
-        preview.prime(m)
-        m.userData = { id: b.id, hash }
-        meshMap.set(b.id, m)
-        scene.add(m)
-      }
+      const m = meshFor(b, p)
       m.renderOrder = order + 2
       const authored = cut(b.type)
       m.material.clippingPlanes =
@@ -390,14 +415,12 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
                 ? paper
                 : null
               : bottle
-      m.userData.pivot = pose(b, m, p.hand, p.scene)
+      m.userData.pivot = arrangeStem(b, m, p)
       if (m.material.userData.soft)
         m.material.userData.soft.value = Number(quality)
       if (!authored && doc && p.hand) {
         // The imported paper collar sits above the base of the original stems.
         const neck = collar(doc.num)
-        m.position.y += neck
-        m.userData.pivot.y += neck
         m.material.clippingPlanes = [
           new T.Plane(new T.Vector3(0, 1, 0), -neck + 1),
         ]
@@ -448,6 +471,45 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       if (b.type !== 5) heads.push([b.id, head, flowers[b.type][3]])
     }
     seed.length = 0
+    // Pose all stems before solving contacts. All passes consume the same
+    // buffers, including the ID/depth pick pass and full-resolution export.
+    if (!square) {
+      const now = performance.now()
+      if (elastic && p.stems.some((b) => hydrangea(b.type))) {
+        for (const b of p.stems) {
+          const m = meshMap.get(b.id)
+          m.updateMatrixWorld(true)
+          springs.prepare(b, m, warmContact(b, m).field)
+        }
+      }
+      const spring = springs.update(
+        p,
+        meshMap,
+        elastic,
+        springTime ? Math.min(64, now - springTime) : Infinity,
+        content,
+        dragging && previewing && hardware && quality,
+      )
+      springTime = now
+      springVersion = spring.version
+      springActive = spring.active
+      const mm = spring.mm.toFixed(2),
+        state = springActive ? '1' : '0'
+      if (canvas.dataset.elasticMm !== mm) canvas.dataset.elasticMm = mm
+      if (canvas.dataset.elasticActive !== state)
+        canvas.dataset.elasticActive = state
+      if (spring.changed) {
+        if (
+          !(hardware && quality && dragging && previewing) &&
+          spring.changedMeshes.some((m) => m !== meshMap.get(id))
+        )
+          preview.reset()
+        renderer.shadowMap.needsUpdate = true
+        lastGeometry = ''
+      }
+    }
+    const exposure = content + '/' + Number(elastic)
+    content += '/' + springVersion
     if (previewing) {
       shown = dragging ? content : null
       if (dragging) lighting.update(content, p, [], false, true)
@@ -459,6 +521,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         doc,
         quality,
         origin.get(id),
+        false,
+        dragging && hardware && quality && elastic,
       )
       lastGeometry = ''
       return false
@@ -467,7 +531,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     active = false
     if (!square) {
       if (doc) live?.present(1)
-      lighting.update(content, p, targets, !!doc && !edited, moving)
+      lighting.update(exposure, p, targets, !!doc && !edited, moving)
       if (!continuous) {
         origin.clear()
         for (const [id, m] of meshMap) origin.set(id, m.matrixWorld.clone())
@@ -504,12 +568,18 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     ])
     const changed = square || geometry !== lastGeometry
     if (!square && changed) {
-      selector.draw(scene, cam, meshMap, floor, hardware && !fast)
-      cacheOnRest = fast && hardware
+      selector.draw(
+        scene,
+        cam,
+        meshMap,
+        floor,
+        hardware && !fast && !springActive,
+      )
+      cacheOnRest = (fast || springActive) && hardware
       needsPick = false
       lastGeometry = geometry
     }
-    if (!square && !fast && cacheOnRest) {
+    if (!square && !fast && !springActive && cacheOnRest) {
       selector.cache()
       cacheOnRest = false
     }
@@ -537,7 +607,17 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         warmed = true
         paint(scene, cam, c, 1, d, true, quality, doc)
         shaded = true
-        preview.render(scene, cam, c, stem, doc, quality, stem.matrixWorld)
+        preview.render(
+          scene,
+          cam,
+          c,
+          stem,
+          doc,
+          quality,
+          stem.matrixWorld,
+          false,
+          elastic,
+        )
         preview.reset()
       }
     }
@@ -553,9 +633,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     )
     if (!square && framing) showFocus?.(af.info)
     relit = false
-    return heads.some(([i, v, r]) =>
-      heads.some(([j, u, s]) => i < j && v.distanceTo(u) < 0.56 * (r + s)),
-    )
   }
   // A separate meter samples the complete, uncropped sensor at photo
   // resolution, even when the working viewport has no active focus overlay.
@@ -630,20 +707,36 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   observer.observe(canvas)
   return {
     draw,
+    setElastic(enabled) {
+      elastic = enabled
+    },
+    get springActive() {
+      return springActive
+    },
     focus: af,
     giftPoints,
     giftSubject,
     giftMacro,
+    beginPlacement(p, b, kind) {
+      // A short physical nudge can look large at 200% zoom. Also cap
+      // assistance at about 14 CSS pixels during a drag, 8 for a drop.
+      const depth = meshMap.get(b.id)?.geometry.boundingSphere?.center.clone()
+      const distance = depth
+        ? -depth
+            .applyMatrix4(meshMap.get(b.id).matrixWorld)
+            .applyMatrix4(cam.matrixWorldInverse).z
+        : 100
+      const limit =
+        ((kind === 'move' || kind === 'tilt' ? 28 : 16) *
+          Math.max(1, distance)) /
+        (canvas.clientHeight * cam.projectionMatrix.elements[5])
+      return placement.begin(p, b, kind, limit, elastic)
+    },
     placement(b, p, e) {
       const rect = canvas.getBoundingClientRect()
-      const m = sprig(b)
+      const m = meshFor(b, p)
       b.tilt = 0
-      const pivot = pose(b, m, p.hand, p.scene)
-      if (p.scene && p.hand) {
-        const y = collar(p.scene)
-        m.position.y += y
-        pivot.y += y
-      }
+      const pivot = arrangeStem(b, m, p)
       const hit = m.localToWorld(preview.prime(m).center.clone())
       const loc = hit.clone().project(cam)
       const aim = stemGesture({
@@ -655,7 +748,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         scene: p.scene,
         mode: p.camera.pitch > 47 ? 'tilt' : 'move',
       })
-      dispose(m)
       return aim(
         e.clientX - rect.left - ((loc.x + 1) * rect.width) / 2,
         e.clientY - rect.top - ((1 - loc.y) * rect.height) / 2,
@@ -701,6 +793,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
           enhanced,
           origin.get(id),
           true,
+          elastic && enhanced,
         )
     },
     pick: (e, focus) => {
@@ -711,9 +804,16 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       return selector.pick(e, focus)
     },
     thumbs,
-    settle: () => lighting.settle(),
+    async settle() {
+      do {
+        await lighting.settle()
+        if (springActive) await new Promise(requestAnimationFrame)
+      } while (springActive || lighting.status === 'pending')
+    },
     get lighting() {
-      return lighting.status
+      return springActive && lighting.status === 'ready'
+        ? 'pending'
+        : lighting.status
     },
     get computeTime() {
       return lighting.milliseconds

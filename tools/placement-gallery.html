@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>花间距 · FloraFold 本地工作室</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#f8f8f6, #18191a);
+      --panel: light-dark(#fff, #292b2f);
+      --ink: light-dark(#1b1d20, #f6f6f7);
+      --soft: light-dark(#565e68, #c4c9cf);
+      --blue: light-dark(#075fa8, #96c9ff);
+      --line: light-dark(#dddeda, #42454b);
+      --track: light-dark(#e9e9e6, #393c41);
+      font:
+        15px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        'PingFang SC',
+        'Microsoft YaHei',
+        'Noto Sans CJK SC',
+        sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1110px;
+      margin: auto;
+      padding: 0 28px 48px;
+    }
+    header,
+    .row,
+    nav,
+    .switch,
+    figcaption,
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .row,
+    figcaption,
+    .links {
+      justify-content: space-between;
+    }
+    header {
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    strong {
+      letter-spacing: -0.8px;
+      font: 600 22px/1.2 system-ui;
+    }
+    header span {
+      font-size: 13px;
+      color: var(--soft);
+      margin-left: 12px;
+    }
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    #start {
+      background: var(--ink);
+      color: var(--panel);
+      padding: 9px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    nav {
+      margin: 22px 0 14px;
+      gap: 8px;
+      overflow: auto;
+      padding: 1px 0 9px;
+      scrollbar-width: thin;
+    }
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+    }
+    nav button {
+      font-size: 14px;
+      padding: 8px 16px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      color: var(--soft);
+    }
+    nav button[aria-pressed='true'] {
+      background: var(--panel);
+      color: var(--ink);
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(22px, 2.3vw, 32px);
+      letter-spacing: -0.6px;
+      line-height: 1.24;
+      margin: 0;
+    }
+    #desc {
+      font-size: 14px;
+      color: var(--soft);
+      margin: 9px 0 18px;
+    }
+    .switch {
+      gap: 1px;
+      background: var(--track);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .switch button {
+      border-radius: 8px;
+      color: var(--soft);
+      padding: 6px 16px;
+      font-size: 14px;
+    }
+    .switch [aria-pressed='true'] {
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 1px 4px #1111;
+      font-weight: 550;
+    }
+    #photos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    figure {
+      margin: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    figcaption {
+      padding: 14px 18px;
+    }
+    figcaption small {
+      color: var(--soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .frame {
+      display: block;
+      padding: 0;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+      touch-action: pan-y;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transform-origin: var(--x, 50%) var(--y, 50%);
+    }
+    #photos[data-portrait='true'] img {
+      object-fit: contain;
+    }
+    #photos[data-zoom='true'] img {
+      transform: scale(2.45);
+    }
+    #photos[data-zoom='true'] .frame {
+      cursor: zoom-out;
+    }
+    .links {
+      padding: 11px 18px;
+      font-size: 13px;
+    }
+    p {
+      color: var(--soft);
+      font-size: 14px;
+      margin: 14px 0;
+    }
+    #find {
+      font-size: 14px;
+      margin: 16px 0 6px;
+      flex-wrap: wrap;
+    }
+    #find span {
+      color: var(--soft);
+    }
+    #zoom {
+      color: var(--blue);
+      padding: 0;
+    }
+    details {
+      margin-top: 20px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    @media (max-width: 720px) {
+      body {
+        padding: 0 12px 36px;
+      }
+      header span {
+        display: none;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+      nav {
+        margin: 12px 0;
+        padding-bottom: 4px;
+      }
+      #photos {
+        gap: 6px;
+      }
+      figcaption,
+      .links {
+        padding: 9px;
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      figcaption {
+        font-size: 13px;
+        align-items: start;
+        flex-direction: column;
+      }
+      figcaption small,
+      .links {
+        font-size: 11px;
+      }
+      .switch button {
+        font-size: 13px;
+        padding: 6px 11px;
+      }
+      figure {
+        border-radius: 12px;
+      }
+      #find {
+        gap: 8px;
+      }
+      .switch {
+        margin: 0;
+      }
+      #desc {
+        margin: 9px 0 14px;
+      }
+      h1 {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <div><strong>FloraFold</strong><span>花间距 · 本地试用</span></div>
+    <a
+      id="start"
+      href="FloraFold.html?spacing=auto#starter"
+      target="_blank"
+      rel="noopener"
+      >亲手试插 ↗</a
+    >
+  </header>
+  <nav aria-label="选择花束"></nav>
+  <div class="row">
+    <h1></h1>
+    <div class="switch" role="group" aria-label="对照操作"></div>
+  </div>
+  <p id="desc"></p>
+  <div id="photos"></div>
+  <div id="find" class="row">
+    <span></span><button id="zoom">放大细节</button>
+  </div>
+  <p>
+    点任一照片同步放大，两边可一起移动查看。下载作品后，在工作室点「打开」即可继续编辑。
+  </p>
+  <details>
+    <summary>查看测试结果与限制</summary>
+    <p>
+      每对图片都从同样的原作和机位出发，使用相同操作。对比只统计操作枝与其他枝的花冠网格交叉。逐枝自由插花则检查最终整束。叶片交搭、花茎与花朵接触不计入这个数字。即使两朵花在画面上前后遮挡，三维空间里也可能没有相交。
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>网格对照</th>
+            <th>次数</th>
+            <th>仅提醒 · 相交枝对</th>
+            <th>自动 · 相交枝对</th>
+            <th>交叉枝对增加的次数</th>
+          </tr>
+        </thead>
+        <tbody id="studies"></tbody>
+      </table>
+    </div>
+    <p>
+      每次只改变当前枝。新枝还没放下时可在附近寻找空位，拖动和指定落点最多微调 5
+      毫米。紧密绣球和细小侧枝仍可能相交，避让也可能带来新的接触。相交数量包含遮挡处与细小瓣缘，不能单独评价构图。
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>场景 · 毫秒</th>
+            <th>模式</th>
+            <th>首次移动</th>
+            <th>帧间隔中位数</th>
+            <th>帧间隔 P95</th>
+            <th>松手后首轮完整绘制</th>
+            <th>光照就绪</th>
+          </tr>
+        </thead>
+        <tbody id="timing"></tbody>
+      </table>
+    </div>
+    <p>
+      本机 Chrome，<span id="device"></span
+      >。每场景分别交替拖动三次。帧间隔汇总各次提交，其他列用三次测量的中位数。手机只验证了触控模拟，帧率仍需真机复测。
+    </p>
+  </details>
+  <script>
+    const { rows, browser, study, device } = JSON.parse('REPORT_DATA')
+    const $ = (s) => document.querySelector(s)
+    const scenes = {
+      starter: '三枝起手',
+      free: '逐枝自由插花',
+      1: '飞燕草与奶油玫瑰',
+      4: '绣球与铁线莲',
+      5: '洋牡丹与雪柳',
+      blank: '空瓶手插',
+    }
+    const names = {
+      1: '奶油黄玫瑰',
+      4: '米白绣球',
+      5: '河内洋牡丹',
+      starter: '奶油黄玫瑰',
+      blank: '奶油黄玫瑰',
+    }
+    const label = {
+      copy: '复制',
+      add: '新增',
+      drag: '拖动',
+      drop: '拖入',
+      8: '连续添加',
+    }
+    const actionFor = (s) =>
+      s === 'free' ? '8' : s === '1' ? 'drag' : s === '4' ? 'add' : 'copy'
+    let scene = 'starter',
+      step = 'copy'
+    const pictures = $('#photos')
+    for (const [mode, title] of [
+      ['warn', '仅提醒'],
+      ['auto', '自动轻微避让'],
+    ]) {
+      const box = document.createElement('figure')
+      box.id = mode
+      box.innerHTML =
+        '<figcaption><b>' +
+        title +
+        '</b><small></small></figcaption><button class="frame" aria-label="同步放大或还原两图"><img alt=""></button><div class="links"><a target="_blank" rel="noopener">查看原图 ↗</a><a download>下载作品</a></div>'
+      pictures.append(box)
+    }
+    function choose(parent, id, caption, active, on) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.id = id
+      btn.textContent = caption
+      btn.setAttribute('aria-pressed', active)
+      btn.onclick = on
+      $(parent).append(btn)
+    }
+    function zoom(large, x = 50, y = 45) {
+      pictures.dataset.zoom = large
+      pictures.style.setProperty('--x', x + '%')
+      pictures.style.setProperty('--y', y + '%')
+      $('#zoom').textContent = large ? '还原整束' : '放大细节'
+    }
+    function point(e) {
+      const r = e.target.closest('.frame').getBoundingClientRect()
+      zoom(
+        true,
+        (100 * (e.clientX - r.left)) / r.width,
+        (100 * (e.clientY - r.top)) / r.height,
+      )
+    }
+    pictures.onclick = (e) => {
+      if (!e.target.closest('.frame')) return
+      if (pictures.dataset.zoom === 'true') zoom(false)
+      else if (e.detail) point(e)
+      else zoom(true)
+    }
+    pictures.onpointermove = (e) => {
+      if (
+        e.pointerType === 'mouse' &&
+        pictures.dataset.zoom === 'true' &&
+        e.target.closest('.frame')
+      )
+        point(e)
+    }
+    $('#zoom').onclick = () => zoom(pictures.dataset.zoom !== 'true')
+    function show() {
+      for (const b of document.querySelectorAll('nav button'))
+        b.setAttribute('aria-pressed', b.dataset.id === scene)
+      $('.switch').replaceChildren()
+      const group = rows.filter((r) => String(r.scene) === scene)
+      for (const k of ['copy', 'add', 'drag', 'drop', '8'])
+        if (group.some((r) => r.step === k))
+          choose('.switch', k, label[k], step === k, () => {
+            step = k
+            show()
+          })
+      const row = group.find((r) => r.step === step)
+      const title =
+        step === '8'
+          ? '从空瓶依次插入八枝'
+          : label[step] + (step === 'add' ? '浅蓝蝴蝶兰' : names[scene])
+      $('h1').textContent = title
+      $('#desc').textContent =
+        scene === 'starter' && step === 'copy'
+          ? '看两朵玫瑰相接的地方。点「亲手试插」，直接复制已选中的玫瑰，撤销后换一个模式再试。'
+          : scene === 'free'
+            ? '两次从空瓶开始，按相同次序逐枝摆放。每次只为新来的花枝找位置。'
+            : step === 'drag' || step === 'drop'
+              ? '相同起点、相同手势。指定落点时优先跟手，挪不开就保留落点并提示。'
+              : '左边保留默认落点，右边只为新枝找空位。原有花枝、包装和机位不变。'
+      $('#start').href =
+        'FloraFold.html?spacing=auto#' +
+        (['free', 'blank'].includes(scene) ? 'blank' : scene)
+      pictures.dataset.portrait = ['1', '4', '5'].includes(scene)
+      for (const mode of ['warn', 'auto']) {
+        const base = 'shots/' + [scene, mode, step].join('-'),
+          panel = $('#' + mode)
+        const img = panel.querySelector('img')
+        img.alt =
+          scenes[scene] +
+          ' · ' +
+          title +
+          ' · ' +
+          panel.querySelector('b').textContent
+        img.src = base + '-photo.png'
+        panel.querySelector('small').textContent =
+          '花冠相交 ' + row[mode].pairs.length + ' 对'
+        panel.querySelector('a').href = img.src
+        panel.querySelector('[download]').href = base + '.flower.json'
+      }
+      $('#find span').textContent =
+        step === 'drag' || step === 'drop'
+          ? '两种落点的最大顶点偏差为 ' + row.maxVertexMm.toFixed(1) + ' 毫米。'
+          : scene === 'free'
+            ? '两边使用相同的八枝花材。'
+            : '相机、光照和包装保持一致。'
+      zoom(false)
+    }
+    for (const key of ['starter', 'free', '1', '4', '5', 'blank'])
+      choose('nav', key, scenes[key], key === scene, () => {
+        scene = key
+        step = actionFor(key)
+        show()
+      })
+    const tr = (cells) =>
+      '<tr>' + cells.map((t) => '<td>' + t + '</td>').join('') + '</tr>'
+    $('#studies').innerHTML = ['add', 'copy', 'move']
+      .map((k) => {
+        const s = study[k]
+        return tr([
+          label[k] || '拖动',
+          s.trials,
+          s.before.pairs,
+          s.after.pairs,
+          s.morePairs,
+        ])
+      })
+      .join('')
+    $('#device').textContent = device
+    $('#timing').innerHTML = browser
+      .map(([key, mode, ...m]) =>
+        tr([scenes[key], mode === 'auto' ? '自动' : '仅提醒', ...m]),
+      )
+      .join('')
+    show()
+  </script>
+</html>

@@ -1,0 +1,488 @@
+// All distances are in studio centimetres. Nothing here mutates a document
+// or a displayed mesh. A gesture freezes its neighbours until pointerup.
+import { hydrangea } from './hydrangea.js'
+import { density, dragContact } from './drag-contact.js'
+import { hits, petalField } from './petal-guard.js'
+import { Object3D, Vector3, Matrix4 } from 'three'
+import { collar, cut } from './arrangements.js'
+import { pose, sprig } from './garden.js'
+import { tenths } from './state.js'
+import { contactShape } from './contact-shapes.js'
+
+export function arrangeStem(b, obj, p) {
+  const pivot = pose(b, obj, p.hand, p.scene)
+  if (p.scene && p.hand && !cut(b.type)) {
+    obj.position.y += collar(p.scene)
+    pivot.y += collar(p.scene)
+  }
+  return pivot
+}
+
+function worldShape(shape) {
+  return {
+    blooms: {},
+    tubes: {},
+    heads: shape.heads.map(() => new Vector3()),
+    stems: shape.stems.map(() => ({
+      a: new Vector3(),
+      b: new Vector3(),
+      axis: new Vector3(),
+    })),
+  }
+}
+
+function transform(out, shape, obj) {
+  const matrix = obj.matrix,
+    scale = obj.scale.x
+  const { blooms, tubes } = out
+  blooms.x0 = blooms.y0 = blooms.z0 = tubes.x0 = tubes.y0 = tubes.z0 = Infinity
+  blooms.x1 = blooms.y1 = blooms.z1 = tubes.x1 = tubes.y1 = tubes.z1 = -Infinity
+  function move(v, local, r, out) {
+    v.copy(local).applyMatrix4(matrix)
+    out.x0 = Math.min(out.x0, v.x - r)
+    out.x1 = Math.max(out.x1, v.x + r)
+    out.y0 = Math.min(out.y0, v.y - r)
+    out.y1 = Math.max(out.y1, v.y + r)
+    out.z0 = Math.min(out.z0, v.z - r)
+    out.z1 = Math.max(out.z1, v.z + r)
+  }
+  for (let i = 0; i < shape.heads.length; i++) {
+    const local = shape.heads[i],
+      v = out.heads[i]
+    v.r = local.r * scale
+    move(v, local, v.r * 1.08, blooms)
+  }
+  for (let i = 0; i < shape.stems.length; i++) {
+    const local = shape.stems[i],
+      s = out.stems[i]
+    s.r = local.r * scale
+    move(s.a, local.a, s.r, tubes)
+    move(s.b, local.b, s.r, tubes)
+    s.axis.subVectors(s.b, s.a)
+    s.inv = 1 / Math.max(1e-9, s.axis.lengthSq())
+  }
+  out.x0 = Math.min(blooms.x0, tubes.x0)
+  out.y0 = Math.min(blooms.y0, tubes.y0)
+  out.z0 = Math.min(blooms.z0, tubes.z0)
+  out.x1 = Math.max(blooms.x1, tubes.x1)
+  out.y1 = Math.max(blooms.y1, tubes.y1)
+  out.z1 = Math.max(blooms.z1, tubes.z1)
+  return out
+}
+
+// A stem inside a bloom is disruptive. We deliberately ignore stem/stem,
+// leaf/leaf and the point where stems come together under the paper.
+function misses(h, box, r) {
+  return (
+    h.x + r < box.x0 ||
+    h.x - r > box.x1 ||
+    h.z + r < box.z0 ||
+    h.z - r > box.z1 ||
+    h.y + r < box.y0 ||
+    h.y - r > box.y1
+  )
+}
+function piercing(heads, { stems, tubes }, floor) {
+  let worst = 0
+  for (const h of heads) {
+    if (h.y < floor || misses(h, tubes, h.r * 0.71)) continue
+    for (const s of stems) {
+      const x = h.x - s.a.x,
+        y = h.y - s.a.y,
+        z = h.z - s.a.z,
+        d = s.axis
+      const t = Math.min(1, Math.max(0, (x * d.x + y * d.y + z * d.z) * s.inv))
+      const dist2 = (x - t * d.x) ** 2 + (y - t * d.y) ** 2 + (z - t * d.z) ** 2
+      const r = h.r * 0.71 + s.r
+      if (dist2 < r * r)
+        worst = Math.max(
+          worst,
+          (r - Math.sqrt(dist2)) / Math.sqrt(Math.max(1, r)),
+        )
+    }
+  }
+  return worst
+}
+
+function apart(a, b) {
+  return (
+    a.x0 > b.x1 ||
+    b.x0 > a.x1 ||
+    a.y0 > b.y1 ||
+    b.y0 > a.y1 ||
+    a.z0 > b.z1 ||
+    b.z0 > a.z1
+  )
+}
+function pressure(a, b, floor, margin) {
+  if (apart(a, b)) return 0
+  let worst = 0,
+    density = 0
+  if (!apart(a.blooms, b.blooms))
+    for (const h of a.heads) {
+      if (misses(h, b.blooms, h.r * margin)) continue
+      for (const k of b.heads) {
+        const r = (h.r + k.r) * margin
+        const d = h.distanceToSquared(k)
+        if (d < r * r) {
+          const level = (r - Math.sqrt(d)) / Math.sqrt(Math.max(1, r))
+          worst = Math.max(worst, level)
+          density += level * level
+        }
+      }
+    }
+  const stem = Math.max(
+    apart(a.blooms, b.tubes) ? 0 : piercing(a.heads, b, floor),
+    apart(b.blooms, a.tubes) ? 0 : piercing(b.heads, a, floor),
+  )
+  // The sign distinguishes the strongest contact without allocating a record
+  // for every candidate/branch pair.
+  return stem > worst ? -stem : 0.7 * worst + 0.3 * Math.sqrt(density)
+}
+
+const rad = Math.PI / 180
+const directions = Array.from({ length: 12 }, (_, i) => [
+  Math.sin((i * Math.PI) / 6),
+  Math.cos((i * Math.PI) / 6),
+])
+function swing(raw, dx, dz) {
+  const x = raw.tilt * Math.sin(raw.az * rad) + dx,
+    z = raw.tilt * Math.cos(raw.az * rad) + dz
+  const tilt = tenths(Math.min(65, Math.hypot(x, z)))
+  return { ...raw, tilt, az: tilt ? tenths(Math.atan2(x, z) / rad) : raw.az }
+}
+
+// The difference of two rigid transforms is affine. Bounding it at the
+// eight corners also bounds the held leaf, even on a sparse, long spray.
+function corners(geometry) {
+  if (!geometry.boundingBox) geometry.computeBoundingBox()
+  const { min, max } = geometry.boundingBox
+  return Array.from(
+    { length: 8 },
+    (_, i) =>
+      new Vector3(
+        i & 1 ? min.x : max.x,
+        i & 2 ? min.y : max.y,
+        i & 4 ? min.z : max.z,
+      ),
+  )
+}
+
+function movement(a, b) {
+  let d = 0
+  for (let i = 0; i < a.heads.length; i++)
+    d = Math.max(d, a.heads[i].distanceToSquared(b.heads[i]))
+  for (let i = 0; i < a.stems.length; i++)
+    d = Math.max(d, a.stems[i].b.distanceToSquared(b.stems[i].b))
+  return Math.sqrt(d)
+}
+
+export function createPlacement(meshFor = (b) => sprig(b)) {
+  // The editor provides the same mesh used for picking and lighting.
+  const cache = new WeakMap()
+  function prepare(branch, mesh) {
+    let data = cache.get(mesh.geometry)
+    if (!data) {
+      data = {
+        shape: contactShape(branch, mesh),
+        bounds: corners(mesh.geometry),
+      }
+      data.field = petalField(branch, mesh.geometry)
+      density(data.field)
+      cache.set(mesh.geometry, data)
+    }
+    return data
+  }
+
+  function begin(p, b, kind, limit = 1.85, elastic = false) {
+    const loose = kind === 'copy' || kind === 'add'
+    const inserting = loose || kind === 'drop'
+    const floor = (p.hand ? collar(p.scene) : 0) + 1.5
+    const obj = new Object3D()
+    function locate(branch, mesh) {
+      obj.geometry = mesh.geometry
+      obj.scale.setScalar(1)
+      const pivot = arrangeStem(branch, obj, p)
+      obj.updateMatrix()
+      return pivot
+    }
+    const neighbours = p.stems
+      .filter((n) => n.id !== b.id)
+      .map((n) => {
+        const mesh = meshFor(n, p),
+          { shape, field } = prepare(n, mesh)
+        locate(n, mesh)
+        const grid = field?.toGrid.clone().multiply(obj.matrix.clone().invert())
+        return {
+          id: n.id,
+          soft: elastic && (hydrangea(n.type) || hydrangea(b.type)),
+          world: transform(worldShape(shape), shape, obj),
+          field,
+          grid,
+          matrix: obj.matrix.clone(),
+        }
+      })
+    const mesh = meshFor(b, p),
+      { shape, bounds, field } = prepare(b, mesh)
+    const start = worldShape(shape),
+      proposed = worldShape(shape),
+      trial = worldShape(shape)
+    const rim = 0.935
+    const margin = loose ? 1.055 : 0.97
+    const base = neighbours.map(() => 0)
+    const baseline = neighbours.map(() => 0)
+    if (!inserting) {
+      locate(b, mesh)
+      transform(start, shape, obj)
+      neighbours.forEach(({ world }, i) => {
+        base[i] = Math.abs(pressure(start, world, floor, margin))
+        baseline[i] = Math.abs(pressure(start, world, floor, rim))
+      })
+    }
+    const rawPressures = new Float64Array(neighbours.length)
+    const atRaw = bounds.map(() => new Vector3())
+    const point = new Vector3()
+    const rawMatrix = new Matrix4()
+    const grid = new Matrix4(),
+      original = new Matrix4()
+    // Probe both surfaces. A small blossom inside a much larger hydrangea
+    // may have almost no samples in the opposite direction.
+    function risky() {
+      if (!field) return false
+      grid.copy(obj.matrix).invert().premultiply(field.toGrid)
+      original.copy(rawMatrix).invert().premultiply(field.toGrid)
+      let net = 0,
+        previousHits = 0
+      for (const n of neighbours) {
+        if (
+          !n.field ||
+          (apart(trial.blooms, n.world.blooms) &&
+            apart(proposed.blooms, n.world.blooms))
+        )
+          continue
+        const after =
+          hits(field.samples, obj.matrix, n.grid, n.field) +
+          hits(n.field.samples, n.matrix, grid, field)
+        const before =
+          hits(field.samples, rawMatrix, n.grid, n.field) +
+          hits(n.field.samples, n.matrix, original, field)
+        if (!loose && after >= before + 2 && after > 1.5 * before) return true
+        previousHits += before
+        net += after - before
+      }
+      return net > (loose ? Math.max(6, previousHits * 0.2) : 1)
+    }
+    let previous, warned, steer
+    function feedback(final) {
+      let warning = null
+      for (let i = 0; i < neighbours.length; i++) {
+        const { world, id } = neighbours[i]
+        const contact = pressure(final, world, floor, rim)
+        const delta = Math.abs(contact) - baseline[i]
+        if (
+          delta > (warned === id ? 0.025 : 0.06) &&
+          delta > (warning?.level || 0)
+        )
+          warning = {
+            id,
+            level: delta,
+            stem: contact < 0,
+            otherStem:
+              contact < 0 &&
+              piercing(final.heads, world, floor) >
+                piercing(world.heads, final, floor),
+          }
+      }
+      warned = warning?.id
+      return warning
+    }
+    function solve(raw, auto = false, guard = false) {
+      const pivot = locate(raw, mesh)
+      transform(proposed, shape, obj)
+      if (auto && (kind === 'move' || kind === 'tilt')) {
+        steer ??= dragContact({
+          b,
+          kind,
+          field,
+          bounds,
+          neighbours,
+          limit,
+          start,
+          base,
+          apart,
+          pressure: (a, n) => Math.abs(pressure(a, n, floor, margin)),
+          pose(candidate) {
+            const pivot = locate(candidate, mesh)
+            return {
+              pivot,
+              world: transform(trial, shape, obj),
+              matrix: obj.matrix,
+            }
+          },
+        })
+        const result = steer(raw, guard)
+        locate(result.branch, mesh)
+        const final = transform(trial, shape, obj)
+        return {
+          ...result,
+          shift: movement(proposed, final),
+          warning: feedback(final),
+        }
+      }
+      rawMatrix.copy(obj.matrix)
+      // A fresh stem can look for a pocket before it becomes visible. A
+      // grabbed stem has a much smaller budget relative to this exact event.
+      let arm = 0
+      for (let i = 0; i < bounds.length; i++) {
+        atRaw[i].copy(bounds[i]).applyMatrix4(obj.matrix)
+        arm = Math.max(arm, atRaw[i].distanceTo(pivot))
+      }
+      const cap = loose
+        ? Math.min(8, Math.max(5.8, arm * 0.16))
+        : Math.min(0.5, limit)
+      let peak = 0
+      function inspect(active, initial = false) {
+        let score = 0,
+          largest = 0
+        for (let i = 0; i < neighbours.length; i++) {
+          const level = Math.abs(
+            pressure(active, neighbours[i].world, floor, margin),
+          )
+          if (initial) {
+            rawPressures[i] = level
+            peak = Math.max(peak, level)
+          }
+          // A correction may not trade a collision for a deeper one.
+          else if (
+            level >
+              rawPressures[i] + (loose ? Math.max(0.2, 0.42 * peak) : 0.025) &&
+            level > 0.045
+          )
+            return Infinity
+          const delta = Math.max(0, level - base[i])
+          largest = Math.max(largest, delta)
+          score += delta * (0.3 + delta)
+        }
+        return score + largest * 0.5
+      }
+      const rawScore = inspect(proposed, true)
+      let best = { branch: raw, shift: 0, score: rawScore },
+        cost = rawScore
+      const moving = kind === 'move' || kind === 'tilt' || kind === 'drop'
+      const canHelp = loose || moving || kind === 'depth' || kind === 'anchor'
+      function consider(branch, dir) {
+        locate(branch, mesh)
+        if (!loose) {
+          for (let i = 0; i < bounds.length; i++) {
+            point.copy(bounds[i]).applyMatrix4(obj.matrix)
+            if (point.distanceToSquared(atRaw[i]) > cap * cap + 1e-9) return
+          }
+        }
+        transform(trial, shape, obj)
+        const shift = movement(proposed, trial)
+        if (shift > cap || shift < 0.01) return
+        const score = inspect(trial)
+        const reverse =
+          previous !== undefined && previous !== dir && !loose ? 0.012 : 0
+        const value = score + reverse + ((loose ? 0.025 : 0.048) * shift) / cap
+        if (value + 0.001 < cost) {
+          cost = value
+          best = { branch, shift, score, dir }
+        }
+      }
+      if (auto && canHelp && rawScore > 0.025 && cap > 0.04) {
+        if (loose || moving) {
+          for (const distance of loose
+            ? [1.6, 3.2, 5.4, 7.4]
+            : [cap * 0.48, cap * 0.9]) {
+            const degrees = Math.min(
+              20,
+              distance / (rad * Math.max(6, arm) * (loose ? 0.78 : 1)),
+            )
+            for (let i = 0; i < directions.length; i += loose ? 1 : 2) {
+              const [x, z] = directions[i]
+              consider(swing(raw, x * degrees, z * degrees), i)
+            }
+            if (loose && best.score === 0) break
+          }
+        }
+        if (kind === 'anchor') {
+          const radius = p.hand ? 1.5 : 4
+          for (let i = 0; i < directions.length; i += 2) {
+            const [dx, dz] = directions[i],
+              x = raw.x + dx * cap * 0.96,
+              z = raw.z + dz * cap * 0.96
+            if (Math.hypot(x, z) <= radius)
+              consider(
+                {
+                  ...raw,
+                  x: Math.round(x * 100) / 100,
+                  z: Math.round(z * 100) / 100,
+                },
+                i,
+              )
+          }
+        } else if (kind !== 'tilt') {
+          for (const d of loose ? [0.8, 1.6, 2.4] : [0.2, 0.4]) {
+            for (const sign of [-1, 1]) {
+              const depth = tenths(raw.depth + d * sign)
+              if (depth >= 4 && depth <= 16)
+                consider({ ...raw, depth }, sign < 0 ? 12 : 13)
+            }
+          }
+        }
+        // Refine an occupied starting point around the best pocket. Only a
+        // new, unpositioned stem may change elevation and angle together.
+        if (kind === 'add' && best.score > 0) {
+          // Try exposing a new, shorter flower above a dense canopy before
+          // settling for an opening between heads. Never pull out a held stem.
+          for (const lift of [3.6, 4.8]) {
+            const depth = Math.max(4, tenths(raw.depth - lift))
+            consider({ ...raw, depth }, 12)
+            for (let i = 0; i < directions.length; i += 2) {
+              const [x, z] = directions[i]
+              const step = 2.8 / (rad * Math.max(6, arm))
+              consider({ ...swing(raw, x * step, z * step), depth }, i)
+            }
+          }
+        }
+        if (loose && best.score > 0) {
+          for (const size of [2.5, 1.2]) {
+            const center = best.branch
+            for (let i = 0; i < directions.length; i += 2) {
+              const [x, z] = directions[i]
+              const step = size / (rad * Math.max(6, arm))
+              const shifted = swing(center, x * step, z * step)
+              for (const depth of [
+                center.depth,
+                tenths(center.depth + size * 0.6),
+                tenths(center.depth - size * 0.6),
+              ]) {
+                if (
+                  depth >= 4 &&
+                  depth <= 16 &&
+                  depth - raw.depth <= 2.4 &&
+                  raw.depth - depth <= (kind === 'add' ? 4.8 : 2.4)
+                )
+                  consider({ ...shifted, depth }, i)
+              }
+            }
+          }
+        }
+      }
+      let final = proposed
+      if (best.shift) {
+        locate(best.branch, mesh)
+        final = transform(trial, shape, obj)
+        if (risky()) {
+          final = proposed
+          best = { branch: raw, shift: 0, score: rawScore }
+        }
+      }
+      previous = best.dir
+      return { ...best, warning: feedback(final) }
+    }
+    return { solve }
+  }
+  return { begin, prepare }
+}

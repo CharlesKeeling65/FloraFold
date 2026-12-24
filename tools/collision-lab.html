@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>两枝玫瑰 · FloraFold</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #fbfaf6;
+        --ink: #213832;
+        --mute: #596b62;
+        --rule: #dcded7;
+        --fern: #235747;
+        --rust: #a23529;
+        --serif: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.6 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Noto Sans CJK SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #859d86;
+        outline-offset: 2px;
+      }
+      button:disabled,
+      input:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:hover {
+        background: #1c40250b;
+      }
+      button[aria-pressed='true'] {
+        background: var(--fern);
+        color: white;
+      }
+      header,
+      main,
+      footer {
+        width: min(1380px, 92%);
+        margin: auto;
+      }
+      header,
+      .brand,
+      .row,
+      .modes,
+      .tools,
+      .adjust,
+      .meter,
+      .brand > div {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      .row,
+      .adjust,
+      .meter {
+        justify-content: space-between;
+      }
+      header {
+        padding: 22px 0 19px;
+      }
+      .brand {
+        white-space: nowrap;
+        gap: 9px;
+        font:
+          600 25px Georgia,
+          serif;
+        letter-spacing: -1px;
+      }
+      .brand > div {
+        border-left: 1px solid #bac6bd;
+        margin-left: 10px;
+        padding-left: 17px;
+        letter-spacing: 0.1em;
+        color: var(--mute);
+        font:
+          13px/1.35 system-ui,
+          sans-serif;
+      }
+      header small {
+        font-size: 13px;
+        color: var(--mute);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(346px, 31vw, 434px);
+        border-block: 1px solid var(--rule);
+      }
+      #frame {
+        position: relative;
+        overflow: hidden;
+        min-height: clamp(540px, 77vh, 875px);
+        background: radial-gradient(
+          ellipse at 76% 28%,
+          #f0efe3 0%,
+          #e2e4d4 37%,
+          #c5cfbc 77%,
+          #bbc8b6
+        );
+        isolation: isolate;
+      }
+      #frame:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          137deg,
+          #fffcde72,
+          transparent 52%,
+          #73928433
+        );
+        z-index: -1;
+      }
+      #viewport {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      #viewport:active {
+        cursor: grabbing;
+      }
+      .row {
+        position: absolute;
+        inset: 18px 18px auto;
+        pointer-events: none;
+        gap: 6px;
+      }
+      .row.bottom {
+        inset: auto 18px 18px;
+        justify-content: center;
+      }
+      .row > * {
+        pointer-events: auto;
+      }
+      .modes,
+      .tools,
+      #trace {
+        background: #fffefaeb;
+        padding: 4px;
+        border: 1px solid #f9faf7b0;
+        border-radius: 32px;
+        box-shadow: 0 2px 10px #14332309;
+      }
+      .modes button,
+      .tools button,
+      #trace {
+        height: 36px;
+        font-size: 14px;
+        border-radius: 24px;
+        min-width: 40px;
+      }
+      .modes button {
+        padding: 0 16px;
+      }
+      .tools button {
+        font-size: 21px;
+      }
+      .tools #focus,
+      .tools button:last-child {
+        font-size: 14px;
+        padding: 0 12px;
+      }
+      #trace {
+        height: 46px;
+        padding: 0 15px;
+        font-size: 14px;
+      }
+      #trace:before {
+        content: '';
+        display: inline-block;
+        vertical-align: 1px;
+        margin-right: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid #c44735;
+      }
+      #trace[aria-pressed='true'] {
+        background: #fffef6;
+        color: var(--ink);
+      }
+      #trace[aria-pressed='true']:before {
+        background: #e64c3d;
+        border-color: #bb3224;
+      }
+      #pin {
+        position: absolute;
+        pointer-events: none;
+        width: 16px;
+        height: 16px;
+        border: 2px solid white;
+        border-radius: 100%;
+        background: #d3392b;
+        box-shadow:
+          0 0 0 1px #a52a20,
+          0 0 0 7px #b5221b28;
+        transform: translate(-50%, -50%);
+      }
+      #pin:before {
+        content: '';
+        position: absolute;
+        bottom: 14px;
+        left: 5px;
+        width: 1px;
+        height: 38px;
+        background: #aa3626;
+      }
+      #pin:after {
+        content: '交点';
+        font-size: 13px;
+        position: absolute;
+        left: 50%;
+        bottom: 51px;
+        transform: translateX(-50%);
+        color: white;
+        white-space: nowrap;
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: #a93928;
+      }
+      #status {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        text-align: center;
+        max-width: 85%;
+        transform: translate(-50%, -50%);
+        font-size: 16px;
+      }
+      aside {
+        padding: clamp(22px, 3.5vw, 50px) 0 clamp(22px, 3.5vw, 50px)
+          clamp(20px, 3vw, 45px);
+        align-self: center;
+      }
+      h1 {
+        font: 600 clamp(26px, 2.45vw, 35px) / 1.3 var(--serif);
+        margin: 0 0 8px;
+        letter-spacing: 0.025em;
+      }
+      p {
+        margin: 0;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      #angle {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        font-weight: 600;
+      }
+      output {
+        font:
+          normal 50px/1 Georgia,
+          serif;
+        color: var(--fern);
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      .adjust {
+        margin-top: 23px;
+      }
+      .steps {
+        display: flex;
+        gap: 8px;
+      }
+      .steps button {
+        width: 42px;
+        height: 42px;
+        font-size: 24px;
+        border: 1px solid #c7d0c7;
+        border-radius: 50%;
+      }
+      input[type='range'] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        height: 42px;
+        margin: 0;
+        background: transparent;
+        touch-action: pan-y;
+        --track: linear-gradient(
+          to right,
+          var(--fern) var(--pct),
+          #d9e0d7 var(--pct)
+        );
+      }
+      input::-webkit-slider-runnable-track {
+        height: 5px;
+        background: var(--track);
+        border-radius: 4px;
+      }
+      input::-moz-range-track {
+        height: 5px;
+        background: var(--track);
+        border-radius: 4px;
+      }
+      input::-webkit-slider-thumb {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border: 4px solid white;
+        background: var(--fern);
+        box-shadow: 0 1px 5px #102c2552;
+        border-radius: 50%;
+        margin-top: -10px;
+      }
+      input::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 4px solid white;
+        background: var(--fern);
+        box-shadow: 0 1px 5px #102c2552;
+        border-radius: 50%;
+      }
+      #jump {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      #jump button {
+        font-size: 12px;
+        line-height: 1.4;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: 7px 1px;
+      }
+      #jump b {
+        display: block;
+        font:
+          21px/1.3 Georgia,
+          serif;
+      }
+      .checks {
+        margin: 25px 0 17px;
+        padding: 12px 0;
+        border-block: 1px solid var(--rule);
+      }
+      .meter {
+        padding: 4px 0;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .meter > span {
+        color: var(--mute);
+      }
+      .meter strong {
+        font-size: 15px;
+        font-weight: 550;
+      }
+      .hit {
+        color: var(--rust);
+      }
+      .pass {
+        color: var(--fern);
+      }
+      #hint {
+        min-height: 3.3em;
+        color: var(--ink);
+      }
+      #toggle {
+        border-radius: 10px;
+        background: var(--fern);
+        color: white;
+        width: 100%;
+        font-size: 15px;
+        min-height: 46px;
+        margin-top: 15px;
+      }
+      #toggle:hover {
+        background: #173c31;
+      }
+      footer {
+        padding: 15px 0 32px;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+        width: fit-content;
+        max-width: 100%;
+        padding-block: 6px;
+      }
+      details p {
+        max-width: 880px;
+        line-height: 1.8;
+        margin: 8px 0;
+      }
+      @media (min-width: 821px) and (max-height: 782px) {
+        header {
+          padding: 12px 0;
+        }
+        aside {
+          padding-block: 18px;
+        }
+        #frame {
+          min-height: calc(100vh - 122px);
+        }
+        .checks {
+          margin: 16px 0 11px;
+        }
+        .adjust {
+          margin-top: 12px;
+        }
+      }
+      @media (max-width: 820px) {
+        header,
+        main,
+        footer {
+          width: min(100%, 660px);
+        }
+        header {
+          padding: 12px 18px;
+        }
+        .brand {
+          font-size: 22px;
+        }
+        .brand > div {
+          margin-left: 3px;
+          padding-left: 12px;
+        }
+        header small {
+          font-size: 12px;
+        }
+        main {
+          display: block;
+        }
+        #frame {
+          min-height: 0;
+          height: clamp(282px, 49svh, 575px);
+        }
+        aside {
+          padding: 18px 20px;
+        }
+        footer {
+          padding: 10px 20px 30px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        p {
+          font-size: 13px;
+        }
+        .adjust {
+          margin-top: 12px;
+        }
+        output {
+          font-size: 38px;
+        }
+        .row {
+          inset: 10px 10px auto;
+        }
+        .row.bottom {
+          bottom: 10px;
+        }
+        .modes button,
+        .tools button {
+          min-width: 34px;
+          height: 34px;
+        }
+        .modes button,
+        .tools button:last-child {
+          padding-inline: 10px;
+          font-size: 13px;
+        }
+        #trace {
+          height: 42px;
+          padding: 0 11px;
+          font-size: 13px;
+        }
+        #pin:before {
+          height: 22px;
+        }
+        #pin:after {
+          bottom: 35px;
+        }
+        .checks {
+          margin: 14px 0 12px;
+          padding: 6px 0;
+        }
+        #jump button {
+          padding: 5px 1px;
+        }
+      }
+      @media (max-width: 460px) {
+        header small {
+          display: none;
+        }
+      }
+      @media (max-width: 370px) {
+        .modes button {
+          padding-inline: 7px;
+        }
+        .row {
+          inset-inline: 6px;
+        }
+        #trace {
+          padding-inline: 7px;
+        }
+        aside {
+          padding-inline: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 40 46"
+          width="29"
+          height="36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M20 44V29M20 43Q6 43 2 32Q17 32 20 43ZM20 43Q34 43 38 32Q23 32 20 43ZM20 29Q3 25 3 7Q15 10 20 19Q25 10 37 7Q37 25 20 29ZM11 10Q15 3 20 1Q25 3 29 10"
+          /></svg
+        >FloraFold
+        <div>花冠相交实验</div>
+      </div>
+      <small>本地离线 · 仅供研究</small>
+    </header>
+    <main>
+      <section id="frame" aria-label="奶油黄玫瑰三维近景">
+        <canvas
+          id="viewport"
+          aria-label="拖动旋转视角，滚轮或双指缩放"
+        ></canvas>
+        <div id="pin" hidden></div>
+        <div id="status">正在装入两枝玫瑰…</div>
+        <div class="row">
+          <div class="modes">
+            <button data-view="front" aria-pressed="true">正面</button
+            ><button data-view="top" aria-pressed="false">俯视</button
+            ><button data-view="side" aria-pressed="false">侧面</button>
+          </div>
+          <button id="trace" aria-pressed="true">透视交线</button>
+        </div>
+        <div class="row bottom">
+          <div class="tools">
+            <button id="out" aria-label="缩小">−</button
+            ><button id="in" aria-label="放大">＋</button
+            ><button id="focus">看细节</button><button id="reset">复位</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <h1>两枝奶油黄玫瑰</h1>
+        <p>拖动旋转视角，调节方位差，比较两种检查结果。</p>
+        <div class="adjust">
+          <label id="angle" for="swing"
+            ><output id="val" for="swing">64°</output>方位差</label
+          >
+          <div class="steps">
+            <button id="less" aria-label="减一度">−</button
+            ><button id="more" aria-label="加一度">＋</button>
+          </div>
+        </div>
+        <input
+          type="range"
+          min="18"
+          max="90"
+          value="64"
+          id="swing"
+          aria-label="两枝花的方位角差"
+        />
+        <div id="jump">
+          <button data-goto="24"><b>24°</b>有提醒</button>
+          <button data-goto="26"><b>26°</b>默认复制</button>
+          <button data-goto="64"><b>64°</b>轻微相交</button>
+          <button data-goto="66"><b>66°</b>刚好分开</button>
+        </div>
+        <div class="checks" aria-live="polite" aria-atomic="true">
+          <div class="meter">
+            <span>工作室原有提醒</span><strong id="old">—</strong>
+          </div>
+          <div class="meter">
+            <span>花冠网格检查</span><strong id="actual">—</strong>
+          </div>
+          <div class="meter">
+            <span>相对 64° 的移动距离</span><strong id="shift">—</strong>
+          </div>
+          <div class="meter">
+            <span>相对默认复制的移动距离</span><strong id="fromCopy">—</strong>
+          </div>
+        </div>
+        <p id="hint"></p>
+        <button id="toggle">对比 66°</button>
+      </aside>
+    </main>
+    <footer>
+      <details>
+        <summary>如何读图 · 测量方法与限制</summary>
+        <p>
+          从「三枝起手」取出原玫瑰和复制枝，保持握点、倾角、深度与转枝角不变。正面视图左侧为原枝，右侧为复制枝。默认复制时方位相差
+          26°。距离指复制枝花头标记相对于所列姿态的三维直线位移，无法代表花瓣间隙或穿透深度。
+        </p>
+        <p>
+          每隔 1° 离线检查一次公开 Web
+          花冠网格。原规则按两个标记的中心距离判断，网格检查查找穿过另一三角面内部的边。红点指向一个相交位置。开启透视可见被花瓣遮挡的交线，关闭后可观察正常外观。
+        </p>
+        <p>
+          只检查这两枝的花冠，未计入茎叶、花器、包装、其他花枝、共面和边缘接触。网格相交未必会在当前视角形成明显穿模。这里的参数仅适用于本例，未启用自动避让。
+        </p>
+      </details>
+    </footer>
+    <script type="application/json" id="samples">
+      /*data*/
+    </script>
+    <script>
+      /*script*/
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloraFold · 拖动轨迹回放</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1d1f);--text:light-dark(#202026,#f4f4f5);--sub:light-dark(#55555c,#cbcbcd);--line:light-dark(#ececf0,#323238);--blue:light-dark(#065ebe,#90c9ff);color:var(--text);background:var(--bg);font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}body{margin:0 auto;padding:14px 3vw 24px;max-width:1260px}
+header,nav,.bar,.tabs,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+a{color:var(--blue);text-decoration:none;font-size:14px}header{padding-bottom:10px;border-bottom:1px solid var(--line)}nav{margin:14px 0}
+strong{font-size:22px;letter-spacing:-.8px}small,footer,p{color:var(--sub);font-size:13px}small{margin-left:10px}p{margin:6px 0}
+button,select{font:inherit;cursor:pointer;border:none;border-radius:9px;padding:8px 14px;background:var(--line);color:var(--text)}
+.tabs{border-radius:10px;padding:3px;background:var(--line);gap:0}.tabs button{font-size:14px}
+button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 5px #0002;font-weight:600}
+section{height:clamp(300px,62vh,780px);position:relative;border-radius:16px;overflow:hidden;background:var(--line)}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize}
+output{position:absolute;top:12px;left:14px;background:#17171ccc;color:white;border-radius:18px;padding:6px 14px;pointer-events:none;font-size:13px}
+.bar{margin:12px 0}.bar input{flex:1;min-width:90px;accent-color:var(--blue);height:36px;cursor:pointer}.bar span{font-variant-numeric:tabular-nums;color:var(--sub);min-width:78px}
+#play{color:#fff;background:#0766cc;min-width:86px}.link{display:flex;column-gap:14px}button:disabled{opacity:.6}
+@media(max-width:680px){body{padding:10px}section{height:50vh;min-height:310px}select,.tabs{width:100%}.tabs button{flex:auto;padding:8px}.bar{gap:4px}.bar button{font-size:13px;min-width:0;padding:9px}small{display:none}strong{font-size:19px}.bar span{min-width:60px;font-size:12px}#play{min-width:65px}}
+</style>
+<header><div><strong>FloraFold</strong><small>同一手势 · 三维回放</small></div><div class="link"><a href="soft-demo.html">形变实验 ↗</a><a id="try" href="FloraFold.html?spacing=auto#4">自己试插 ↗</a></div></header>
+<nav><select id="stem" aria-label="选择一枝花"></select><div class="tabs" role="group" aria-label="拖动方式"><button data-mode="before">旧版</button><button data-mode="after" aria-pressed="true">新版</button><button data-mode="guard">新版＋限位</button></div><div><button id="zoom" aria-pressed="true">放大</button> <button id="edge" aria-pressed="true">选中轮廓</button></div></nav>
+<section><canvas aria-label="左右拖动查看去程和回程"></canvas><output id="note">正在准备花材…</output></section>
+<div class="bar"><button id="play" disabled>播放</button><input type="range" id="frame" min="0" max="48" step="1" value="24" aria-label="拖动进度"><span id="position"></span><button id="turn">看落点</button></div>
+<footer><span>向右拖动进度条，前半程向外，后半程沿原路返回。暂停后切换版本比较同一步。</span><a href="FloraFold.html?spacing=auto#blank">从空瓶开始 ↗</a></footer>
+<p>三束原作共 44 枝。回放同一输入下计算出的整枝姿态，使用工作室实时渲染，跳过显示阻尼。慢放用于比较位置，不反映实际拖动帧率。</p>
+<script>window.tracks=/*data*/[]</script><script>/*player*/</script>
+</html>

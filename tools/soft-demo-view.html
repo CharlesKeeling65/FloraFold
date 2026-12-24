@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>花瓣与叶片 · FloraFold 局部实验</title>
+  <style>
+    :root{--bg:#f6f6f3;--paper:#fff;--ink:#253832;--secondary:#566b61;--line:#dfe5df;--soft:#f0f3f0;--stage:#f4f2ec;--glow:#fffdf8;--accent:#21654b;--bright:#fff;--amber:#915014;--subtle:#fdfdfbea;--cold:#546e75}
+    @media(prefers-color-scheme:dark){:root{--bg:#121a19;--paper:#1d2725;--ink:#eef5ee;--secondary:#b9c9c1;--line:#394541;--soft:#303c38;--stage:#232e2b;--glow:#39433c;--accent:#a4dfc0;--bright:#102e22;--amber:#ffcb85;--subtle:#25312eea;--cold:#d1e4e6}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",system-ui,sans-serif;letter-spacing:.012em}
+    main{width:min(1180px,93%);margin:clamp(18px,6vh,76px) auto 24px}
+    header,.row,.toggle,.settings,.figfoot,.actions,.brand{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .brand{justify-content:flex-start;color:var(--accent);font-weight:650;font-size:17px;letter-spacing:-.03em}
+    .brand span{margin-left:6px;padding-left:15px;border-left:1px solid var(--line);font-weight:450;font-size:14px;color:var(--secondary);letter-spacing:.03em}
+    header{margin-bottom:18px}
+    h1{font-size:clamp(22px,2vw,27px);letter-spacing:.025em;font-weight:580;margin:0}
+    section{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);background:var(--paper);border-radius:22px;overflow:hidden;box-shadow:0 6px 32px #1f322908}
+    figure{margin:0;position:relative;isolation:isolate;min-height:clamp(450px,65vh,655px);background:radial-gradient(ellipse at 48% 40%,var(--glow),var(--stage));overflow:hidden}
+    canvas{display:block;position:absolute;width:100%;height:100%;touch-action:none;inset:0}
+    .settings,.figfoot{position:absolute;left:20px;right:20px;pointer-events:none;z-index:2}
+    .settings{top:18px;align-items:center}
+    .figfoot{bottom:18px;justify-content:center;gap:9px;color:var(--secondary);font-size:13px}
+    .settings button{pointer-events:auto;font-size:13px;color:var(--cold);background:var(--subtle);border:1px solid var(--line);border-radius:18px;height:35px;padding:0 13px}
+    .settings button[aria-pressed=false]{opacity:.65}
+    .settings button::before{content:"";display:inline-block;border-top:2px dashed currentColor;width:17px;vertical-align:middle;margin-right:7px}
+    .settings button[aria-pressed=false]::before{opacity:.3}
+    .toggle{display:flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+    .settings .toggle{background:var(--subtle);border:1px solid var(--line);border-radius:18px;padding:2px}
+    .settings .toggle button{height:29px;min-width:56px;padding:0 8px;border:0;background:none;opacity:1}
+    .settings .toggle button::before{display:none}
+    .settings .toggle button[aria-pressed=true]{background:var(--soft);color:var(--accent);box-shadow:none}
+    #handle{position:absolute;width:46px;aspect-ratio:1;pointer-events:none;display:grid;place-items:center;transform:translate(-50%,-50%);color:#583512;opacity:.76}
+    #error{position:absolute;inset:35% 10%;text-align:center;color:var(--ink)}
+    aside{padding:30px 27px;display:flex;flex-direction:column;justify-content:center;gap:24px;min-width:0}
+    .title{display:grid;gap:14px}
+    button{font:inherit;border:0;background:var(--soft);border-radius:10px;color:var(--ink);cursor:pointer;white-space:nowrap;touch-action:manipulation;height:42px}
+    button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    button:hover{filter:brightness(.96)}
+    button:active{transform:scale(.98)}
+    .toggle button{flex:1;background:none;height:38px;color:var(--secondary);font-size:14px}
+    .toggle button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #08251a19;color:var(--ink);font-weight:550}
+    .actions button{flex:1}
+    .primary{background:var(--accent);color:var(--bright)}
+    .row label{font-weight:540}
+    output{font-variant-numeric:tabular-nums}
+    #state{color:var(--accent);font-weight:510;font-size:14px}
+    #state.limit{color:var(--amber)}
+    #state::before{content:"";display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin:0 7px 2px 0}
+    .slider{position:relative;display:flex;height:42px;align-items:center;margin:4px 0}
+    input[type=range]{width:100%;height:40px;cursor:pointer;accent-color:var(--accent);margin:0;touch-action:pan-y}
+    #stop{position:absolute;top:2px;height:38px;border-left:1.5px solid var(--amber);pointer-events:none;opacity:.72}
+    .small{color:var(--secondary);font-size:13px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);padding:19px 0;gap:10px}
+    .stats div+div{padding-left:18px;border-left:1px solid var(--line)}
+    .stats output{font-weight:510;font-size:29px;margin-right:5px;line-height:1.35;letter-spacing:-.02em}
+    .stats span{display:block;color:var(--secondary);font-size:13px;margin-bottom:3px}
+    footer{margin-top:16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;color:var(--secondary);font-size:13px}
+    footer>div{max-width:47em}
+    footer strong{font-weight:550;color:var(--ink)}
+    @media(max-width:860px){
+      main{width:min(96%,690px);margin-top:14px}
+      header{margin:0 6px 12px}.brand{font-size:16px}
+      section{grid-template-columns:1fr;border-radius:18px}
+      figure{min-height:0;height:clamp(290px,min(76vw,44svh),430px)}
+      aside{padding:17px 19px 21px;gap:15px}
+      .settings{top:12px;left:12px;right:12px}.figfoot{bottom:10px}
+      .title{gap:11px}h1{font-size:20px}
+      .stats{padding:12px 0}.stats output{font-size:25px}
+      .slider{margin:0}.actions button{height:40px}
+      footer{margin:12px 8px;display:grid}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="26" height="29" viewBox="0 0 28 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 21C5 20 2 13 2 6c7 2 10 4 12 10C16 10 20 7 26 6c0 8-4 14-12 15Zm-6-12C9 6 11 3 14 1c3 2 5 5 6 8M14 21v10M1 23c6 0 10 1 13 6-6 0-11-2-13-6Zm26 0c-6 0-10 1-13 6 6 0 11-2 13-6Z"/>
+        </svg>
+        FloraFold<span>局部形变实验</span>
+      </div>
+    </header>
+    <section>
+      <figure>
+        <canvas id="scene" aria-label="金色花心球下压花材的三维视图，可改用右侧滑块调节"></canvas>
+        <div class="settings">
+          <button id="outline" aria-pressed="true">自然轮廓</button>
+          <div class="toggle" role="group" aria-label="观察角度">
+            <button data-view="oblique" aria-pressed="true">斜看</button>
+            <button data-view="profile" aria-pressed="false">侧看</button>
+          </div>
+        </div>
+        <div id="handle" aria-hidden="true">
+          <svg width="26" height="29" viewBox="0 0 26 29" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 4v21M7.5 9.5 13 4l5.5 5.5M7.5 19.5 13 25l5.5-5.5"/>
+          </svg>
+        </div>
+        <p id="error" hidden>无法启动三维预览，请使用支持 WebGL 2 的浏览器并打开硬件加速。</p>
+        <figcaption class="figfoot">上下拖动金色花心球，观察弯曲和回弹</figcaption>
+      </figure>
+      <aside>
+        <div class="title">
+          <h1>花材受压时</h1>
+          <div class="toggle" role="group" aria-label="花材">
+            <button data-kind="petal" aria-pressed="true">玫瑰花瓣</button>
+            <button data-kind="leaf" aria-pressed="false">尤加利叶</button>
+          </div>
+        </div>
+        <div>
+          <div class="row"><label for="load">下压程度</label><output id="state" aria-live="polite"></output></div>
+          <div class="slider"><input id="load" type="range" min="0" max="100" step="0.1" value="66"><span id="stop"></span></div>
+          <div class="row small"><span>抬起</span><span id="explain"></span></div>
+        </div>
+        <div class="stats">
+          <div><span id="tip">瓣尖下移</span><output id="distance"></output>毫米</div>
+          <div><span>末端弯角</span><output id="angle"></output>°</div>
+        </div>
+        <div class="actions"><button id="lift">抬起花心</button><button class="primary" id="press">压到限位</button></div>
+      </aside>
+    </section>
+    <footer>
+      <div><strong>试着切换花材。</strong> 同样的下压操作下，叶片更早停住。虚线标出未受压时的轮廓，抬起花心后可以检查回弹。</div>
+      <div>程序化局部样片 · 参数为示意值<br>尚未接入工作室，不能保证整束零穿模。</div>
+    </footer>
+  </main>
+  <script>/*script*/</script>
+</body>
+</html>

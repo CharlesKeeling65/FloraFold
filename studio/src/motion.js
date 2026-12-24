@@ -45,7 +45,11 @@ export function motion(renderer, software) {
   const quick = new T.ShaderMaterial({
     side: T.DoubleSide,
     clipping: true,
-    uniforms: { toward: u.key, white: { value: new T.Vector3(1, 1, 1) } },
+    uniforms: {
+      marker: { value: 1 },
+      toward: u.key,
+      white: { value: new T.Vector3(1, 1, 1) },
+    },
     vertexShader: `
       #include <clipping_planes_pars_vertex>
       attribute vec3 frontLight,rearLight,color;
@@ -64,12 +68,18 @@ export function motion(renderer, software) {
     fragmentShader: `
       #include <clipping_planes_pars_fragment>
       centroid varying vec3 f,b;
+      uniform float marker;
       void main(){
         #include <clipping_planes_fragment>
-        gl_FragColor=vec4(gl_FrontFacing?f:b,1.);
+        gl_FragColor=vec4(gl_FrontFacing?f:b,marker);
       }
     `,
   })
+  // The other hydrangeas can move without displacing their stems. Pack
+  // a separate ID into the live layer so only the held branch is outlined.
+  const neighbour = quick.clone()
+  neighbour.uniforms.toward = u.key
+  neighbour.uniforms.marker.value = 0.5
   const post = new T.ShaderMaterial({
     uniforms: u,
     vertexShader:
@@ -83,7 +93,7 @@ export function motion(renderer, software) {
     uniform mat4 eyeToWorld;
     ${T.ShaderChunk.tonemapping_pars_fragment}
     float visibleAt(vec2 p){
-      return float(texture2D(stemZ,p).r<texture2D(stillZ,p).r);
+      return float(texture2D(stemZ,p).r<texture2D(stillZ,p).r && texture2D(stem,p).a>.75);
     }
     float shade(vec3 center,vec3 point){
       vec3 L=center-point;
@@ -103,9 +113,12 @@ export function motion(renderer, software) {
       float inside=0.;
       if(enabled>.5){
         inside=visibleAt(coord);
-        if(inside>.5){
-          base=texture2D(stem,coord);
-        }else if(z<1.){
+        float liveZ=texture2D(stemZ,coord).r;
+        if(liveZ<z){
+          base=vec4(texture2D(stem,coord).rgb,1.);
+          z=liveZ;
+        }
+        if(inside<.5 && z<1.){
           vec4 world=eyeToWorld*vec4(coord*2.-1.,2.*z-1.,1.);
           vec3 point=world.xyz/world.w;
           base.rgb*=1.+strength*(shade(oldCenter,point)-shade(newCenter,point));
@@ -196,7 +209,14 @@ export function motion(renderer, software) {
     quality,
     origin,
     prepare = false,
+    spring = false,
   ) {
+    const reactive =
+      spring && mesh && !raster
+        ? world.children.filter(
+            (m) => m !== mesh && m.visible && m.userData.elasticCrown,
+          )
+        : []
     const { width: w, height: h } = renderer.domElement
     const config = [
       w,
@@ -207,6 +227,7 @@ export function motion(renderer, software) {
       c.yaw,
       c.zoom,
       c.lift,
+      ...reactive.map((m) => m.id),
       c.lens,
     ].join('/')
     const update = !mesh || cached !== mesh || stamp !== config
@@ -224,11 +245,13 @@ export function motion(renderer, software) {
     try {
       if (update) {
         if (mesh) mesh.visible = false
+        for (const m of reactive) m.visible = false
         renderer.setRenderTarget(still)
         try {
           renderer.render(world, camera)
         } finally {
           if (mesh) mesh.visible = true
+          for (const m of reactive) m.visible = true
         }
         cached = mesh
         stamp = config
@@ -258,11 +281,20 @@ export function motion(renderer, software) {
       if (mesh && !cpu) {
         const hidden = []
         for (const m of world.children)
-          if (!m.isLight && m !== mesh && m.visible) {
+          if (!m.isLight && m !== mesh && m.visible && !reactive.includes(m)) {
             hidden.push(m)
             m.visible = false
           }
         renderer.setRenderTarget(moving)
+        const others = reactive.map((m) => {
+          const material = m.material
+          neighbour.clippingPlanes = material.clippingPlanes
+          neighbour.uniforms.white.value.copy(
+            material.userData.tuning.room.value,
+          )
+          m.material = neighbour
+          return material
+        })
         const material = mesh.material
         if (
           quality &&
@@ -279,6 +311,7 @@ export function motion(renderer, software) {
           renderer.render(world, camera)
         } finally {
           mesh.material = material
+          reactive.forEach((m, i) => (m.material = others[i]))
           for (const m of hidden) m.visible = true
         }
         u.newCenter.value.copy(local).applyMatrix4(mesh.matrixWorld)
@@ -323,7 +356,8 @@ export function motion(renderer, software) {
       )
       return
     }
-    if (mesh) dirty(mesh, camera, w, h, update || backgroundOnly)
+    if (mesh)
+      dirty(mesh, camera, w, h, update || backgroundOnly || reactive.length)
     backgroundOnly = false
     try {
       renderer.render(scene, cam)
