@@ -59,25 +59,30 @@ function galleryProject(number = 1) {
   })
   return project
 }
-const giftDemo = /^#gift-([145])$/.exec(location.hash)
+// FLORAFOLD_TOY is set at build time. Use the scene whose assets finished loading.
+const giftDemo = !FLORAFOLD_TOY && /^#gift-([145])$/.exec(location.hash)
 const start = demos.find(
   (d) => location.hash === '#' + d.num || Number(giftDemo?.[1]) === d.num,
 )
 let letter
-const trial = editExample(location.hash.slice(1))
+const trial = !FLORAFOLD_TOY && editExample(location.hash.slice(1))
 const cameraEntry = location.hash === '#camera'
-const startTrio = location.hash === '#starter'
+const startTrio = !FLORAFOLD_TOY && location.hash === '#starter'
 let p =
     trial ||
-    (location.hash === '#april'
-      ? april()
-      : location.hash === '#april-original'
-        ? april(true)
-        : location.hash === '#free'
-          ? freeExample()
-          : startTrio || location.hash === '#blank'
-            ? initial(true)
-            : galleryProject(start?.num)),
+    (FLORAFOLD_TOY
+      ? globalThis.toyGarden.active
+        ? galleryProject(globalThis.toyGarden.active)
+        : initial(true)
+      : location.hash === '#april'
+        ? april()
+        : location.hash === '#april-original'
+          ? april(true)
+          : location.hash === '#free'
+            ? freeExample()
+            : startTrio || location.hash === '#blank'
+              ? initial(true)
+              : galleryProject(start?.num)),
   grip = 'move',
   filter = 0,
   role = 'all',
@@ -122,7 +127,7 @@ const gallery = (compact = false) =>
   '</div>'
 const qualitySwitch = () =>
   options(['基础渲染', '动态光照'], Number(enhanced), 'quality')
-const spacingKey = 'flora.studio.spacing'
+const spacingKey = FLORAFOLD_TOY ? 'flora.toy.spacing' : 'flora.studio.spacing'
 let spacing = 'warn'
 try {
   if (localStorage.getItem(spacingKey) === 'auto') spacing = 'auto'
@@ -386,17 +391,21 @@ function library() {
       (p.scene
         ? ''
         : choices('sources', '素材来源', 'source', sources, filter)) +
-      '<label class="search">' +
-      icon('search') +
-      '<input id="query" type="search" placeholder="花名或编号" aria-label="搜索花材"></label></div>' +
+      (FLORAFOLD_TOY
+        ? ''
+        : '<label class="search">' +
+          icon('search') +
+          '<input id="query" type="search" placeholder="花名或编号" aria-label="搜索花材"></label>') +
+      '</div>' +
       '<div id="cards"></div><p class="libraryHint">点击或拖入画布，添加花材</p>'
     quickAdd()
-    $('#query').value = query
+    if (!FLORAFOLD_TOY) $('#query').value = query
     cards()
-    $('#query').oninput = (e) => {
-      query = e.target.value
-      cards()
-    }
+    if (!FLORAFOLD_TOY)
+      $('#query').oninput = (e) => {
+        query = e.target.value
+        cards()
+      }
   } else
     el.innerHTML =
       p.stems
@@ -529,7 +538,7 @@ function inspector() {
       color('bg', c.bg) +
       '</div></div>' +
       btn('export', '预览与出图', 'camera', 'primary wide') +
-      btn('gift', '制作花礼', 'flower', 'outline wide')
+      (FLORAFOLD_TOY ? '' : btn('gift', '制作花礼', 'flower', 'outline wide'))
     return
   }
   if (mode === 'wrap' && p.hand && p.scene && p.originalWrap) {
@@ -710,8 +719,9 @@ function inspector() {
   })
 }
 function refresh() {
-  $('#title').innerHTML = '<span></span>' + icon('pen')
-  $('#title span').textContent = p.title
+  $('#title').innerHTML = '<span></span>' + (FLORAFOLD_TOY ? '' : icon('pen'))
+  $('#title span').textContent =
+    FLORAFOLD_TOY && !p.scene ? '自由插花' : p.title
   for (const [key, v] of [
     ['undo', H.undo.length],
     ['redo', H.redo.length],
@@ -755,7 +765,8 @@ function save() {
   toast('已生成可编辑的作品文件')
 }
 function replace(next, quality = true) {
-  if (dirty && !confirm('当前作品有改动，确定放弃并继续？')) return
+  if (!FLORAFOLD_TOY && dirty && !confirm('当前作品有改动，确定放弃并继续？'))
+    return
   clearContact()
   clearTimeout(timer)
   $('#notice').classList.remove('show')
@@ -777,17 +788,18 @@ function replace(next, quality = true) {
   refresh()
   return true
 }
-$('#file').onchange = async (e) => {
-  const f = e.target.files[0]
-  e.target.value = ''
-  if (!f) return
-  try {
-    if (f.size > 1_000_000) throw Error('作品过大')
-    replace(openProject(JSON.parse(await f.text())))
-  } catch {
-    toast('请检查作品或花材配方的版本、编号和参数')
+if (!FLORAFOLD_TOY)
+  $('#file').onchange = async (e) => {
+    const f = e.target.files[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      if (f.size > 1_000_000) throw Error('作品过大')
+      replace(openProject(JSON.parse(await f.text())))
+    } catch {
+      toast('请检查作品或花材配方的版本、编号和参数')
+    }
   }
-}
 let inspection = []
 function checkTrim(b, leaf) {
   const c = p.camera
@@ -822,6 +834,16 @@ function action(code) {
     n = Number(k),
     b = current(),
     c = p.camera
+  if (FLORAFOLD_TOY && (a === 'sample' || a === 'freeStart' || a === 'blank')) {
+    // The host may suppress window.confirm. Resolve the request inside
+    // the editor before discarding any pose, including during slow loads.
+    if (modal.open) modal.close()
+    const scene = a === 'sample' ? n : 0
+    globalThis.toyGarden.choose(scene, dirty, () =>
+      replace(scene ? galleryProject(scene) : initial(true)),
+    )
+    return
+  }
   if (a === 'mobile') {
     const dest = ['lib', 'list'].includes(k) ? 'left' : 'right'
     if (
@@ -900,7 +922,8 @@ function action(code) {
       else {
         filter = 0
         role = 'all'
-        $('#query').value = query = ''
+        query = ''
+        if (!FLORAFOLD_TOY) $('#query').value = ''
       }
       all('.shelfFilters button').forEach((t) =>
         t.setAttribute(
@@ -1098,7 +1121,7 @@ function action(code) {
       )
       return commit()
     case 'save':
-      save()
+      if (!FLORAFOLD_TOY) save()
       return
     case 'new':
       show(
@@ -1112,18 +1135,21 @@ function action(code) {
       replace(initial(true))
       return
     case 'open':
-      $('#file').click()
+      if (!FLORAFOLD_TOY) $('#file').click()
       return
     case 'title':
-      show(
-        '作品名称',
-        '<input maxlength="48" id="rename">' +
-          btn('rename', '确定', '', 'primary wide'),
-      )
-      $('#rename').value = p.title
-      $('#rename').select()
+      if (!FLORAFOLD_TOY) {
+        show(
+          '作品名称',
+          '<input maxlength="48" id="rename">' +
+            btn('rename', '确定', '', 'primary wide'),
+        )
+        $('#rename').value = p.title
+        $('#rename').select()
+      }
       return
     case 'rename':
+      if (FLORAFOLD_TOY) return
       p.title = $('#rename').value.trim() || '未命名花束'
       modal.close()
       break
@@ -1150,7 +1176,7 @@ function action(code) {
           })
         return
       }
-      if (a === 'gift') {
+      if (!FLORAFOLD_TOY && a === 'gift') {
         letter ??= giftDraft(p, false)
         openGift(modal, view, letter)
         return
@@ -1164,6 +1190,26 @@ function action(code) {
         for (const img of all('.detailCrop img')) img.src = url
         return
       }
+      if (FLORAFOLD_TOY) {
+        show(
+          '我的花束',
+          '<img id="print" alt="花束成片" role="button" tabindex="0" aria-label="放大欣赏">' +
+            '<small>' +
+            formats(p).join(' × ') +
+            '　·　' +
+            (enhanced ? '动态光照' : '基础渲染') +
+            '</small>' +
+            (matchMedia('(pointer:coarse)').matches
+              ? '<p>全屏后可尝试长按图片保存，或截屏留念。轻点图片返回。</p>' +
+                btn('png', '全屏欣赏', 'full', 'primary wide')
+              : '<p>点击照片可全屏欣赏。</p>' +
+                btn('png', '保存图片', 'down', 'primary wide')),
+        )
+        const image = $('#print')
+        image.src = view.snapshot()
+        globalThis.toyGarden.print(image)
+        return
+      }
       show(
         '作品预览',
         '<img alt="作品预览"><small>PNG · ' +
@@ -1172,11 +1218,14 @@ function action(code) {
           (enhanced ? '动态光照' : '基础渲染') +
           '</small>' +
           btn('png', '下载图片', 'down', 'primary wide') +
-          btn('gift', '制作花礼', 'flower', 'outline wide'),
+          (FLORAFOLD_TOY
+            ? ''
+            : btn('gift', '制作花礼', 'flower', 'outline wide')),
       )
       $('#modal img').src = view.snapshot()
       return
     case 'png':
+      if (FLORAFOLD_TOY) return globalThis.toyGarden.save($('#print'))
       download($('#modal img').src, '.png')
       modal.close()
       return
@@ -1206,6 +1255,7 @@ window.addEventListener('blur', () => {
   cancelDrag()
 })
 document.onkeydown = (e) => {
+  if (FLORAFOLD_TOY && $('#switchProject').open) return
   if (compass?.active) {
     if (e.key === 'Escape') compass.cancel()
     e.preventDefault()
@@ -1241,13 +1291,22 @@ document.onkeydown = (e) => {
     }
     return
   }
-  if (e.target.id === 'rename' && e.key === 'Enter') action('rename')
+  if (!FLORAFOLD_TOY && e.target.id === 'rename' && e.key === 'Enter')
+    action('rename')
   if (modal.open || typing) return
   if (e.ctrlKey || e.metaKey) {
     const key = e.key.toLowerCase()
     if (['s', 'z', 'y'].includes(key)) {
       e.preventDefault()
-      action(key === 's' ? 'save' : key === 'y' || e.shiftKey ? 'redo' : 'undo')
+      action(
+        key === 's'
+          ? FLORAFOLD_TOY
+            ? 'export'
+            : 'save'
+          : key === 'y' || e.shiftKey
+            ? 'redo'
+            : 'undo',
+      )
     }
   } else if (e.key === 'Delete' && current()) action('delete')
 }
@@ -1592,24 +1651,27 @@ async function startStudio() {
     )
     refresh()
     document.getElementById('boot')?.remove()
-    const scan = document.querySelector('meta[name="gift-stamps"]')?.dataset
-      .scanned
-    if (scan)
-      toast(
-        scan === 'true'
-          ? '已贴好花信邮票 · 拍摄制卡后即可寄出'
-          : '请在寄信时手动输入邮票码',
-      )
-    if (giftDemo) {
-      letter = giftDraft(p, true)
-      action('gift')
+    if (!FLORAFOLD_TOY) {
+      const scan = document.querySelector('meta[name="gift-stamps"]')?.dataset
+        .scanned
+      if (scan)
+        toast(
+          scan === 'true'
+            ? '已贴好花信邮票 · 拍摄制卡后即可寄出'
+            : '请在寄信时手动输入邮票码',
+        )
+      if (giftDemo) {
+        letter = giftDraft(p, true)
+        action('gift')
+      }
     }
   } catch (e) {
     console.error(e)
     const message = document.getElementById('bootMessage')
     if (message)
-      message.textContent =
-        '启动未完成。请开启 WebGL 2 硬件加速后重试，或打开轻量版。'
+      message.textContent = FLORAFOLD_TOY
+        ? '当前设备未能启动三维画布。请开启硬件加速，或更新客户端后重试。'
+        : '启动未完成。请开启 WebGL 2 硬件加速后重试，或打开轻量版。'
 
     $('#hint').style.display = 'flex'
     $('#hint').textContent = '请启用 WebGL 2，或使用开启硬件加速的浏览器。'

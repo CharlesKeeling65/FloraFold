@@ -17,7 +17,9 @@
     "test:links": "node tools/link-check.cjs",
     "start": "npm run build && node serve.mjs",
     "build:cloudbase": "npm run build:links && node share/cloudbase/build.mjs",
-    "start:cloudbase": "npm run build && node serve.mjs --cloudbase"
+    "start:cloudbase": "npm run build && node serve.mjs --cloudbase",
+    "build:toy": "node tools/build-toy.mjs",
+    "test:toy": "node tools/toy-check.cjs"
   },
   "dependencies": {
     "three": "0.180.0"

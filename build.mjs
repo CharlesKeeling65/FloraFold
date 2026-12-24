@@ -44,6 +44,7 @@ async function compile(entry) {
   } = await build({
     entryPoints: [entry],
     format: 'iife',
+    define: { FLORAFOLD_TOY: 'false' },
     bundle: true,
     minify: true,
     write: false,

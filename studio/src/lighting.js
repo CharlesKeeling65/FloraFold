@@ -1,3 +1,5 @@
+// Replaced at compile time, never selected by an incoming URL.
+import { inWorker } from './light-worker.js'
 import { transmission } from '../../src/botanical.js'
 import { patchStandard } from '../../src/lighting.js'
 import assets from './assets.js'
@@ -118,55 +120,6 @@ export function prepare(m, doc, slot, b, part = 1) {
   if (!doc && solo) g.userData.lit = true
   g.userData.neutral = source
   return source
-}
-
-function inWorker(create, warp) {
-  let run, outlets
-  self.onmessage = ({ data }) => {
-    if (data.inbox) {
-      data.inbox.onmessage = self.onmessage
-      return
-    }
-    if (data.outlets) {
-      outlets = data.outlets
-      self.postMessage({ started: true })
-      return
-    }
-    run ??= create(data.lane, warp)
-    if (outlets) {
-      // Worker-to-worker transfers let the browser keep drawing while a new
-      // bouquet is unpacked. Each mesh is clustered once. Only the small
-      // common shadow cloud is cloned, all shading buffers move to one lane.
-      const parts = run({ ...data, split: outlets.length })
-      outlets.forEach((port, lane) => {
-        const sources = parts[lane]
-        const buffers = []
-        for (const part of sources)
-          for (const a of Object.values(part))
-            if (ArrayBuffer.isView(a) && a !== part.cloud)
-              buffers.push(a.buffer)
-        const send = () => port.postMessage({ ...data, sources, lane }, buffers)
-        // Stagger only speculative preparation. Changes made by the user
-        // should always go straight to every available lane.
-        if (
-          data.reference &&
-          !data.opening &&
-          !data.objects &&
-          outlets.length >= 10
-        )
-          setTimeout(send, lane * 12)
-        else send()
-      })
-      return
-    }
-    const offsets = []
-    const start = performance.now()
-    const result = run({ ...data, offsets })
-    self.postMessage(
-      { result, offsets, ms: performance.now() - start },
-      result.filter(Boolean).map((a) => a.buffer),
-    )
-  }
 }
 
 export function lightController(refresh, notify, live) {
@@ -323,20 +276,23 @@ export function lightController(refresh, notify, live) {
     if (!workers.length && !fallback) {
       let url
       try {
-        url = URL.createObjectURL(
-          new Blob(
-            [
-              '(' +
-                inWorker.toString() +
-                ')(' +
-                makeTransport.toString() +
-                ',' +
-                compression.toString() +
-                ')',
-            ],
-            { type: 'text/javascript' },
-          ),
-        )
+        url =
+          typeof FLORAFOLD_TOY !== 'undefined' && FLORAFOLD_TOY
+            ? './light.js'
+            : URL.createObjectURL(
+                new Blob(
+                  [
+                    '(' +
+                      inWorker.toString() +
+                      ')(' +
+                      makeTransport.toString() +
+                      ',' +
+                      compression.toString() +
+                      ')',
+                  ],
+                  { type: 'text/javascript' },
+                ),
+              )
         if (lanes > 1) splitter = new Worker(url)
         for (let i = 0; i < lanes; i++) workers.push(new Worker(url))
         if (splitter) {
@@ -354,7 +310,8 @@ export function lightController(refresh, notify, live) {
         workers = []
         fallback = makeTransport()
       } finally {
-        if (url) URL.revokeObjectURL(url)
+        if (!(typeof FLORAFOLD_TOY !== 'undefined' && FLORAFOLD_TOY) && url)
+          URL.revokeObjectURL(url)
       }
     }
     if (workers.length) {
