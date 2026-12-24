@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloraFold · 拖动前后对照</title>
+<style>
+:root{color-scheme:light dark;--text:light-dark(#201f1e,#f7f7f8);--sub:light-dark(#605f64,#c4c3cc);--blue:light-dark(#075eae,#93ceff);--panel:light-dark(#eeeff1,#343439);--paper:light-dark(white,#1d1d20);--line:light-dark(#e4e4e7,#434347);--accent:light-dark(#0869c7,#0b68c4);color:var(--text);background:var(--paper);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif}
+body{margin:auto;max-width:1120px;padding:0 4vw 30px}*{box-sizing:border-box}
+a,button{font:inherit;text-decoration:none;color:var(--blue);cursor:pointer}a:hover{text-decoration:underline}
+nav,header,.opts,footer,.actions,.tools,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{margin:0 0 18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+nav strong{font:650 22px system-ui;letter-spacing:-.8px}nav b{letter-spacing:0;margin-left:14px;color:var(--sub);font-size:13px;font-weight:500}
+h1{margin:0;font-size:clamp(23px,2.3vw,30px);font-weight:630;line-height:1.35}
+p{margin:6px 0;color:var(--sub);font-size:14px}
+button,.actions a{border:0;padding:7px 14px;border-radius:9px;background:var(--panel);font-size:14px}
+.actions a{padding:10px 16px;font-weight:500}.actions a.main{background:var(--accent);color:#fff}
+.tools{margin:16px 0 12px}.opts{justify-content:start;border-radius:11px;background:var(--panel);padding:3px;gap:1px}.opts button{font-size:14px;padding:6px 15px;color:var(--sub)}
+button[aria-pressed=true]{background:var(--paper);color:var(--text);box-shadow:0 1px 5px #0002;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0;min-width:0}.shot{position:relative;overflow:hidden;border-radius:13px;background:var(--panel);height:clamp(316px,54vh,590px);touch-action:pan-y;cursor:zoom-in}
+.shot img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.zoom .shot img{object-fit:cover;transform:scale(var(--zoom,2.2));transform-origin:var(--x) var(--y)}
+.zoom .shot{cursor:crosshair}
+.shot strong{position:absolute;top:14px;left:14px;border-radius:20px;padding:5px 12px;background:#15151bd4;color:white;font-size:13px;font-weight:500}
+figcaption,footer{font-size:13px;color:var(--sub)}figcaption{padding:10px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+details{margin-top:10px;color:var(--sub);font-size:13px}summary{cursor:pointer;color:var(--blue)}.help{max-width:54em}
+@media(max-width:720px){body{padding:0 14px 20px}.pair{gap:6px}.shot{height:max(236px,54vw);border-radius:9px}.shot strong{font-size:11px;top:7px;left:6px;padding:4px 8px}.opts button,.actions a{padding:8px;font-size:13px}.opts{width:100%;justify-content:space-evenly}.opts button{flex:1;padding:8px 3px}.actions{width:100%;gap:4px}.actions a{flex:auto;text-align:center}.tools{margin-top:9px}nav b{display:none}figcaption{font-size:12px}}
+</style>
+<nav><strong>FloraFold<b>本地工作室</b></strong><div><a href="replay.html">逐枝三维回放 ↗</a>　<a href="soft-demo.html">形变实验 ↗</a></div></nav>
+<header><div><h1 id="title"></h1><p id="caption"></p></div>
+<div class="actions"><a id="old">试用旧版</a><a id="brake">体验挤压限位</a><a id="now" class="main">打开新版工作室</a></div></header>
+<div class="tools"><div class="opts" id="tabs" role="group" aria-label="测试花束"></div>
+<div class="opts"><button id="guard" aria-pressed="false">右图开启限位</button></div><div class="opts" id="view" role="group" aria-label="对照视图"><button>花朵局部</button><button>整束成片</button><button>选中轮廓</button></div></div>
+<div class="pair zoom"></div>
+<div class="line"><p id="guide"></p><a id="start" download>下载拖动前的作品</a></div>
+<details><summary>怎样读这组对照</summary><p class="help">两版都开启自动轻微避让，使用同一份起始作品、机位、抓取位置与指针路径，默认关闭挤压限位。切换右图可查看同一手势被提前限位的结果，此时花枝和手指的落点可能相距较远。对照图来自工作室导出的 PNG。选中轮廓来自编辑画面，保留提示。空瓶组先依次添加奶油黄玫瑰、淡蓝飞燕草、浅紫绣球和河内洋牡丹，再拖动第三枝。可下载起始文件，到工作室用「打开作品」重试。</p>
+<p class="help">相交枝数只算被拖动花枝的花冠与其他花冠。交线越短通常表示花瓣相交减少，不能直接推算可见缺陷、穿透深度或挤压力。小花有时会在原有交线缩短的同时，碰到另一枝。</p></details>
+<footer>移动或倾斜时打开「挤压限位」，受挤后回拖或换个方向。此开关只在本次试用有效。<a href="FloraFold.html?spacing=auto#blank">从空瓶开始 ↗</a></footer>
+<script>
+const data=/*rows*/[]
+const $=s=>document.querySelector(s)
+const titles={4:'绣球与铁线莲',1:'飞燕草与奶油玫瑰',5:'洋牡丹与雪柳',blank:'空瓶手插'}
+const crop={4:[45,47,2.3],1:[39,41,2.45],5:[65,47,2.45],blank:[45,33,2]}
+let idx=0,view=0,guard=false
+$('#guard').onclick=()=>{
+ guard=!guard
+ $('#guard').setAttribute('aria-pressed',guard)
+ $('#guard').textContent=guard?'右图已限位 · 关闭':'右图开启限位'
+ render()
+}
+const pair=$('.pair')
+for(const [i,r] of data.entries()){
+ const b=document.createElement('button')
+ b.textContent=({4:'绣球',1:'飞燕草',5:'紫罗兰',blank:'空瓶手插'})[r.scene]
+ b.onclick=()=>{idx=i;render()}
+ $('#tabs').appendChild(b)
+}
+for(const [i,b] of [...$('#view').children].entries())b.onclick=()=>{view=i;render()}
+function centre(x,y){pair.style.setProperty('--x',x+'%');pair.style.setProperty('--y',y+'%')}
+function render(){
+ const r=data[idx],s=r.scene
+ for(const [i,b] of [...$('#tabs').children].entries())b.setAttribute('aria-pressed',idx===i)
+ for(const [i,b] of [...$('#view').children].entries())b.setAttribute('aria-pressed',view===i)
+ $('#title').textContent=titles[s]
+ const [dx,dy]=r.to.map((v,i)=>v-r.from[i])
+ $('#caption').textContent='第 '+r.id+' 枝 · '+r.name+'　向'+(dx>0?'右':'左')+Math.abs(dx)+'、向'+(dy>0?'下':'上')+Math.abs(dy)+' 像素'
+ $('#old').href='previous.html?spacing=auto#'+s
+ $('#now').href='FloraFold.html?spacing=auto#'+s
+ $('#brake').href='FloraFold.html?spacing=auto&guard=1#'+s
+ $('#start').href=s+'-start.flower.json'
+ $('#guide').textContent=s==='blank'?'按「下载拖动前的作品」取得四枝起始花束，或直接进入空瓶。':view===0?'在图上移动或轻点可同步查看两张成片的细节。':'轻点成片可放大。两版都开启自动轻微避让。'
+ pair.classList.toggle('zoom',view===0)
+ const [x,y,z]=crop[s];centre(x,y);pair.style.setProperty('--zoom',z)
+ pair.innerHTML=''
+ for(const key of ['old',guard?'guard':'new']){
+  const figure=document.createElement('figure')
+  const name=s+'-'+key,src=name+(view===2?'':'-photo')+'.png',label=key==='old'?'优化前 · 5 毫米':guard?'优化后 · 挤压限位':'优化后 · 渐进避让',m=r[key]
+  figure.innerHTML='<div class="shot"><img alt="'+label+'，'+r.name+'" draggable="false" src="'+src+'"><strong>'+label+'</strong></div><figcaption><span>相交 '+m.ids.length+' 枝 · 交线 '+m.lineCm.toFixed(1)+' cm</span><span><a href="'+src+'" target="_blank">原图</a>　<a download href="'+name+'.flower.json">作品</a></span></figcaption>'
+  const shot=figure.firstChild
+  const move=e=>{const b=shot.getBoundingClientRect();centre(100*(e.clientX-b.left)/b.width,100*(e.clientY-b.top)/b.height)}
+  shot.onpointermove=e=>{if(!view&&e.pointerType==='mouse')move(e)}
+  shot.onclick=e=>{if(view){view=0;render()}else move(e)}
+  pair.append(figure)
+ }
+}
+render()
+</script>
+</html>

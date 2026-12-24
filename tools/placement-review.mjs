@@ -93,7 +93,10 @@ for (const { scene, metrics, drop } of report.runs.filter(
     })
     const shift = maxShift(warn.mesh, auto.mesh)
     if (step === 'drag' || step === 'drop')
-      assert.ok(shift <= 0.50001, '5 mm movement budget')
+      assert.ok(
+        shift <= (step === 'drop' ? 0.5 : 1.85) + 1e-5,
+        'movement budget',
+      )
     rows.push({
       scene,
       step,

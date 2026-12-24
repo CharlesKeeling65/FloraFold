@@ -1,5 +1,6 @@
 // All distances are in studio centimetres. Nothing here mutates a document
 // or a displayed mesh. A gesture freezes its neighbours until pointerup.
+import { density, dragContact } from './drag-contact.js'
 import { hits, petalField } from './petal-guard.js'
 import { Object3D, Vector3, Matrix4 } from 'three'
 import { collar, cut } from './arrangements.js'
@@ -186,12 +187,13 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         bounds: corners(mesh.geometry),
       }
       data.field = petalField(branch, mesh.geometry)
+      density(data.field)
       cache.set(mesh.geometry, data)
     }
     return data
   }
 
-  function begin(p, b, kind, limit = 0.5) {
+  function begin(p, b, kind, limit = 1.85) {
     const loose = kind === 'copy' || kind === 'add'
     const inserting = loose || kind === 'drop'
     const floor = (p.hand ? collar(p.scene) : 0) + 1.5
@@ -268,10 +270,63 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
       }
       return net > (loose ? Math.max(6, previousHits * 0.2) : 1)
     }
-    let previous, warned
-    function solve(raw, auto = false) {
+    let previous, warned, steer
+    function feedback(final) {
+      let warning = null
+      for (let i = 0; i < neighbours.length; i++) {
+        const { world, id } = neighbours[i]
+        const contact = pressure(final, world, floor, rim)
+        const delta = Math.abs(contact) - baseline[i]
+        if (
+          delta > (warned === id ? 0.025 : 0.06) &&
+          delta > (warning?.level || 0)
+        )
+          warning = {
+            id,
+            level: delta,
+            stem: contact < 0,
+            otherStem:
+              contact < 0 &&
+              piercing(final.heads, world, floor) >
+                piercing(world.heads, final, floor),
+          }
+      }
+      warned = warning?.id
+      return warning
+    }
+    function solve(raw, auto = false, guard = false) {
       const pivot = locate(raw, mesh)
       transform(proposed, shape, obj)
+      if (auto && (kind === 'move' || kind === 'tilt')) {
+        steer ??= dragContact({
+          b,
+          kind,
+          field,
+          bounds,
+          neighbours,
+          limit,
+          start,
+          base,
+          apart,
+          pressure: (a, n) => Math.abs(pressure(a, n, floor, margin)),
+          pose(candidate) {
+            const pivot = locate(candidate, mesh)
+            return {
+              pivot,
+              world: transform(trial, shape, obj),
+              matrix: obj.matrix,
+            }
+          },
+        })
+        const result = steer(raw, guard)
+        locate(result.branch, mesh)
+        const final = transform(trial, shape, obj)
+        return {
+          ...result,
+          shift: movement(proposed, final),
+          warning: feedback(final),
+        }
+      }
       rawMatrix.copy(obj.matrix)
       // A fresh stem can look for a pocket before it becomes visible. A
       // grabbed stem has a much smaller budget relative to this exact event.
@@ -423,27 +478,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         }
       }
       previous = best.dir
-      let warning = null
-      for (let i = 0; i < neighbours.length; i++) {
-        const { world, id } = neighbours[i]
-        const contact = pressure(final, world, floor, rim)
-        const delta = Math.abs(contact) - baseline[i]
-        if (
-          delta > (warned === id ? 0.025 : 0.06) &&
-          delta > (warning?.level || 0)
-        )
-          warning = {
-            id,
-            level: delta,
-            stem: contact < 0,
-            otherStem:
-              contact < 0 &&
-              piercing(final.heads, world, floor) >
-                piercing(world.heads, final, floor),
-          }
-      }
-      warned = warning?.id
-      return { ...best, warning }
+      return { ...best, warning: feedback(final) }
     }
     return { solve }
   }

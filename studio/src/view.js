@@ -645,7 +645,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     giftMacro,
     beginPlacement(p, b, kind) {
       // A short physical nudge can look large at 200% zoom. Also cap
-      // assistance at about 8 CSS pixels at the held depth.
+      // assistance at about 14 CSS pixels during a drag, 8 for a drop.
       const depth = meshMap.get(b.id)?.geometry.boundingSphere?.center.clone()
       const distance = depth
         ? -depth
@@ -653,7 +653,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
             .applyMatrix4(cam.matrixWorldInverse).z
         : 100
       const limit =
-        (16 * Math.max(1, distance)) /
+        ((kind === 'move' || kind === 'tilt' ? 28 : 16) *
+          Math.max(1, distance)) /
         (canvas.clientHeight * cam.projectionMatrix.elements[5])
       return placement.begin(p, b, kind, limit)
     },

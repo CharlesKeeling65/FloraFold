@@ -133,9 +133,11 @@ try {
 // user's saved preference or putting new fields in a flower project.
 const requestedSpacing = new URLSearchParams(location.search).get('spacing')
 if (['warn', 'auto'].includes(requestedSpacing)) spacing = requestedSpacing
+// Keep the stronger stop opt-in and session-local, separate from a project.
+let guard = new URLSearchParams(location.search).get('guard') === '1'
 function spacingPanel() {
   return (
-    '<div class="spacing" title="仅对下一次摆放生效。点加和复制先找空位，拖动与拖入最多微调 5 毫米。"><span>花间距</span>' +
+    '<div class="spacing" title="仅对下一次摆放生效。点加和复制先找空位，拖入微调最多 5 毫米，移动或倾斜时最多 18.5 毫米。"><span>花间距</span>' +
     choices(
       'spacing',
       '花枝相挤时',
@@ -146,7 +148,7 @@ function spacingPanel() {
       ],
       spacing,
     ) +
-    '</div>'
+    `</div><button id="spacingGuard" data-act="guard" aria-pressed="${guard}" ${spacing === 'auto' ? '' : 'hidden'}><span>挤压限位</span><span class="brakeSwitch" aria-hidden="true"></span></button>`
   )
 }
 const note = $('#warn')
@@ -157,19 +159,21 @@ function clearContact() {
 }
 function reportContact(result, added = false) {
   const { warning, shift } = result
-  if (!warning && !shift) return clearContact()
+  if (!warning && !shift && !result.limited) return clearContact()
   const index = warning && p.stems.findIndex((b) => b.id === warning.id)
   const other = warning && '#' + (index + 1) + ' ' + flowerName(p.stems[index])
-  const message = warning
-    ? warning.stem
-      ? warning.otherStem
-        ? '花朵碰到 ' + other + ' 的茎'
-        : '花茎碰到 ' + other + ' 的花朵'
-      : '与 ' + other + ' 相挤'
-    : added
-      ? '已为新枝留出空间'
-      : '已轻微避让'
-  const status = warning ? 'warn' : 'moved'
+  const message = result.limited
+    ? '挤压限位 · 回拖或换个方向'
+    : warning
+      ? warning.stem
+        ? warning.otherStem
+          ? '花朵碰到 ' + other + ' 的茎'
+          : '花茎碰到 ' + other + ' 的花朵'
+        : '与 ' + other + ' 相挤'
+      : added
+        ? '已为新枝留出空间'
+        : '已轻微避让'
+  const status = warning || result.limited ? 'warn' : 'moved'
   if (note.dataset.status !== status) note.dataset.status = status
   if (note.textContent !== message) note.textContent = message
   $('#notice').classList.remove('show')
@@ -410,7 +414,7 @@ function branchLabel(b) {
 }
 function range(k, title, min, max, unit, step = 1) {
   const v = (mode === 'photo' ? p.camera : current())[k]
-  return `<label class="range">${row(title, `<output>${k === 'pitch' || k === 'lift' ? v.toFixed(1) : v}${unit}</output>`)}<input aria-label="${title}" type="range" data-range="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${v}" style="--pc:${(100 * (v - min)) / (max - min)}%"></label>`
+  return `<label class="range">${row(title, `<output>${k === 'pitch' || k === 'lift' ? v.toFixed(1) : mode === 'photo' ? v : tenths(v)}${unit}</output>`)}<input aria-label="${title}" type="range" data-range="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${v}" style="--pc:${(100 * (v - min)) / (max - min)}%"></label>`
 }
 function select(k, names, v) {
   return `<select aria-label="选择款式" data-key="${k}">${names.map((n, i) => `<option ${i === v ? 'selected' : ''} value="${i}">${n}</option>`).join('')}</select>`
@@ -832,17 +836,27 @@ function action(code) {
     return
   }
   switch (a) {
+    case 'guard':
+      guard = !guard
+      $('#spacingGuard').setAttribute('aria-pressed', guard)
+      toast(
+        guard
+          ? '移动或倾斜时，花朵过挤会提前停下'
+          : '恢复轻微避让，花枝跟随拖动',
+      )
+      return
     case 'spacing':
       spacing = k === 'auto' ? 'auto' : 'warn'
       try {
         localStorage.setItem(spacingKey, spacing)
       } catch {}
+      $('#spacingGuard').hidden = spacing !== 'auto'
       all('#spacing button').forEach((el) =>
         el.setAttribute('aria-pressed', el.dataset.act === code),
       )
       toast(
         spacing === 'auto'
-          ? '新枝会寻找空位，拖动时最多微调 5 毫米'
+          ? '新枝先找空位，移动时会顺势让开'
           : '只提示相挤，保留你的落点',
       )
       return
@@ -1381,7 +1395,7 @@ function aimAt(target) {
   // The pointer is absolute from the initial grip. Never feed a previous
   // correction back into the next pointer target or a saved undo step.
   const raw = { ...(drag ? glide.initial : b), ...target }
-  const result = glide.placement.solve(raw, spacing === 'auto')
+  const result = glide.placement.solve(raw, spacing === 'auto', guard)
   Object.assign(b, result.branch)
   reportContact(result)
 }

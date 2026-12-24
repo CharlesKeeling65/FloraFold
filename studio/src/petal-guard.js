@@ -1,6 +1,6 @@
 // A second opinion on a proposed drag correction. Spheres can miss the
 // tips of open petals or suggest moving a spike into another bloom. Keep
-// a low resolution surface mask per mesh and query just the two finalists.
+// a low resolution surface mask per mesh for quick local lookups.
 import { Matrix4, Vector3 } from 'three'
 import { cut } from './arrangements.js'
 import { specimen } from './models.js'
@@ -48,10 +48,10 @@ export function petalField(b, g) {
 }
 
 const toCells = new Matrix4()
-export function hits(samples, pose, grid, { cells, nx, ny, nz }) {
+export function hits(samples, pose, grid, { cells, nx, ny, nz }, stride = 3) {
   const e = toCells.multiplyMatrices(grid, pose).elements
   let n = 0
-  for (let i = 0; i < samples.length; i += 3) {
+  for (let i = 0; i < samples.length; i += stride) {
     const x = samples[i],
       y = samples[i + 1],
       z = samples[i + 2]

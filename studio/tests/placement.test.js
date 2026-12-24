@@ -87,7 +87,10 @@ test('a grazing drag clears the rim without touching the grip or pushing a secon
   const separated = { ...start, az: rose.az + 66 }
   const clear = attempt.solve(separated, true)
   assert.equal(clear.warning, null)
-  assert.deepEqual(clear.branch, separated)
+  // A small reverse step can still be close to the petal fringe. Fade
+  // the offset out instead of snapping abruptly to the unassisted pose.
+  compareVertices(p, separated, clear.branch, 0.5)
+  assert.deepEqual(attempt.solve(start, true).branch, start)
 })
 
 test('the authored contacts are the baseline on all three arrangements', () => {

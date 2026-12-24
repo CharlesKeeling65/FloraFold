@@ -120,7 +120,7 @@ function replay(
     otherPeers = peers,
     label,
     mode = kind,
-    limit = 0.5,
+    limit = 1.85,
   } = {},
 ) {
   const raw = attempt(engine, p, start, kind, path, false, mode, limit)
@@ -188,8 +188,8 @@ function bouquet(n) {
       .applyMatrix4(ref.mesh.matrixWorld)
       .applyMatrix4(camera.matrixWorldInverse).z
     const limit = Math.min(
-      0.5,
-      (16 * Math.max(1, distance)) /
+      1.85,
+      (28 * Math.max(1, distance)) /
         (rect.height * camera.projectionMatrix.elements[5]),
     )
     const grip = stemGesture({

@@ -1569,3 +1569,38 @@ dialog.gift #modal {
     padding: 8px 13px;
   }
 }
+
+#spacingGuard[hidden] {
+  display: none;
+}
+#spacingGuard:not([hidden]) {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--secondary);
+  font-size: 12px;
+  margin: -8px 0 8px;
+  padding: 0 3px 0 0;
+}
+.brakeSwitch {
+  background: var(--secondary);
+  border-radius: 99px;
+  width: 32px;
+  padding: 2px;
+}
+.brakeSwitch::after {
+  display: block;
+  content: '';
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  background: white;
+}
+#spacingGuard[aria-pressed='true'] .brakeSwitch {
+  background: var(--primary);
+}
+#spacingGuard[aria-pressed='true'] .brakeSwitch::after {
+  transform: translateX(12px);
+}
