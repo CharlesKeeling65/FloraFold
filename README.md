@@ -132,7 +132,9 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ## 本地运行与离线使用
 
-使用 Node.js 20.19 或更高版本。
+[Linux 桌面原型](desktop/README.md) 用 Tauri 2 和 Rust 在本地运行同一套工作室，支持离线插花、系统保存对话框和 PNG 导出。
+
+Web 版使用 Node.js 20.19 或更高版本。
 
 ```sh
 git clone https://github.com/CharlesKeeling65/FloraFold.git
