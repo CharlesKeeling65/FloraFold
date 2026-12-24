@@ -42,6 +42,8 @@ export function compose(input) {
     'ribbon',
     'silk',
     'wrapShape',
+    'vessel',
+    'spread',
     'camera',
   ])
   if (
@@ -52,7 +54,16 @@ export function compose(input) {
   )
     throw Error('请提供 1–32 枝的 Arrangement/1 配方')
   const doc = initial(true)
-  for (const k of ['title', 'hand', 'layers', 'ribbon', 'silk', 'wrapShape'])
+  for (const k of [
+    'title',
+    'hand',
+    'layers',
+    'ribbon',
+    'silk',
+    'wrapShape',
+    'vessel',
+    'spread',
+  ])
     if (Object.hasOwn(input, k)) doc[k] = structuredClone(input[k])
   if (input.camera !== undefined) {
     fields(input.camera, [
@@ -79,6 +90,7 @@ export function compose(input) {
       'az',
       'spin',
       'depth',
+      'bloom',
       'x',
       'z',
       'cut',

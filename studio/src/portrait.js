@@ -330,7 +330,7 @@ export function stemPoint(type, cm) {
   const { spine } = profile
   const h = T.MathUtils.clamp(2 * cm, 0, spine.length - 1)
   const i = Math.floor(h)
-  return spine[i].clone().lerp(spine[Math.min(i + 1, spine.length - 1)], h - i)
+  return spine[i].clone().lerp(spine[Math.min(i + 1, spine.length - 1)], h - i).setY(cm)
 }
 
 export function placeFree(b, obj, pivot) {

@@ -76,6 +76,7 @@ export function stemGesture({
   hit,
   scene,
   hand,
+  anchorRadius,
   mode = 'tilt',
 }) {
   const start = pose(branch)
@@ -110,7 +111,7 @@ export function stemGesture({
   if (mode === 'anchor') {
     // Translate in the plane of the mouth. The rear axis follows the
     // current viewing direction and remains usable even at eye level.
-    const radius = hand ? 1.5 : 4
+    const radius = anchorRadius ?? (hand ? 1.5 : 4)
     return (dx, dy) => {
       const fore = dy / Math.max(0.55, Math.abs(eye[9]))
       const x = grip.x + (eye[0] * dx - eye[2] * fore) / pxPerCm
@@ -127,7 +128,7 @@ export function stemGesture({
     const scale = pxPerCm * Math.max(0.55, eye[5])
     return (_, dy) => ({
       ...start,
-      depth: tenths(clamp(start.depth + dy / scale, 4, 16)),
+      depth: tenths(clamp(start.depth + dy / scale, 1, 24)),
     })
   }
 
@@ -153,8 +154,8 @@ export function stemGesture({
   const across = initialX * right.x + initialZ * right.z
   const along = initialZ * right.x - initialX * right.z
   const horizontal = Math.sqrt(Math.max(0, limit ** 2 - along ** 2))
-  const minY = move ? (4 - start.depth) / lever : -Math.PI
-  const maxY = move ? (16 - start.depth) / lever : Math.PI
+  const minY = move ? (1 - start.depth) / lever : -Math.PI
+  const maxY = move ? (24 - start.depth) / lever : Math.PI
   const tip = new Vector3()
   let x, z
   function project(h, v) {

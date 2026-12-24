@@ -1,3 +1,4 @@
+import { additions, variety } from './varieties.js'
 import { cut, cuts, layout, leafIds, lenses } from './arrangements.js'
 export const flowers = [
   ['粉荔枝玫瑰', 'Garden rose', 34, 5.1, '#f399a8'],
@@ -19,6 +20,10 @@ flowers.push(
     '#eee',
   ]),
 )
+for (const a of additions) {
+  if (a.type !== flowers.length) throw Error('花材编号不连续')
+  flowers.push([a.name, a.code, a.height, a.radius, a.color])
+}
 export const stops = [1.8, 2.35, 2.5, 2.8, 4, 5.6, 8, 11, 16]
 export const shutters = [15, 30, 60, 125, 250, 500, 1000, 2000, 4000]
 export const sensitivities = [100, 200, 400, 800, 1600, 3200]
@@ -47,6 +52,8 @@ export function initial(empty = false, number = 1) {
     scene: doc?.num || 0,
     originalWrap: !!doc,
     wrapShape: 'fold',
+    vessel: 'vase',
+    spread: 1,
     title: doc?.title || '未命名花束',
     hand: !!doc,
     stems: doc
@@ -105,7 +112,12 @@ export function check(p) {
     Object.assign(p, { scene: 0, originalWrap: false })
   if (p && typeof p === 'object' && !('wrapShape' in p))
     p.wrapShape = p.scene && p.originalWrap ? 'fold' : 'roll'
+  p.vessel ??= 'vase'
+  p.spread ??= 1
   obj(p, base)
+  ok(['vase', 'large', 'small', 'mini'].includes(p.vessel))
+  ok(p.vessel === 'mini' ? p.hand : p.vessel === 'vase' || !p.hand)
+  num(p.spread, 0.74, 1.72)
   ok(['fold', 'roll'].includes(p.wrapShape))
   ok(
     [0, 1, 4, 5].includes(p.scene) &&
@@ -124,27 +136,43 @@ export function check(p) {
       new Set(p.stems.map((b) => b.id)).size === p.stems.length,
   )
   for (const b of p.stems) {
-    if ('petals' in b) {
-      obj(b, { ...base.stems[0], petals: null })
-      obj(b.petals, { color: '', scale: 1 })
-      color(b.petals.color)
-      num(b.petals.scale, 0.65, 1.6)
-      ok(b.type < 5)
-    } else obj(b, base.stems[0])
+    const shape = { ...base.stems[0] }
+    if ('seat' in b) {
+      shape.seat = 0
+      int(b.seat, 0, 52)
+      ok(p.scene && (b.seat === 0 || cut(b.seat)?.doc.num === p.scene))
+    }
+    if ('bloom' in b) {
+      shape.bloom = 1
+      num(b.bloom, 0, 1.3)
+    }
+    const tint = b.type < 5 ? 'petals' : 'legacyPetals'
+    if (tint in b) {
+      shape[tint] = null
+      obj(b[tint], { color: '', scale: 1 })
+      color(b[tint].color)
+      num(b[tint].scale, 0.65, 1.6)
+    }
+    obj(b, shape)
     int(b.id, 1, 1e9)
     int(b.type, 0, flowers.length - 1)
-    ok(!p.scene || !cut(b.type) || cut(b.type).doc.num === p.scene)
+    ok(
+      !p.scene ||
+        'seat' in b ||
+        !cut(b.type) ||
+        cut(b.type).doc.num === p.scene,
+    )
     num(b.tilt, 0, 65)
     num(b.az, -180, 180)
     num(b.spin, -180, 180)
-    num(b.depth, 4, 16)
-    num(b.x, -4, 4)
-    num(b.z, -4, 4)
+    num(b.depth, 1, 24)
+    num(b.x, -12, 12)
+    num(b.z, -12, 12)
     num(b.cut, 0, 8)
     ok(Array.isArray(b.removed) && b.removed.length <= 12)
     b.removed.forEach((n) => int(n, 0, 11))
-    if (!p.scene && cut(b.type)) {
-      const available = leafIds(b.type, p.scene)
+    if (variety(b.type) || ((!p.scene || 'seat' in b) && cut(b.type))) {
+      const available = leafIds(b.type, 0)
       ok(b.removed.every((n) => available.includes(n)))
     }
   }

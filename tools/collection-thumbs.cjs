@@ -1,0 +1,78 @@
+const { chromium } = require('playwright')
+const fs = require('node:fs')
+const { buildSync } = require('esbuild')
+const source = buildSync({
+  stdin: {
+    contents: `
+import * as T from 'three'
+import {mesh23} from './studio/src/flora23.js'
+import {mesh6} from './studio/src/flora6.js'
+import {mesh7} from './studio/src/flora7.js'
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+r.setSize(250,280)
+const scene=new T.Scene()
+const key=new T.DirectionalLight(0xfff9ee,2.32)
+key.position.set(-4,6,5)
+const rim=new T.DirectionalLight(0xfff5ec,1.3)
+rim.position.set(2,5,-3)
+scene.add(key,rim,new T.HemisphereLight(0xfffaff,0xf4e6de,1.67))
+window.draw=t=>{
+ const m=(t<60?mesh23:t<70?mesh6:mesh7)({type:t,cut:0,removed:[],id:1})
+ scene.add(m)
+ const {position:p,organ:a}=m.geometry.attributes,box=new T.Box3()
+ const v=new T.Vector3()
+ for(let i=0;i<p.count;i++)if([1,4].includes(a.getX(i)))box.expandByPoint(v.fromBufferAttribute(p,i))
+ m.geometry.computeBoundingBox()
+ if(box.isEmpty()||!m.geometry.userData.focusHeads.length)box.copy(m.geometry.boundingBox)
+ const size=box.getSize(new T.Vector3()), center=box.getCenter(new T.Vector3())
+ const w=Math.max(11,size.x*1.18,size.z*1.14,size.y*1.02)
+ const cam=new T.OrthographicCamera(-w/2,w/2,w*.56,-w*.56,.1,300)
+ if(m.geometry.userData.focusHeads.length)center.y-=w*.075
+ cam.position.copy(center).add(new T.Vector3(18,54,88))
+ cam.lookAt(center)
+ r.render(scene,cam)
+ scene.remove(m)
+ const c=document.createElement('canvas');c.width=125;c.height=140
+ c.getContext('2d').drawImage(r.domElement,0,0,125,140)
+ return [r.domElement.toDataURL(),c.toDataURL('image/webp',.82)]
+}`,
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+}).outputFiles[0].text
+;(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_BIN,
+    chromiumSandbox: true,
+    args: process.env.VK_ICD_FILENAMES
+      ? [
+          '--enable-gpu',
+          '--use-gl=angle',
+          '--use-angle=vulkan',
+          '--enable-features=Vulkan',
+          '--use-vulkan=native',
+          '--disable-software-rasterizer',
+        ]
+      : [],
+  })
+  try {
+    const page = await browser.newPage()
+    await page.route('**/*', (r) => r.abort())
+    await page.addScriptTag({ content: source })
+    const out = {}
+    fs.mkdirSync('dist/thumbs', { recursive: true })
+    for (let t = 53; t <= 74; t++) {
+      const [png, src] = await page.evaluate((t) => window.draw(t), t)
+      fs.writeFileSync(
+        'dist/thumbs/' + t + '.png',
+        Buffer.from(png.split(',')[1], 'base64'),
+      )
+      out[t] = src
+    }
+    fs.writeFileSync('media/specimens.json', JSON.stringify(out) + '\n')
+  } finally {
+    await browser.close()
+  }
+})()
