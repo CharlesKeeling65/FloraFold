@@ -17,7 +17,8 @@ import { selection } from './selection.js'
 import { specimen } from './models.js'
 import * as T from 'three'
 import { optics } from './optics.js'
-import { sprig, vase, pose } from './garden.js'
+import { sprig, vase } from './garden.js'
+import { arrangeStem, createPlacement } from './placement.js'
 import { flowers, branch, initial } from './state.js'
 const rad = Math.PI / 180
 export async function studio(canvas, notify, initialDoc, showFocus) {
@@ -209,6 +210,36 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     }
   }
 
+  // Drawing, precise drops and collision checks share one mesh per stem.
+  const placement = createPlacement(meshFor)
+  function meshFor(b, p) {
+    let m = meshMap.get(b.id)
+    const hash = [
+      p.scene,
+      cut(b.type) || specimen(b.type) ? 0 : b.cut,
+      b.type,
+      b.petals?.color,
+      b.petals?.scale,
+      ...b.removed,
+    ].join('/')
+    if (m?.userData.hash !== hash) {
+      if (m) dispose(m)
+      origin.delete(b.id)
+      m = seed[cut(b.type)?.slot] || sprig(b)
+      preview.prime(m)
+      m.userData = { id: b.id, hash }
+      meshMap.set(b.id, m)
+      scene.add(m)
+      const warm = () => {
+        if (meshMap.get(b.id) === m) placement.prepare(b, m)
+      }
+      if (window.requestIdleCallback)
+        window.requestIdleCallback(warm, { timeout: 1300 })
+      else setTimeout(warm, 0)
+    }
+    return m
+  }
+
   function draw(p, id, square = 0, quality = enhanced, fast = false) {
     active = fast
     enhanced = quality
@@ -360,24 +391,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       })
 
     for (const [order, b] of p.stems.entries()) {
-      let m = meshMap.get(b.id)
-      const hash = [
-        p.scene,
-        cut(b.type) || specimen(b.type) ? 0 : b.cut,
-        b.type,
-        b.petals?.color,
-        b.petals?.scale,
-        ...b.removed,
-      ].join('/')
-      if (m?.userData.hash !== hash) {
-        if (m) dispose(m)
-        origin.delete(b.id)
-        m = seed[cut(b.type)?.slot] || sprig(b)
-        preview.prime(m)
-        m.userData = { id: b.id, hash }
-        meshMap.set(b.id, m)
-        scene.add(m)
-      }
+      const m = meshFor(b, p)
       m.renderOrder = order + 2
       const authored = cut(b.type)
       m.material.clippingPlanes =
@@ -390,14 +404,12 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
                 ? paper
                 : null
               : bottle
-      m.userData.pivot = pose(b, m, p.hand, p.scene)
+      m.userData.pivot = arrangeStem(b, m, p)
       if (m.material.userData.soft)
         m.material.userData.soft.value = Number(quality)
       if (!authored && doc && p.hand) {
         // The imported paper collar sits above the base of the original stems.
         const neck = collar(doc.num)
-        m.position.y += neck
-        m.userData.pivot.y += neck
         m.material.clippingPlanes = [
           new T.Plane(new T.Vector3(0, 1, 0), -neck + 1),
         ]
@@ -553,9 +565,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     )
     if (!square && framing) showFocus?.(af.info)
     relit = false
-    return heads.some(([i, v, r]) =>
-      heads.some(([j, u, s]) => i < j && v.distanceTo(u) < 0.56 * (r + s)),
-    )
   }
   // A separate meter samples the complete, uncropped sensor at photo
   // resolution, even when the working viewport has no active focus overlay.
@@ -634,16 +643,25 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     giftPoints,
     giftSubject,
     giftMacro,
+    beginPlacement(p, b, kind) {
+      // A short physical nudge can look large at 200% zoom. Also cap
+      // assistance at about 8 CSS pixels at the held depth.
+      const depth = meshMap.get(b.id)?.geometry.boundingSphere?.center.clone()
+      const distance = depth
+        ? -depth
+            .applyMatrix4(meshMap.get(b.id).matrixWorld)
+            .applyMatrix4(cam.matrixWorldInverse).z
+        : 100
+      const limit =
+        (16 * Math.max(1, distance)) /
+        (canvas.clientHeight * cam.projectionMatrix.elements[5])
+      return placement.begin(p, b, kind, limit)
+    },
     placement(b, p, e) {
       const rect = canvas.getBoundingClientRect()
-      const m = sprig(b)
+      const m = meshFor(b, p)
       b.tilt = 0
-      const pivot = pose(b, m, p.hand, p.scene)
-      if (p.scene && p.hand) {
-        const y = collar(p.scene)
-        m.position.y += y
-        pivot.y += y
-      }
+      const pivot = arrangeStem(b, m, p)
       const hit = m.localToWorld(preview.prime(m).center.clone())
       const loc = hit.clone().project(cam)
       const aim = stemGesture({
@@ -655,7 +673,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         scene: p.scene,
         mode: p.camera.pitch > 47 ? 'tilt' : 'move',
       })
-      dispose(m)
       return aim(
         e.clientX - rect.left - ((loc.x + 1) * rect.width) / 2,
         e.clientY - rect.top - ((1 - loc.y) * rect.height) / 2,

@@ -66,6 +66,7 @@ const start = demos.find(
 let letter
 const trial = editExample(location.hash.slice(1))
 const cameraEntry = location.hash === '#camera'
+const startTrio = location.hash === '#starter'
 let p =
     trial ||
     (location.hash === '#april'
@@ -74,7 +75,7 @@ let p =
         ? april(true)
         : location.hash === '#free'
           ? freeExample()
-          : location.hash === '#blank'
+          : startTrio || location.hash === '#blank'
             ? initial(true)
             : galleryProject(start?.num)),
   grip = 'move',
@@ -89,9 +90,13 @@ let p =
   pane = cameraEntry && mobile() ? 'right' : '',
   timer,
   view,
-  overlap = false,
   dirty = false
 if (trial) H.record(p)
+if (startTrio) {
+  p.stems = starter(p)
+  id = p.stems[0].id
+  H.record(p)
+}
 const modes = [
   ['adjust', 'tune', '调整'],
   ['trim', 'cut', '修剪'],
@@ -117,6 +122,61 @@ const gallery = (compact = false) =>
   '</div>'
 const qualitySwitch = () =>
   options(['基础渲染', '动态光照'], Number(enhanced), 'quality')
+const spacingKey = 'flora.studio.spacing'
+let spacing = 'warn'
+try {
+  if (localStorage.getItem(spacingKey) === 'auto') spacing = 'auto'
+} catch {
+  /* Storage may be unavailable in an offline file. */
+}
+// Comparison links can choose a mode for this visit without changing the
+// user's saved preference or putting new fields in a flower project.
+const requestedSpacing = new URLSearchParams(location.search).get('spacing')
+if (['warn', 'auto'].includes(requestedSpacing)) spacing = requestedSpacing
+function spacingPanel() {
+  return (
+    '<div class="spacing" title="仅对下一次摆放生效。点加和复制先找空位，拖动与拖入最多微调 5 毫米。"><span>花间距</span>' +
+    choices(
+      'spacing',
+      '花枝相挤时',
+      'spacing',
+      [
+        ['warn', '仅提醒'],
+        ['auto', '自动轻微避让'],
+      ],
+      spacing,
+    ) +
+    '</div>'
+  )
+}
+const note = $('#warn')
+let hideNote
+function clearContact() {
+  clearTimeout(hideNote)
+  if (!note.hidden) note.hidden = true
+}
+function reportContact(result, added = false) {
+  const { warning, shift } = result
+  if (!warning && !shift) return clearContact()
+  const index = warning && p.stems.findIndex((b) => b.id === warning.id)
+  const other = warning && '#' + (index + 1) + ' ' + flowerName(p.stems[index])
+  const message = warning
+    ? warning.stem
+      ? warning.otherStem
+        ? '花朵碰到 ' + other + ' 的茎'
+        : '花茎碰到 ' + other + ' 的花朵'
+      : '与 ' + other + ' 相挤'
+    : added
+      ? '已为新枝留出空间'
+      : '已轻微避让'
+  const status = warning ? 'warn' : 'moved'
+  if (note.dataset.status !== status) note.dataset.status = status
+  if (note.textContent !== message) note.textContent = message
+  $('#notice').classList.remove('show')
+  if (note.hidden) note.hidden = false
+  clearTimeout(hideNote)
+  hideNote = setTimeout(clearContact, warning ? 4400 : 2100)
+}
 const displayLens = (v) => Number(v.toFixed(2)) + ' mm'
 function toast(s) {
   clearTimeout(timer)
@@ -150,7 +210,7 @@ function render(fast = false) {
           ),
         }
       : p
-  overlap = view.draw(shown, mode === 'photo' ? null : id, 0, enhanced, fast)
+  view.draw(shown, mode === 'photo' ? null : id, 0, enhanced, fast)
   compass?.paint()
   if ((fast === 'branch' || (!fast && mode === 'adjust')) && current()) {
     for (const key of ['az', 'tilt', 'spin', 'depth']) {
@@ -177,7 +237,6 @@ function render(fast = false) {
   if ($('#meter'))
     $('#meter').textContent =
       '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
-  if ($('#warn')) $('#warn').hidden = !overlap
 }
 function commit() {
   H.record(p)
@@ -200,13 +259,17 @@ function add(t, copy = false, drop) {
     b.az = tenths(b.az > 154 ? b.az - 26 : b.az + 26)
     b.id = next
   }
+  const kind = drop ? 'drop' : copy ? 'copy' : 'add'
+  const result = view.beginPlacement(p, b, kind).solve(b, spacing === 'auto')
+  Object.assign(b, result.branch)
   id = next
   grip = 'move'
   if (mobile()) pane = ''
   p.stems.push(b)
   mode = 'adjust'
   commit()
-  toast('已添加 · ' + flowerName(b))
+  if (result.warning || result.shift) reportContact(result, !drop)
+  else toast('已添加 · ' + flowerName(b))
 }
 
 const sources = [
@@ -515,6 +578,7 @@ function inspector() {
     el.innerHTML =
       `<h2 id="composition"></h2><small class="sub">花 ${doc.num}　·　${doc.subtitle}</small>` +
       qualitySwitch() +
+      spacingPanel() +
       '<p class="intro">点选花枝进行调整，拖动空白处环视。切换前后效果时保留当前机位。</p>' +
       '<div class="recipe">' +
       row('<h3>花材搭配</h3>', '<small>' + p.stems.length + ' 枝</small>') +
@@ -537,6 +601,7 @@ function inspector() {
         ? '点选花枝，或从「已插花枝」找回被遮挡的花。'
         : '从左侧选择花材，或拖到画布上。花茎会自动落入瓶口或握点。') +
       '</p>' +
+      (mode === 'adjust' ? spacingPanel() : '') +
       '<div class="guide"><h3>摆放花枝</h3><p>左右拖动花头，调整伸展方向。上下拖动，提起或插深。</p><h3>转动视角</h3><p>拖动空白处环视。按住空格拖动，随时绕花束观察。</p><h3>细调</h3><p>选中后可单独倾斜、提插或转枝。按 Esc 取消这次拖动。</p></div>' +
       btn('lib', '打开花材库', '', 'outline wide')
     return
@@ -585,6 +650,7 @@ function inspector() {
   }
   el.innerHTML =
     summary +
+    spacingPanel() +
     '<div id="grip">' +
     Object.entries(grips)
       .filter(([k]) => k !== 'anchor' || !p.scene)
@@ -612,7 +678,7 @@ function inspector() {
     '<small>剪短花茎或移除叶片</small></div><div class="actions">' +
     btn('copy', '复制', 'copy') +
     btn('delete', '移除', 'trash', 'danger') +
-    '</div><div class="warning" id="warn" hidden>部分花冠有重叠，可保留当前构图。</div>'
+    '</div>'
   compass = bindCompass($('#compass'), p, b, {
     begin() {
       if (drag || sliding) return false
@@ -622,7 +688,10 @@ function inspector() {
     },
     move: aimAt,
     end(changed) {
-      if (!changed) return stopGlide()
+      if (!changed) {
+        clearContact()
+        return stopGlide()
+      }
       releaseGlide()
       recordAdjustment()
     },
@@ -675,6 +744,7 @@ function save() {
 }
 function replace(next, quality = true) {
   if (dirty && !confirm('当前作品有改动，确定放弃并继续？')) return
+  clearContact()
   clearTimeout(timer)
   $('#notice').classList.remove('show')
   p = next
@@ -735,6 +805,7 @@ function setTarget(pt, mode) {
 function action(code) {
   if (drag || compass?.active) return
   stopGlide()
+  clearContact()
   const [a, k] = code.split(':'),
     n = Number(k),
     b = current(),
@@ -761,10 +832,23 @@ function action(code) {
     return
   }
   switch (a) {
+    case 'spacing':
+      spacing = k === 'auto' ? 'auto' : 'warn'
+      try {
+        localStorage.setItem(spacingKey, spacing)
+      } catch {}
+      all('#spacing button').forEach((el) =>
+        el.setAttribute('aria-pressed', el.dataset.act === code),
+      )
+      toast(
+        spacing === 'auto'
+          ? '新枝会寻找空位，拖动时最多微调 5 毫米'
+          : '只提示相挤，保留你的落点',
+      )
+      return
     case 'grip':
       grip = k
       inspector()
-      if ($('#warn')) $('#warn').hidden = !overlap
       return
     case 'starter': {
       const trio = starter(p)
@@ -1156,6 +1240,7 @@ $('#right').onpointerdown = (e) => {
 }
 function cancelSlider() {
   if (!sliding) return
+  clearContact()
   p = sliding
   sliding = null
   stopGlide()
@@ -1279,13 +1364,26 @@ function advance() {
 function aimAt(target) {
   const b = current()
   if (glide?.released || (glide && glide.branch !== b)) stopGlide()
-  if (!glide)
-    glide = { branch: b, pose: { ...b }, last: performance.now() - 12 }
+  if (!glide) {
+    const initial = { ...b }
+    glide = {
+      branch: b,
+      initial,
+      pose: { ...b },
+      last: performance.now() - 12,
+      placement: view.beginPlacement(p, initial, drag?.kind || 'fine'),
+    }
+  }
   if (!animation) {
     glide.last = performance.now() - 12
     animation = requestAnimationFrame(advance)
   }
-  Object.assign(b, target)
+  // The pointer is absolute from the initial grip. Never feed a previous
+  // correction back into the next pointer target or a saved undo step.
+  const raw = { ...(drag ? glide.initial : b), ...target }
+  const result = glide.placement.solve(raw, spacing === 'auto')
+  Object.assign(b, result.branch)
+  reportContact(result)
 }
 function releaseGlide() {
   if (!glide || !animation) return stopGlide()
@@ -1299,6 +1397,7 @@ const span = () => {
 }
 function cancelDrag() {
   if (!drag) return
+  clearContact()
   if (drag.orig) Object.assign(current(), drag.orig)
   else if (drag.span) p.camera.zoom = drag.zoom
   else Object.assign(p.camera, { yaw: drag.yaw, pitch: drag.pitch })
@@ -1311,6 +1410,8 @@ canvas.onpointerdown = (e) => {
   if (e.button !== 0 && e.button !== 1) return
   if (zoomEnd) render()
   stopGlide()
+  clearContact()
+  $('#notice').classList.remove('show')
   canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size > 1) {
@@ -1322,12 +1423,12 @@ canvas.onpointerdown = (e) => {
   const around = orbit || e.button === 1
   const hit = !around && mode !== 'photo' && view.pick(e, false)
   const adjusting = hit && mode !== 'photo'
-  let aim
+  let aim, kind
   if (adjusting) {
     const unchanged = id === hit && mode === 'adjust'
     id = hit
     if (mode !== 'trim') mode = 'adjust'
-    const kind = e.shiftKey
+    kind = e.shiftKey
       ? 'depth'
       : e.altKey
         ? 'spin'
@@ -1339,7 +1440,6 @@ canvas.onpointerdown = (e) => {
     if (aim) view.beginDrag(hit)
     if (list) library()
     if (!unchanged) inspector()
-    if ($('#warn')) $('#warn').hidden = !overlap
   }
   drag = {
     x: e.clientX,
@@ -1349,6 +1449,7 @@ canvas.onpointerdown = (e) => {
     focus: mode === 'photo' && !around,
     orig: adjusting ? structuredClone(current()) : null,
     aim,
+    kind,
     around,
     threshold: dragThreshold(e.pointerType),
   }

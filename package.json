@@ -8,6 +8,7 @@
     "test": "node --test",
     "test:gifts": "node tools/gift-check.cjs",
     "test:postage": "node tools/postage-check.cjs",
+    "test:placement": "node tools/placement-check.cjs && node tools/placement-review.mjs",
     "test:browser": "node tools/studio-check.cjs",
     "build:postage": "npm run build:links && node share/postage/build.mjs",
     "build:links": "node share/build.mjs",

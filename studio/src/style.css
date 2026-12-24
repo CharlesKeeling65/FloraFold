@@ -1508,3 +1508,64 @@ dialog.gift #modal {
     border-radius: 0;
   }
 }
+
+.spacing,
+#spacing {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.spacing {
+  justify-content: space-between;
+  color: var(--secondary);
+  margin: 14px 0;
+  font-size: 12px;
+}
+#spacing {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+#spacing button {
+  color: var(--secondary);
+  font-size: 12px;
+  border-radius: 7px;
+  padding: 6px 10px;
+}
+#spacing [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow: 0 1px 4px var(--shadow);
+  font-weight: 600;
+}
+#warn {
+  position: absolute;
+  pointer-events: none;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+  background: var(--glass);
+  box-shadow: 0 1px 6px var(--shadow);
+  color: var(--ink);
+}
+#warn[data-status='warn'] {
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+}
+@media (max-width: 900px) {
+  #warn {
+    bottom: 59px;
+    font-size: 12px;
+  }
+  .spacing {
+    margin: 10px 0;
+  }
+  #spacing button {
+    padding: 8px 13px;
+  }
+}
