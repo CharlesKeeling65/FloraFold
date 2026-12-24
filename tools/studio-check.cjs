@@ -65,7 +65,13 @@ fs.mkdirSync(folder, { recursive: true })
       await settle()
       await p.screenshot({ path: folder + '/' + name + '.png' })
     }
-    const base = pathToFileURL(path.resolve('docs/index.html')).href
+    const base = pathToFileURL(
+      path.resolve(
+        process.argv.includes('--split')
+          ? 'dist/platform-size/index.html'
+          : 'docs/index.html',
+      ),
+    ).href
     await p.goto(base + '#1')
     await shot('studio')
     console.log('renderer', await p.locator('#renderer').textContent())
@@ -161,13 +167,11 @@ fs.mkdirSync(folder, { recursive: true })
     await click('photo')
     await click('afMode:track')
     assert.match(await p.locator('#afSubject').textContent(), /追焦/)
-    await p
-      .locator('#file')
-      .setInputFiles({
-        name: 'invalid.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from('{}'),
-      })
+    await p.locator('#file').setInputFiles({
+      name: 'invalid.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{}'),
+    })
     await p.waitForSelector('#notice.show')
     await count(3)
     console.log('recipe, tracking, rejected bad file')
