@@ -50,7 +50,7 @@ function branchAt(raw, v, arm) {
     ...raw,
     tilt,
     az: tilt > 1e-7 ? Math.atan2(v.x, v.z) / rad : raw.az,
-    depth: Math.max(4, Math.min(16, v.y)),
+    depth: Math.max(1, Math.min(24, v.y)),
   }
 }
 

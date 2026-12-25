@@ -19,7 +19,7 @@ test('every studio stem has a bounded local proxy, independent of removable foli
     const local = contactShape(b, m)
     const { heads, stems } = local
     assert.ok(stems.length > 0 && stems.length <= 8, name)
-    assert.equal(heads.length === 0, type === 5, name)
+    assert.equal(heads.length === 0, [5,58,64,65,67,68,69].includes(type), name)
     assert.ok(heads.length <= 64, name)
     for (const { x, y, z, r } of heads)
       assert.ok(Number.isFinite(x + y + z + r) && r > 0, name)

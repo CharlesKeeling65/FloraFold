@@ -174,10 +174,18 @@ function procedural(b, g) {
   for (let ring = 6; ring <= 12; ring++) {
     const centre = new Vector3()
     for (let i = 0; i < 6; i++)
-      centre.add(v.fromBufferAttribute(position, ring * 7 + i))
+      centre.add(
+        v.fromBufferAttribute(
+          position,
+          (g.userData.tubeStart || 0) + ring * 7 + i,
+        ),
+      )
     line.push(centre.divideScalar(6))
   }
-  if (organ) {
+  if (g.userData.focusRadii) {
+    for (const [i, p] of g.userData.focusHeads.entries())
+      heads.push(ball(p, g.userData.focusRadii[i] || 1))
+  } else if (organ) {
     // Botanical petals occupy a contiguous range. Do not let removing
     // leaves change which petal vertices are sampled.
     const first = organ.array.indexOf(1)

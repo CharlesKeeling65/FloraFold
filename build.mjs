@@ -3,6 +3,8 @@ import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 const desktop = process.argv.includes('--desktop')
+if (desktop && process.argv.includes('--local'))
+  throw Error('Private samples are not supported in desktop packages')
 const read = (file) => readFile(file, 'utf8')
 const license =
   '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->'
@@ -102,7 +104,28 @@ const mailStyle = await read('studio/src/gift-links.css')
 const letterStyle = (await read('studio/src/gift.css')) + mailStyle
 if (/<\/script/i.test(player + letterStyle))
   throw Error('Invalid embedded card source')
+const collection = {
+  thumbs: JSON.parse(await read('media/specimens.json')),
+  covers: JSON.parse(await read('media/arrangements.json')),
+}
+// A local guest cover is never part of the distributable gallery.
+if (
+  Object.keys(collection.covers).join(',') !== '2,3,6,7' ||
+  Object.keys(collection.thumbs).join(',') !==
+    Array.from({ length: 22 }, (_, i) => 53 + i).join(',') ||
+  !Object.values({ ...collection.thumbs, ...collection.covers }).every((s) =>
+    /^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+\/=]+$/.test(s),
+  )
+)
+  throw Error('Invalid preview image')
 const shell = (await read('studio/src/page.html'))
+  .replace(
+    '</head>',
+    () =>
+      '<script>globalThis.FloraFoldPreview=' +
+      JSON.stringify(collection) +
+      '</script></head>',
+  )
   .replace(
     '</head>',
     () =>
@@ -218,9 +241,23 @@ body{margin:0;background:#183149;color:#ffefd6;font:15px/1.6 -apple-system,Blink
 </style></head><body><div id="loading" role="status">正在装入花信…</div>${stageMarkup.replace('class="fg-view"', 'class="fg-view" hidden')}
 <script>${staticReader}</script></body></html>` + license,
 )
+// The opt-in private sample exists exclusively in the offline deliverable.
+let personal = ''
+if (process.argv.includes('--local')) {
+  const { check } = await import('./studio/src/state.js')
+  const doc = check(JSON.parse(await read('dist/guest.json')))
+  const cover = await readFile('dist/guest.jpg').then(
+    (buf) => 'data:image/jpeg;base64,' + buf.toString('base64'),
+    () => null,
+  )
+  personal =
+    'globalThis.FloraFoldGuest=' +
+    JSON.stringify({ doc, cover }).replaceAll('<', '\\u003c') +
+    ';'
+}
 const offline = shell
   .replace('<a href="./classic.html">打开轻量版</a>', '')
-  .replace('/*startup*/', () => pack + app)
+  .replace('/*startup*/', () => pack + personal + app)
 await writeFile('dist/FloraFold.html', offline + studioLicense)
 console.log(
   'FloraFold · docs/index.html + flowers.js · docs/classic.html · dist/FloraFold.html',

@@ -11,7 +11,7 @@ const pi = Math.PI,
   C = (c) => new T.Color(c)
 const gold = 2.39996
 // Accumulate a branch in one indexed mesh, with per-vertex petal and leaf shading.
-function surface(species) {
+export function surface(species) {
   const pos = [],
     rgb = [],
     idx = [],

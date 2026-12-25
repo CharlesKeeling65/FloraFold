@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,7 +20,8 @@
     "test:links": "node tools/link-check.cjs",
     "start": "npm run build && node serve.mjs",
     "build:cloudbase": "npm run build:links && node share/cloudbase/build.mjs",
-    "start:cloudbase": "npm run build && node serve.mjs --cloudbase"
+    "start:cloudbase": "npm run build && node serve.mjs --cloudbase",
+    "test:collection": "node tools/collection-check.cjs"
   },
   "dependencies": {
     "three": "0.180.0"
