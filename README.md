@@ -20,6 +20,14 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 **点照片，直接编辑这束花。** 试试把雪柳向外拨一点，给粉色花瓣留出空隙。拖动空白处就能绕到花束后面，看看包装与枝条是怎样叠在一起的。
 
+### 花材与花篮 · 0.8.0-beta.1
+
+在本分支运行 `npm start`，从「新建」试试鸢尾花篮、蓝白郁金香、紫铃与蕾丝花、粉白剑兰。上方链接指向已发布的稳定版。
+
+选中玫瑰，点「更换花型」，看同一枝从单头换成多头。插深、倾斜和自转会保留。在支持开合的花上，再把「开放度」往左拉，给旁边的花留些空间。遇到重叠，可以只把一枝向前挪，或检查哪些叶组值得剪掉。
+
+[查看四束新构图和操作步骤](planning/collection.md) · [查看花器和摄影指南](docs/design.md)
+
 ### 新版体验 · 绣球会轻轻让开
 
 [打开绣球与铁线莲，试试回弹和限位](https://charleskeeling65.github.io/FloraFold/?spacing=auto&elastic=1&guard=1#4) · [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?spacing=auto&elastic=1&guard=1#blank) · [关掉回弹看原花形](https://charleskeeling65.github.io/FloraFold/?spacing=auto&elastic=0&guard=0#4)
@@ -106,7 +114,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 [![三枝瓶插，选中奶油黄玫瑰后用方向盘调整整枝方向](media/compass.png)](https://charleskeeling65.github.io/FloraFold/#blank)
 
-从空白开始可混用 **53 个花枝选项**，包括三束原作中的 44 枝不同姿态和 9 个基础选项。同一花种可以有多种长势。直接编辑原作时，可复制已插花枝，或添入基础花材。每件作品最多 32 枝、6 层纸。
+本分支的完整工作室有 **27 组、75 款**，包括 9 款基础花材、44 枝原作姿态和 22 款新花材。空瓶与预设都能混搭全库。轻量版保留 6 款。每件作品最多 32 枝、6 层纸。
 
 ## 让花朵入焦
 

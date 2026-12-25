@@ -6,14 +6,68 @@ import { hits, petalField } from './petal-guard.js'
 import { Object3D, Vector3, Matrix4 } from 'three'
 import { collar, cut } from './arrangements.js'
 import { pose, sprig } from './garden.js'
-import { tenths } from './state.js'
+import { flowers, tenths } from './state.js'
 import { contactShape } from './contact-shapes.js'
 
+function localHead(b, obj) {
+  const pts =
+    cut(b.type)?.heads?.map((h) => new Vector3(...h)) ||
+    obj.geometry.userData.focusHeads
+  if (!pts?.length) return new Vector3(0, flowers[b.type][2] - b.cut, 0)
+  return pts.reduce((v, h) => v.add(h), new Vector3()).divideScalar(pts.length)
+}
+export const mouth = (p) =>
+  p.hand ? 1.5 : p.vessel === 'large' ? 11.8 : p.vessel === 'small' ? 7.2 : 4
 export function arrangeStem(b, obj, p) {
-  const pivot = pose(b, obj, p.hand, p.scene)
-  if (p.scene && p.hand && !cut(b.type)) {
-    obj.position.y += collar(p.scene)
-    pivot.y += collar(p.scene)
+  // A saved slot uses the source bouquet's coordinate system. Free additions
+  // borrow only its collar. A changed variety inherits the original axis.
+  const mounted = p.scene && cut(b.type) && b.seat === undefined
+  obj.scale.setScalar(1)
+  const pivot = pose(
+    b,
+    obj,
+    p.hand,
+    mounted ? p.scene : 0,
+    !p.hand && p.vessel !== 'vase' ? mouth(p) : undefined,
+  )
+  const neck = p.hand ? collar(p.scene) : 0
+  if (!mounted) {
+    const seat = cut(b.seat)
+    if (seat) {
+      const base = new Vector3(...seat.base)
+      const top = new Vector3()
+      for (const h of seat.heads) top.add(new Vector3(...h))
+      top.divideScalar(seat.heads.length)
+      const target = top.sub(base)
+      const axis = new Vector3(0, 1, 0)
+      const rotation = new Object3D()
+      rotation.quaternion.setFromUnitVectors(axis, target.clone().normalize())
+      const swing = new Object3D()
+      pose({ ...b, type: 1, depth: 0, x: 0, z: 0 }, swing, false, 0)
+      rotation.quaternion
+        .premultiply(swing.quaternion)
+        .multiply(swing.quaternion.clone().invert())
+      // Map the new branch's reference centre to the original flower.
+      const head = localHead(b, obj)
+      const original = target
+        .applyQuaternion(swing.quaternion)
+        .add(base)
+        .add(new Vector3(b.x, 10 - b.depth - b.cut, b.z))
+      obj.quaternion.premultiply(rotation.quaternion)
+      obj.position
+        .copy(original)
+        .sub(head.multiplyScalar(obj.scale.x).applyQuaternion(obj.quaternion))
+      pivot.copy(base)
+    } else {
+      obj.position.y += neck
+      pivot.y += neck
+    }
+  }
+  if (p.vessel === 'mini') {
+    const origin = new Vector3(0, neck, 0)
+    obj.scale.multiplyScalar(0.68)
+    for (const v of [obj.position, pivot])
+      v.sub(origin).multiplyScalar(0.68).add(origin)
   }
   return pivot
 }
@@ -407,7 +461,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
           }
         }
         if (kind === 'anchor') {
-          const radius = p.hand ? 1.5 : 4
+          const radius = mouth(p)
           for (let i = 0; i < directions.length; i += 2) {
             const [dx, dz] = directions[i],
               x = raw.x + dx * cap * 0.96,
@@ -426,7 +480,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
           for (const d of loose ? [0.8, 1.6, 2.4] : [0.2, 0.4]) {
             for (const sign of [-1, 1]) {
               const depth = tenths(raw.depth + d * sign)
-              if (depth >= 4 && depth <= 16)
+              if (depth >= 1 && depth <= 24)
                 consider({ ...raw, depth }, sign < 0 ? 12 : 13)
             }
           }
@@ -437,7 +491,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
           // Try exposing a new, shorter flower above a dense canopy before
           // settling for an opening between heads. Never pull out a held stem.
           for (const lift of [3.6, 4.8]) {
-            const depth = Math.max(4, tenths(raw.depth - lift))
+            const depth = Math.max(1, tenths(raw.depth - lift))
             consider({ ...raw, depth }, 12)
             for (let i = 0; i < directions.length; i += 2) {
               const [x, z] = directions[i]
@@ -459,8 +513,8 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
                 tenths(center.depth - size * 0.6),
               ]) {
                 if (
-                  depth >= 4 &&
-                  depth <= 16 &&
+                  depth >= 1 &&
+                  depth <= 24 &&
                   depth - raw.depth <= 2.4 &&
                   raw.depth - depth <= (kind === 'add' ? 4.8 : 2.4)
                 )

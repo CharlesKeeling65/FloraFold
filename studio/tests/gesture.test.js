@@ -136,8 +136,8 @@ test('twist and insertion isolate their axes and preserve legal limits', () => {
   const spin = stemGesture({ ...args, mode: 'spin' })
   const depth = stemGesture({ ...args, mode: 'depth' })
   assert.deepEqual(spin(14, 200), { tilt: 12, az: -74, spin: -172, depth: 10 })
-  assert.deepEqual(depth(14, 200), { tilt: 12, az: -74, spin: 179, depth: 16 })
-  assert.equal(depth(14, -200).depth, 4)
+  assert.deepEqual(depth(14, 200), { tilt: 12, az: -74, spin: 179, depth: 24 })
+  assert.equal(depth(14, -200).depth, 1)
 })
 
 test('damping is time-based and takes the short arc over the ±180 seam', () => {

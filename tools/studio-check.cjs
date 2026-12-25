@@ -98,7 +98,7 @@ fs.mkdirSync(folder, { recursive: true })
     await click('freeStart')
     await count(0)
     await shot('blank')
-    assert.equal(await p.locator('#cards button.card').count(), 53)
+    assert.equal(await p.locator('#cards button.card').count(), 27)
     const thumbs = await p
       .locator('#cards button.card')
       .evaluateAll((cs) =>
@@ -111,7 +111,7 @@ fs.mkdirSync(folder, { recursive: true })
       )
     fs.writeFileSync(folder + '/portraits.json', JSON.stringify(thumbs))
     await click('role:leaf')
-    assert.equal(await p.locator('#cards button.card').count(), 1)
+    assert.equal(await p.locator('#cards button.card').count(), 7)
     await click('role:all')
     await click('starter')
     await count(3)
@@ -134,7 +134,14 @@ fs.mkdirSync(folder, { recursive: true })
     assert.ok(+(await p.locator('[data-range=tilt]').inputValue()) > 35)
     await click('undo')
     await click('lib')
-    for (const type of [33, 40, 2, 0]) await click('add:' + type)
+    for (const type of [33, 40]) await click('add:' + type)
+    for (const [main, type] of [
+      [50, 2],
+      [12, 0],
+    ]) {
+      await click('forms:' + main)
+      await click('chooseAdd:' + type)
+    }
     await count(7)
     await click('delete')
     await count(6)

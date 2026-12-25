@@ -1,3 +1,4 @@
+import { additions, variety, sourceNumber, family } from './varieties.js'
 import { cut, cuts } from './arrangements.js'
 import { branch, flowers, tenths } from './state.js'
 
@@ -14,6 +15,7 @@ const featured = [
 ]
 const allTypes = [
   ...featured,
+  ...additions.map((x) => x.type),
   ...[...cuts.map((s) => s.type), ...baseTypes].filter(
     (t) => !featured.includes(t),
   ),
@@ -28,15 +30,24 @@ const rolesFor = (name) => {
   return ['main']
 }
 const normalize = (s) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-const index = flowers.map(([name, code]) => ({
-  roles: rolesFor(name),
-  text: normalize(name + '·' + code),
+const index = flowers.map(([name, code], t) => ({
+  roles: variety(t) ? [variety(t).role] : rolesFor(name),
+  text: normalize(
+    name +
+      '·' +
+      code +
+      '·' +
+      family(name, t) +
+      (variety(t)?.form || '') +
+      '#' +
+      t,
+  ),
 }))
 
 export function shelfTypes(scene, source, role, query) {
   const find = normalize(query)
-  return (scene ? baseTypes : allTypes).filter((t) => {
-    if (!scene && source && source !== (cut(t)?.doc.num ?? 9)) return false
+  return allTypes.filter((t) => {
+    if (source && source !== (cut(t)?.doc.num ?? sourceNumber(t))) return false
     const entry = index[t]
     return (
       (role === 'all' || entry.roles.includes(role)) &&
