@@ -1,3 +1,4 @@
+import { variety } from './varieties.js'
 import assets from './assets.js'
 const records = assets['scenes']
 
@@ -67,7 +68,8 @@ export const stemScale = (type) => sizes[type - 9].scale
 
 export function leafIds(type, scene) {
   const s = cut(type)
-  const count = s?.leaves ?? [3, 3, 3, 3, 3, 12, 3, 2, 0][type]
+  const count =
+    variety(type)?.leaves ?? s?.leaves ?? [3, 3, 3, 3, 3, 12, 3, 2, 0][type]
   if (!count) return []
   // In bouquet 1 the first "leaf veins" slice also contains the main stem.
   // Keep legacy projects' saved slice IDs, but protect it on free branches.

@@ -1,8 +1,9 @@
 // All paths are constants generated at build time. A packaged Toy may run
 // below an arbitrary prefix, with no access to other sites or APIs.
-const parts = TOY_MANIFEST
+const { parts, dependencies } = TOY_MANIFEST
 const loaded = new Map()
 const completed = new Set()
+const verified = new Set()
 function load(name) {
   if (loaded.has(name)) return loaded.get(name)
   const p = new Promise((resolve, reject) => {
@@ -22,9 +23,9 @@ function load(name) {
   loaded.set(name, p)
   return p
 }
-const scenes = [4, 1, 5]
+const scenes = Object.keys(dependencies).map(Number)
 const active =
-  [1, 4, 5].find((n) => location.hash === '#' + n) ??
+  scenes.find((n) => location.hash === '#' + n) ??
   (location.hash === '#blank' ? 0 : 4)
 const byId = (id) => document.getElementById(id)
 const entry = byId('boot')
@@ -32,12 +33,11 @@ const dialog = byId('switchProject')
 let ticket = 0
 
 async function ensure(scene, progress) {
-  // The catalogue contains every stem ID. Large mesh and light channels
-  // arrive by bouquet. Blank compositions may mix all of them.
-  const names = (scene ? [scene] : scenes).flatMap((n) => parts[n])
+  const required = dependencies[scene]
+  const names = required.flatMap((n) => parts[n])
   if (names.some((name) => !completed.has(name))) progress()
   await Promise.all(names.map(load))
-  for (const id of scene ? [scene] : scenes) {
+  for (const id of required) {
     const asset = globalThis.FloraFoldPack
     if (
       !asset.sheets[id] ||
@@ -50,10 +50,19 @@ async function ensure(scene, progress) {
       }
       throw Error('花材数据不完整')
     }
+    verified.add(id)
   }
 }
-function choose(scene, dirty, open) {
+// Adding or replacing a cut from another bouquet only loads its missing
+// shard group. Keep the current selection and pose until that group is ready.
+function defer(source, apply) {
+  if (!source || verified.has(source)) return false
+  choose(source, false, apply, true)
+  return true
+}
+function choose(scene, dirty, open, stem = false) {
   const rev = ++ticket
+  dialog.querySelector('h2').textContent = stem ? '准备花材' : '切换作品'
   const yes = byId('acceptProject'),
     no = byId('retainProject'),
     why = byId('switchInfo')
@@ -72,7 +81,11 @@ function choose(scene, dirty, open) {
       await ensure(scene, () => {
         yes.hidden = true
         no.textContent = '取消'
-        why.textContent = scene ? '正在准备花束…' : '正在准备全部花材…'
+        why.textContent = stem
+          ? '正在载入这款花材…'
+          : scene
+            ? '正在准备花束…'
+            : '正在准备空瓶…'
         show()
       })
     } catch {
@@ -124,7 +137,7 @@ function save(image) {
   } else image.click()
 }
 
-globalThis.toyGarden = { active, choose, print, save }
+globalThis.toyGarden = { active, choose, defer, print, save }
 async function start() {
   const message = byId('bootMessage'),
     retry = byId('retry')

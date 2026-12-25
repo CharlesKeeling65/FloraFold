@@ -18,7 +18,10 @@ import { selection } from './selection.js'
 import { specimen } from './models.js'
 import * as T from 'three'
 import { optics } from './optics.js'
-import { sprig, vase } from './garden.js'
+import { inspectLeaves } from './trim-contact.js'
+import { holderFor } from './containers.js'
+import { mouth } from './placement.js'
+import { sprig } from './garden.js'
 import { arrangeStem, createPlacement } from './placement.js'
 import { flowers, branch, initial } from './state.js'
 const rad = Math.PI / 180
@@ -229,6 +232,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       p.scene,
       cut(b.type) || specimen(b.type) ? 0 : b.cut,
       b.type,
+      b.seat,
+      b.bloom,
       b.petals?.color,
       b.petals?.scale,
       ...b.removed,
@@ -236,7 +241,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (m?.userData.hash !== hash) {
       if (m) dispose(m)
       origin.delete(b.id)
-      m = seed[cut(b.type)?.slot] || sprig(b)
+      m = (b.seat === undefined && seed[cut(b.type)?.slot]) || sprig(b)
       preview.prime(m)
       m.userData = { id: b.id, hash }
       meshMap.set(b.id, m)
@@ -272,6 +277,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       p.hand,
       p.originalWrap,
       p.wrapShape,
+      p.vessel,
+      p.spread,
+      p.silk,
       p.hand && !p.originalWrap ? [p.layers, p.ribbon, p.silk] : null,
       p.stems,
     ])
@@ -340,18 +348,23 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     rim.intensity = quality && !doc ? 1.26 : 1.53
 
     floor.visible = !p.hand
+    floor.position.y = p.vessel === 'small' ? 5 : 0
     const tag = original
       ? 'original' + doc.num
       : p.hand
-        ? JSON.stringify([p.scene, p.wrapShape, p.layers, p.ribbon, p.silk])
-        : 'vase'
+        ? JSON.stringify([
+            p.scene,
+            p.vessel,
+            p.spread,
+            p.wrapShape,
+            p.layers,
+            p.ribbon,
+            p.silk,
+          ])
+        : p.vessel + p.silk
     if (tag !== stamp) {
       if (holder) dispose(holder)
-      holder = original
-        ? seed[0] || portraitMesh(doc, 0)
-        : p.hand
-          ? fittedWrap(p, doc)
-          : vase()
+      holder = original ? seed[0] || portraitMesh(doc, 0) : holderFor(p)
       // Stable draw order also when undo recreates the holder after the stems.
       if (original) holder.renderOrder = -1
       scene.add(holder)
@@ -383,6 +396,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
             b.spin ||
             b.cut ||
             b.depth !== 10 ||
+            b.seat !== undefined ||
+            b.bloom !== undefined ||
             b.removed.length ||
             b.x ||
             b.z,
@@ -405,8 +420,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       const m = meshFor(b, p)
       m.renderOrder = order + 2
       const authored = cut(b.type)
+      const mounted = authored && doc && b.seat === undefined
       m.material.clippingPlanes =
-        authored && original
+        mounted && original
           ? null
           : !doc && (!p.hand || p.layers.length)
             ? neckClip
@@ -418,14 +434,14 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       m.userData.pivot = arrangeStem(b, m, p)
       if (m.material.userData.soft)
         m.material.userData.soft.value = Number(quality)
-      if (!authored && doc && p.hand) {
+      if (!mounted && doc && p.hand) {
         // The imported paper collar sits above the base of the original stems.
         const neck = collar(doc.num)
         m.material.clippingPlanes = [
           new T.Plane(new T.Vector3(0, 1, 0), -neck + 1),
         ]
       }
-      if (b.cut && authored && !doc)
+      if (b.cut && authored && !mounted)
         m.material.clippingPlanes = [
           ...(m.material.clippingPlanes || []),
           trimPlane(b, m),
@@ -440,7 +456,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         m.material.clipShadows = true
       }
       m.material.clipShadows = !!m.material.clippingPlanes
-      const source = prepare(m, doc, authored?.slot, b)
+      const source = prepare(m, mounted ? doc : null, authored?.slot, b)
       if (continuous) live.attach(m)
       if (!previewing) targets.push(target(m, source))
       if (moving && id === b.id) live.move(m, preview.prime(m), origin.get(id))
@@ -464,11 +480,25 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
           ])
         continue
       }
+      if (b.type >= 53) {
+        const data = m.geometry.userData
+        for (const [i, pos] of data.focusHeads.entries()) {
+          const item = [
+            b.id,
+            m.localToWorld(pos.clone()),
+            (data.focusRadii?.[i] || flowers[b.type][3]) * m.scale.x,
+          ]
+          heads.push(item)
+          focusHeads.push(item)
+        }
+        continue
+      }
       const h = flowers[b.type][2] - b.cut
       const head = m.localToWorld(new T.Vector3(0, h, 0))
       for (const pos of m.geometry.userData.focusHeads)
         focusHeads.push([b.id, m.localToWorld(pos.clone()), flowers[b.type][3]])
-      if (b.type !== 5) heads.push([b.id, head, flowers[b.type][3]])
+      if (b.type !== 5 && b.type < 53)
+        heads.push([b.id, head, flowers[b.type][3]])
     }
     seed.length = 0
     // Pose all stems before solving contacts. All passes consume the same
@@ -717,6 +747,29 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     giftPoints,
     giftSubject,
     giftMacro,
+    inspectLeaves(p, b) {
+      return inspectLeaves(p, b, meshMap, placement.prepare)
+    },
+    paperFit(p) {
+      // Measure the lower envelope relative to the tie. A high petal above
+      // the rim should not force an oversized sheet around the whole bouquet.
+      let needed = 1
+      const width = { 1: 1.03, 4: 1.42, 5: 1.28 }[p.scene] || 1,
+        unit = p.vessel === 'mini' ? 0.68 : 1
+      const v = new T.Vector3()
+      for (const b of p.stems) {
+        const m = meshMap.get(b.id),
+          a = m.geometry.attributes.position
+        for (let i = 0; i < a.count; i += Math.ceil(a.count / 500)) {
+          v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)
+          const h = (v.y - collar(p.scene)) / unit
+          if (h < 4 || h > 26 || (v.z > 0 && h > 12)) continue
+          const r = Math.hypot(v.x, v.z * 1.14) / unit
+          needed = Math.max(needed, (r + 1) / (width * (3 + h * 0.68)))
+        }
+      }
+      return Math.min(1.72, Math.ceil(needed * 100) / 100)
+    },
     beginPlacement(p, b, kind) {
       // A short physical nudge can look large at 200% zoom. Also cap
       // assistance at about 14 CSS pixels during a drag, 8 for a drop.
@@ -770,6 +823,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         pivot: meshMap.get(b.id).userData.pivot,
         scene: last.scene,
         hand: last.hand,
+        anchorRadius: mouth(last),
         mode,
       })
     },

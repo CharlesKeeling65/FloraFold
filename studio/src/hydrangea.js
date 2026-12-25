@@ -9,13 +9,14 @@ import { contactShape } from './contact-shapes.js'
 const cell = 2.65
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const smooth = (x) => x * x * (3 - 2 * x)
-export const hydrangea = (type) => cut(type)?.name.includes('绣球') === true
+export const hydrangea = (type) =>
+  type === 56 || type === 73 || cut(type)?.name.includes('绣球') === true
 
 function rest(b, mesh) {
   const g = mesh.geometry,
     { position, normal } = g.attributes,
     src = cut(b.type)
-  const count = src.doc.chunks[src.slot].slices[0][1]
+  const count = g.userData.florets ?? src.doc.chunks[src.slot].slices[0][1]
   const pos = position.array.slice(),
     norm = normal.array.slice()
   const box = new Box3().setFromArray(pos.subarray(0, count * 3))
@@ -232,10 +233,12 @@ function skin(r, quick) {
       const nx = norm[i] + gx * dot,
         ny = norm[i + 1] + gy * dot,
         nz = norm[i + 2] + gz * dot
-      const scale = 127 / Math.sqrt(nx * nx + ny * ny + nz * nz || 1)
-      ns[i] = Math.round(nx * scale)
-      ns[i + 1] = Math.round(ny * scale)
-      ns[i + 2] = Math.round(nz * scale)
+      const scale =
+        (normal.normalized ? 127 : 1) /
+        Math.sqrt(nx * nx + ny * ny + nz * nz || 1)
+      ns[i] = normal.normalized ? Math.round(nx * scale) : nx * scale
+      ns[i + 1] = normal.normalized ? Math.round(ny * scale) : ny * scale
+      ns[i + 2] = normal.normalized ? Math.round(nz * scale) : nz * scale
     }
     bucket.peak = max
     peak = Math.max(peak, max)

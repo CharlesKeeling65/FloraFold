@@ -206,6 +206,7 @@ function library() {
   const el = $('#library')
   if (!list) {
     el.innerHTML =
+      '<a style="display:block;color:var(--accent);padding:9px 0;font-size:13px" href="./index.html#blank">轻量版 · 6 款　打开完整花材库 ↗</a><small>已有作品请先保存，再在完整版打开。</small>' +
       '<label class="search">' +
       icon('search') +
       '<input id="query" type="search" placeholder="搜索花材" aria-label="搜索花材"></label><div id="cards"></div><p class="libraryHint">点击或拖入画布，添加花材</p>'

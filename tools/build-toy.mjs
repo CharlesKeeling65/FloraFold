@@ -1,6 +1,10 @@
 // Build from the same public flower pack and renderer as Pages. The ZIP is
 // made from this explicit map, never from a directory or developer config.
 import { resolve } from 'node:path'
+import { seasonal, preset } from '../studio/src/collection.js'
+import { cut } from '../studio/src/arrangements.js'
+import { flowers } from '../studio/src/state.js'
+import { additions } from '../studio/src/varieties.js'
 import { runInNewContext } from 'node:vm'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
@@ -27,7 +31,47 @@ const canonicalHash = hash(JSON.stringify(a))
 const manifest = {}
 const ids = Object.keys(a.scenes)
 assert.deepEqual(ids, ['1', '4', '5'])
-assert.equal(9 + ids.reduce((n, id) => n + a.scenes[id].stems.length, 0), 53)
+assert.equal(
+  9 +
+    ids.reduce((n, id) => n + a.scenes[id].stems.length, 0) +
+    additions.length,
+  flowers.length,
+)
+assert.equal(flowers.length, 75)
+const preview = {
+  thumbs: JSON.parse(await text('media/specimens.json')),
+  covers: JSON.parse(await text('media/arrangements.json')),
+}
+assert.deepEqual(
+  Object.keys(preview.thumbs),
+  additions.map((t) => String(t.type)),
+)
+assert.deepEqual(Object.keys(preview.covers), ['2', '3', '6', '7'])
+for (const src of [
+  ...Object.values(preview.thumbs),
+  ...Object.values(preview.covers),
+])
+  assert(/^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(src))
+// Empty projects warm up with a rose from scene 1. Seasonal compositions
+// can reuse meshes from several studios, so derive their dependencies from
+// the actual arrangements rather than treating the gallery ID as a shard ID.
+const dependencies = { 0: [1], 1: [1], 4: [4], 5: [5] }
+for (const { num } of seasonal) {
+  const needed = preset(num)
+    .stems.map((b) => cut(b.type)?.doc.num)
+    .filter(Boolean)
+  dependencies[num] = [...new Set([1, ...needed])]
+}
+assert.deepEqual(Object.keys(dependencies), [
+  '0',
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+])
 for (const id of ids) {
   const scene = a.scenes[id]
   const parts = (manifest[id] = [])
@@ -81,7 +125,11 @@ const compiled = async (entry) => {
     metafile: true,
     legalComments: 'none',
     charset: 'utf8',
-    define: { FLORAFOLD_TOY: 'true', TOY_MANIFEST: JSON.stringify(manifest) },
+    define: {
+      FLORAFOLD_TOY: 'true',
+      'globalThis.FloraFoldGuest': 'undefined',
+      TOY_MANIFEST: JSON.stringify({ parts: manifest, dependencies }),
+    },
     plugins: [
       {
         name: 'toy-edition',
@@ -124,12 +172,21 @@ const compiled = async (entry) => {
 const app = await compiled('studio/src/app.js')
 if (
   !app.includes('toyGarden') ||
-  /制作花礼|花信邮票|添加寄语|作品名称|花名或编号|已生成可编辑|点击这里|CloudBase|\.flower\.json|localhost|\/home\/|\.blend[\x22\x27]|github\.io/i.test(
+  /FloraFoldGuest|花友来稿|制作花礼|花信邮票|添加寄语|作品名称|花名或编号|已生成可编辑|点击这里|CloudBase|\.flower\.json|localhost|\/home\/|\.blend[\x22\x27]|github\.io/i.test(
     app,
   )
 )
   throw Error('Review host capabilities in Toy build')
-put('studio.js', app + '\n/*' + license + '*/')
+put(
+  'studio.js',
+  'globalThis.FloraFoldPreview=' +
+    JSON.stringify(preview) +
+    ';\n' +
+    app +
+    '\n/*' +
+    license +
+    '*/',
+)
 put('light.js', await compiled('toy/light.js'))
 put('welcome.jpg', await readFile('media/studio-hydrangea.jpg'))
 let html = await text('studio/src/page.html')
@@ -241,6 +298,9 @@ const report = {
     Object.keys(files).map((k) => [k, files[k].length]),
   ),
   manifest,
+  dependencies,
+  forms: flowers.length,
+  publicPresets: Object.keys(dependencies).length - 1,
 }
 await writeFile('dist/toy-build.json', JSON.stringify(report, null, 2) + '\n')
 console.log(report)

@@ -250,7 +250,8 @@ async function desktop(p, fixture, mode) {
       az: source.az + 26,
     })
   await undo(p, before)
-  await click(p, 'add:8')
+  await click(p, 'forms:17')
+  await click(p, 'chooseAdd:8')
   const added = await shot(p, tag + '-add')
   untouched(before, added.project)
   await undo(p, before)
@@ -260,7 +261,7 @@ async function desktop(p, fixture, mode) {
     const canvas = p.locator('canvas').first(),
       rect = await canvas.boundingBox()
     const target = [735, 374]
-    await action(p, 'add:12').dragTo(canvas, {
+    await action(p, 'forms:12').dragTo(canvas, {
       targetPosition: { x: target[0] - rect.x, y: target[1] - rect.y },
     })
     const dropped = await shot(p, tag + '-drop')
@@ -301,7 +302,7 @@ async function blank(p, mode) {
   const canvas = p.locator('canvas').first()
   const rect = await canvas.boundingBox()
   const target = [690, 394] // near the visible rose, with room in depth
-  await action(p, 'add:12').dragTo(canvas, {
+  await action(p, 'forms:12').dragTo(canvas, {
     targetPosition: { x: target[0] - rect.x, y: target[1] - rect.y },
   })
   const drop = await shot(p, 'starter-' + mode + '-drop')
@@ -313,7 +314,10 @@ async function blank(p, mode) {
   let last = await state(p)
   assert.equal(last.stems.length, 0)
   for (const type of [12, 21, 5, 12, 33, 38, 7, 12]) {
-    await click(p, 'add:' + type)
+    if (type === 7) {
+      await click(p, 'forms:12')
+      await click(p, 'chooseAdd:7')
+    } else await click(p, 'add:' + type)
     await ready(p)
     const next = await state(p, 'free-' + mode + '-' + (last.stems.length + 1))
     untouched(last, next)

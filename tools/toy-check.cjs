@@ -194,6 +194,10 @@ async function desktop(p) {
     [4, 7],
     [1, 22],
     [5, 15],
+    [2, 25],
+    [3, 10],
+    [6, 25],
+    [7, 17],
   ]) {
     if (scene === 1) {
       // A filtered asset may be returned as an empty script with HTTP 200.
@@ -209,15 +213,33 @@ async function desktop(p) {
       await count(p, 7)
       await p.locator('#acceptProject').click()
       report.retry = true
-    } else if (scene !== 4) await click(p, 'sample:' + scene)
+    } else if (scene !== 4) {
+      await click(p, 'new')
+      const samples = p.locator('#modal .sample')
+      assert.equal(await samples.count(), 7)
+      const sources = await samples.evaluateAll(async (buttons) =>
+        Promise.all(
+          buttons.map(async (btn) => {
+            const img = btn.querySelector('img')
+            await img.decode()
+            return img.src
+          }),
+        ),
+      )
+      assert.equal(new Set(sources).size, 7)
+      if (scene === 2) await shot(p, 'gallery')
+      await p.locator('#modal [data-act="sample:' + scene + '"]').click()
+    }
     await ready(p)
     await count(p, stems)
     if (scene === 4) assert(!report.requests.some((x) => /bloom-[15]-/.test(x)))
     await shot(p, 'studio-' + scene)
-    await photo(p, 'photo-' + scene, 1200)
+    await photo(p, 'photo-' + scene, [1, 4, 5].includes(scene) ? 1200 : 1600)
   }
-  assert.equal(new Set(report.photos.map((f) => f.sha256)).size, 3)
+  assert.equal(new Set(report.photos.map((f) => f.sha256)).size, 7)
+  await click(p, 'new')
   await click(p, 'sample:4')
+  await ready(p)
   await click(p, 'spacing:auto')
   for (const key of ['guard', 'elastic']) {
     for (const expected of ['false', 'true']) {
@@ -258,15 +280,41 @@ async function desktop(p) {
   await ready(p)
   await count(p, 0)
   await boundary(p)
-  assert.equal(await p.locator('#cards button.card').count(), 53)
+  assert.equal(await p.locator('#cards button.card').count(), 27)
+  assert.equal(await p.locator('#shelfCount').textContent(), '27 组 · 75 款')
   await shot(p, 'library')
   await click(p, 'role:leaf')
-  assert.equal(await p.locator('#cards button.card').count(), 1)
+  assert.equal(await p.locator('#cards button.card').count(), 7)
   await click(p, 'role:all')
   for (const t of [12, 21, 33, 38]) await click(p, 'add:' + t)
   await ready(p)
   await count(p, 4)
   await shot(p, 'vase')
+  await click(p, 'forms:12')
+  await shot(p, 'forms')
+  await click(p, 'chooseAdd:55')
+  await ready(p)
+  await count(p, 5)
+  const slide = async (key, value) => {
+    await p.locator('[data-range="' + key + '"]').evaluate((el, n) => {
+      el.value = n
+      for (const type of ['input', 'change'])
+        el.dispatchEvent(new Event(type, { bubbles: true }))
+    }, value)
+    await ready(p)
+  }
+  await slide('bloom', 0.24)
+  await click(p, 'containers')
+  await click(p, 'vessel:small')
+  await ready(p)
+  await shot(p, 'small')
+  await click(p, 'containers')
+  await click(p, 'vessel:mini')
+  await click(p, 'wrap')
+  await slide('spread', 1.3)
+  await click(p, 'fitPaper')
+  await ready(p)
+  await shot(p, 'mini')
   await click(p, 'bouquet')
   await click(p, 'wrap')
   await click(p, 'shape:1')
@@ -278,6 +326,58 @@ async function desktop(p) {
   await boundary(p)
   await shot(p, 'camera')
   await photo(p, 'photo-free', 1600)
+}
+
+async function coldMix(p, root) {
+  // The initial catalogue does not contain the cutting geometry of other
+  // bouquets. Try a new stem and then a replacement from the third source.
+  await p.goto(root + 'index.html?mix=1#4')
+  await ready(p)
+  const shards = () =>
+    p.evaluate(() =>
+      Object.values(globalThis.FloraFoldPack.scenes)
+        .filter((doc) => doc.chunks[0].bytes)
+        .map((doc) => doc.num),
+    )
+  assert.deepEqual(await shards(), [4])
+  await click(p, 'forms:12')
+  await click(p, 'chooseAdd:12')
+  await ready(p)
+  await count(p, 8)
+  assert.deepEqual(await shards(), [1, 4])
+  await p.route(
+    '**/bloom-5-0.js',
+    (r) =>
+      r.fulfill({ status: 200, contentType: 'text/javascript', body: ' ' }),
+    { times: 1 },
+  )
+  await click(p, 'variant')
+  await click(p, 'change:49')
+  await p.getByRole('button', { name: '重试' }).waitFor()
+  await count(p, 8)
+  const label = () => p.locator('.summary h3').textContent()
+  const before = await label()
+  await p.locator('#acceptProject').click()
+  await ready(p)
+  assert.deepEqual(await shards(), [1, 4, 5])
+  assert.notEqual(await label(), before)
+  await click(p, 'undo')
+  await ready(p)
+  assert.equal(await label(), before)
+  await count(p, 8)
+  report.crossSource = true
+  for (const [n, total] of [
+    [2, 25],
+    [3, 10],
+    [6, 25],
+    [7, 17],
+  ]) {
+    await p.goto(root + 'index.html?direct=' + n + '#' + n)
+    await ready(p)
+    await count(p, total)
+    await boundary(p)
+  }
+  report.directLinks = true
 }
 
 async function mobile(p) {
@@ -384,6 +484,7 @@ async function mobile(p) {
     report.chrome = browser.version()
     page = await launchPage(browser, root)
     await desktop(page)
+    await coldMix(page, root)
     await page.close()
     page = await launchPage(browser, root, true)
     await mobile(page)

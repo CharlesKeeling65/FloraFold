@@ -1,3 +1,6 @@
+import { preset, seasonal } from './collection.js'
+import { family, variety } from './varieties.js'
+import { reposition, groups, changeForm, canBloom } from './custom.js'
 import { giftDraft, openGift } from './gift-ui.js'
 import assets from './assets.js'
 import '../../src/theme.js'
@@ -59,9 +62,22 @@ function galleryProject(number = 1) {
   })
   return project
 }
-// FLORAFOLD_TOY is set at build time. Use the scene whose assets finished loading.
+const guest = FLORAFOLD_TOY ? undefined : globalThis.FloraFoldGuest
+const plates = globalThis.FloraFoldPreview
+const galleryEntries = [
+  ...demos,
+  ...seasonal,
+  ...(!FLORAFOLD_TOY && guest
+    ? [{ num: 8, title: '花友来稿 · 春日瓶插', stems: guest.doc.stems }]
+    : []),
+].sort((a, b) => a.num - b.num)
+function openDemo(n) {
+  if (!FLORAFOLD_TOY && n === 8 && guest)
+    return openProject(structuredClone(guest.doc))
+  return layout(n) ? galleryProject(n) : preset(n)
+}
 const giftDemo = !FLORAFOLD_TOY && /^#gift-([145])$/.exec(location.hash)
-const start = demos.find(
+const start = galleryEntries.find(
   (d) => location.hash === '#' + d.num || Number(giftDemo?.[1]) === d.num,
 )
 let letter
@@ -72,7 +88,7 @@ let p =
     trial ||
     (FLORAFOLD_TOY
       ? globalThis.toyGarden.active
-        ? galleryProject(globalThis.toyGarden.active)
+        ? openDemo(globalThis.toyGarden.active)
         : initial(true)
       : location.hash === '#april'
         ? april()
@@ -82,7 +98,7 @@ let p =
             ? freeExample()
             : startTrio || location.hash === '#blank'
               ? initial(true)
-              : galleryProject(start?.num)),
+              : openDemo(start?.num ?? 1)),
   grip = 'move',
   filter = 0,
   role = 'all',
@@ -115,14 +131,18 @@ const row = (a, b) => `<div class="row">${a}${b}</div>`
 const options = (names, v, action) =>
   `<div class="actions">${names.map((n, i) => btn(action + ':' + i, n, '', v === i ? 'choice active' : 'choice')).join('')}</div>`
 const thumbnail = (t) =>
-  `<img draggable="false" alt="" src="${portraits[t] || view.thumbs[t]}">`
+  `<img draggable="false" alt="" src="${plates?.thumbs[t] || portraits[t] || view.thumbs[t]}">`
 const gallery = (compact = false) =>
   '<div class="gallery">' +
-  demos
-    .map(
-      (d) =>
-        `<button data-act="sample:${d.num}" class="sample ${d.num === p.scene ? 'chosen' : ''}" title="${d.title}" aria-label="${d.title}"><img alt="" src="data:image/jpeg;base64,${covers[d.num]}"><span>${compact ? d.title.split('与')[0] : d.title}<small>花 ${d.num}　·　${d.stems.length} 枝</small></span></button>`,
-    )
+  (compact ? demos : galleryEntries)
+    .map((d) => {
+      const src =
+        !FLORAFOLD_TOY && d.num === 8
+          ? guest.cover
+          : plates?.covers[d.num] ||
+            (covers[d.num] ? 'data:image/jpeg;base64,' + covers[d.num] : null)
+      return `<button data-act="sample:${d.num}" class="sample ${d.num === p.scene || d.title === p.title ? 'chosen' : ''}" title="${d.title}" aria-label="${d.title}">${src ? '<img alt="" src="' + src + '">' : thumbnail(d.stems[0].type ?? d.stems[0][0])}<span>${compact ? d.title.split('与')[0] : d.title}<small>${!FLORAFOLD_TOY && d.num === 8 ? '本机作品' : '花 ' + d.num}　·　${d.stems.length} 枝</small></span></button>`
+    })
     .join('') +
   '</div>'
 const qualitySwitch = () =>
@@ -261,8 +281,13 @@ function commit() {
   refresh()
 }
 function add(t, copy = false, drop) {
-  if (!flowers[t] || (!copy && p.scene && cut(t))) return
+  if (!flowers[t]) return
   if (p.stems.length >= 32) return toast('已放入 32 枝，请先移除一枝')
+  if (
+    FLORAFOLD_TOY &&
+    globalThis.toyGarden.defer(cut(t)?.doc.num, () => add(t, copy, drop))
+  )
+    return
   const ids = new Set(p.stems.map((b) => b.id))
   let next = Math.max(0, ...ids) + 1
   if (next > 1e9) {
@@ -270,6 +295,7 @@ function add(t, copy = false, drop) {
     while (ids.has(next)) next++
   }
   const b = copy ? structuredClone(current()) : nextStem(p, next, t)
+  if (!copy && p.scene && cut(t)) b.seat = 0
   if (drop) Object.assign(b, view.placement(b, p, drop))
   if (copy) {
     if (!b.tilt) b.tilt = 14
@@ -293,6 +319,10 @@ const sources = [
   [0, '全库'],
   ...demos.map((d) => [d.num, '花 ' + d.num]),
   [9, '基础'],
+  [2, '花 2'],
+  [3, '花 3'],
+  [6, '花 6'],
+  [7, '花 7'],
 ]
 function choices(key, label, action, items, value) {
   return (
@@ -306,6 +336,37 @@ function choices(key, label, action, items, value) {
     '</div>'
   )
 }
+function formLabel(i) {
+  const v = variety(i),
+    s = cut(i)
+  return v ? v.form : s ? s.key + ' · 花 ' + s.doc.num : '基础 ' + i
+}
+function formChoices(types, selected) {
+  return (
+    '<div class="forms">' +
+    types
+      .map((i) =>
+        btn(
+          (selected === undefined ? 'chooseAdd:' : 'change:') + i,
+          thumbnail(i) +
+            '<span>' +
+            flowers[i][0].replace('（拟剑兰）', '') +
+            '<small>' +
+            formLabel(i) +
+            '</small></span>',
+          '',
+          selected === i ? 'currentForm' : '',
+        ),
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function related(b) {
+  return groups(shelfTypes(0, 0, 'all', '')).get(
+    family(flowers[b.type][0], b.type),
+  )
+}
 function cards() {
   const box = $('#cards')
   // When a filter changes far down a long list, bring its first match
@@ -316,12 +377,17 @@ function cards() {
     left.scrollTop = Math.min(left.scrollTop, start)
   }
   const types = shelfTypes(p.scene, filter, role, query)
+  const families = groups(types)
+  $('#shelfCount').textContent = families.size + ' 组 · ' + types.length + ' 款'
   box.innerHTML = types.length
-    ? types
-        .map((i) => {
-          const [name, en] = flowers[i],
-            s = cut(i)
-          return `<button class="card" draggable="true" data-act="add:${i}" title="添加${name} · ${en}">${thumbnail(i)}<span>${name.replace('（拟剑兰）', '')}${s ? '<small>' + s.key + ' · 花 ' + s.doc.num + '</small>' : ''}</span><i>${icon('plus')}</i></button>`
+    ? [...families]
+        .map(([key, forms]) => {
+          const i = forms[0],
+            name =
+              forms.length > 1 ? key : flowers[i][0].replace('（拟剑兰）', '')
+          const label =
+            forms.length > 1 ? forms.length + ' 种形态 ›' : formLabel(i)
+          return `<div class="species"><button class="card" draggable="true" data-act="${forms.length > 1 ? 'forms' : 'add'}:${i}" title="${forms.length > 1 ? '选择花型' : '添加'}${name}">${thumbnail(i)}<span>${name}<small>${label}</small></span></button><button class="quick" data-act="add:${i}" aria-label="添加${flowers[i][0]}">${icon('plus')}</button></div>`
         })
         .join('')
     : '<div class="shelfEmpty">没有匹配的花材' +
@@ -381,16 +447,29 @@ function library() {
     el.innerHTML =
       (p.scene
         ? '<div class="shelfTitle"><h3>示例花束</h3>' +
-          btn('freeStart', '从空白开始', 'plus') +
+          btn('new', '全部 ' + galleryEntries.length + ' 束', '') +
+          btn('freeStart', '空瓶', 'plus') +
           '</div>' +
           gallery(true) +
-          '<small class="shelfSource">示例可添基础花材，空白作品可混搭全库</small>'
+          '<small class="shelfSource">可混搭全库 · 点选花型，按 ＋ 快速添加</small>'
         : '<button class="starter"></button>') +
       '<div class="shelfFilters">' +
       choices('roles', '构图角色', 'role', roles, role) +
-      (p.scene
-        ? ''
-        : choices('sources', '素材来源', 'source', sources, filter)) +
+      '<div class="catalogBar"><small id="shelfCount"></small><select aria-label="花材来源" id="sourceFilter">' +
+      [...sources]
+        .sort((a, b) => a[0] - b[0])
+        .map(
+          ([v, label]) =>
+            '<option value="' +
+            v +
+            '" ' +
+            (filter === v ? 'selected' : '') +
+            '>' +
+            label +
+            '</option>',
+        )
+        .join('') +
+      '</select></div>' +
       (FLORAFOLD_TOY
         ? ''
         : '<label class="search">' +
@@ -399,6 +478,10 @@ function library() {
       '</div>' +
       '<div id="cards"></div><p class="libraryHint">点击或拖入画布，添加花材</p>'
     quickAdd()
+    $('#sourceFilter').onchange = (e) => {
+      filter = Number(e.target.value)
+      cards()
+    }
     if (!FLORAFOLD_TOY) $('#query').value = query
     cards()
     if (!FLORAFOLD_TOY)
@@ -430,8 +513,11 @@ function branchLabel(b) {
   return dot + flowerName(b)
 }
 function range(k, title, min, max, unit, step = 1) {
-  const v = (mode === 'photo' ? p.camera : current())[k]
-  return `<label class="range">${row(title, `<output>${k === 'pitch' || k === 'lift' ? v.toFixed(1) : mode === 'photo' ? v : tenths(v)}${unit}</output>`)}<input aria-label="${title}" type="range" data-range="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${v}" style="--pc:${(100 * (v - min)) / (max - min)}%"></label>`
+  const v =
+    k === 'spread'
+      ? p.spread
+      : ((mode === 'photo' ? p.camera : current())[k] ?? 1)
+  return `<label class="range">${row(title, `<output>${k === 'pitch' || k === 'lift' ? v.toFixed(1) : mode === 'photo' || k === 'spread' || k === 'bloom' ? v : tenths(v)}${unit}</output>`)}<input aria-label="${title}" type="range" data-range="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${v}" style="--pc:${(100 * (v - min)) / (max - min)}%"></label>`
 }
 function select(k, names, v) {
   return `<select aria-label="选择款式" data-key="${k}">${names.map((n, i) => `<option ${i === v ? 'selected' : ''} value="${i}">${n}</option>`).join('')}</select>`
@@ -549,7 +635,10 @@ function inspector() {
   }
   if (mode === 'wrap') {
     el.innerHTML =
-      '<h2>手捧包装</h2>' +
+      row('<h2>花器与包装</h2>', btn('containers', '更换花器', '', 'outline')) +
+      (!p.hand && ['small', 'large'].includes(p.vessel)
+        ? row('花篮丝带', color('silk', p.silk))
+        : '') +
       (!p.hand
         ? '<p class="empty">包装仅在手捧花中显示</p>' +
           btn('bouquet', '切到手捧花', 'wrap', 'primary wide')
@@ -560,6 +649,11 @@ function inspector() {
             [p.scene ? '原作折纸' : '立体折纸', '自由卷纸'],
             p.wrapShape === 'fold' ? 0 : 1,
             'shape',
+          ) +
+          range('spread', '纸口宽度', 0.74, 1.72, ' ×', 0.01) +
+          row(
+            '<small>收拢　／　舒展</small>',
+            btn('fitPaper', '按花束展开', '', 'outline'),
           ) +
           '<h3>包装纸 · 从内到外</h3>' +
           p.layers
@@ -628,6 +722,7 @@ function inspector() {
     return
   }
   const title = mode === 'trim' ? '修剪花枝' : '花枝调整'
+  const variants = related(b)
   const summary =
     row('<h2>' + title + '</h2>', btn('default', '重置', 'reset', 'thin')) +
     '<div class="summary">' +
@@ -640,15 +735,16 @@ function inspector() {
     (p.stems.indexOf(b) + 1) +
     '</small></div>'
   if (mode === 'trim') {
-    const leaves = leafIds(b.type, p.scene)
+    const leaves = leafIds(b.type, 0)
     el.innerHTML =
       summary +
       range('cut', '底端剪短', 0, 8, ' cm', 0.5) +
       '<small>剩余枝长约 ' +
       Number(
         (
-          (!p.scene && cut(b.type) ? stemLength(b.type) : flowers[b.type][2]) -
-          b.cut
+          ((!p.scene || b.seat !== undefined) && cut(b.type)
+            ? stemLength(b.type)
+            : flowers[b.type][2]) - b.cut
         ).toFixed(2),
       ) +
       ' cm · 保留插深</small>' +
@@ -666,15 +762,35 @@ function inspector() {
             .join('') +
           '</div>' +
           btn('restore', '恢复全部叶片', 'reset', 'wide outline')
-        : '<p class="empty">此枝没有可移除的叶片</p>')
+        : '<p class="empty">此枝没有可移除的叶片</p>' +
+          (b.removed.length
+            ? btn('restore', '恢复全部叶片', 'reset', 'wide outline')
+            : ''))
     return
   }
   el.innerHTML =
     summary +
+    (variants.length > 1
+      ? btn(
+          'variant',
+          '更换花型　·　' + variants.length + ' 款',
+          'flower',
+          'wide outline',
+        )
+      : '') +
+    (canBloom(b.type)
+      ? range('bloom', '开放度', 0, 1.3, ' ×', 0.01) +
+        '<small>花苞　　　　原状 1.0　　　　舒展</small>'
+      : '') +
+    '<div class="actions">' +
+    btn('forward', '移到前侧') +
+    btn('backward', '退到后侧') +
+    btn('inspect', '查重叠') +
+    '</div>' +
     spacingPanel() +
     '<div id="grip">' +
     Object.entries(grips)
-      .filter(([k]) => k !== 'anchor' || !p.scene)
+      .filter(([k]) => k !== 'anchor' || !p.scene || b.seat === 0)
       .map(([k, [name]]) =>
         btn('grip:' + k, name, '', grip === k ? 'active' : ''),
       )
@@ -682,11 +798,13 @@ function inspector() {
     '</div><small id="gripNote">' +
     grips[grip][1] +
     '</small>' +
-    compassPanel(expanded, p.scene && cut(b.type)) +
-    range('depth', '插入深度', 4, 16, ' cm', 0.1) +
+    compassPanel(expanded, p.scene && cut(b.type) && b.seat === undefined) +
+    range('depth', '插入深度', 1, 24, ' cm', 0.1) +
     range(
       'tilt',
-      p.scene && cut(b.type) ? '相对原枝倾角' : '倾斜角度',
+      p.scene && cut(b.type) && b.seat === undefined
+        ? '相对原枝倾角'
+        : '倾斜角度',
       0,
       65,
       '°',
@@ -721,7 +839,7 @@ function inspector() {
 function refresh() {
   $('#title').innerHTML = '<span></span>' + (FLORAFOLD_TOY ? '' : icon('pen'))
   $('#title span').textContent =
-    FLORAFOLD_TOY && !p.scene ? '自由插花' : p.title
+    FLORAFOLD_TOY && p.title === '未命名花束' ? '自由插花' : p.title
   for (const [key, v] of [
     ['undo', H.undo.length],
     ['redo', H.redo.length],
@@ -731,8 +849,12 @@ function refresh() {
   for (const k of ['vase', 'bouquet'])
     $('[data-act="' + k + '"]').classList.toggle(
       'active',
-      p.hand === (k === 'bouquet'),
+      p.vessel === 'vase' && p.hand === (k === 'bouquet'),
     )
+  const more = $('.switch [data-act=containers]')
+  more.textContent =
+    { mini: '迷你', small: '小花篮', large: '大花篮' }[p.vessel] ?? '花器⌄'
+  more.classList.toggle('active', p.vessel !== 'vase')
   document.body.dataset.pane = pane
   library()
   inspector()
@@ -779,7 +901,14 @@ function replace(next, quality = true) {
   shelf = null
   $('#left').scrollTop = 0
   H = history(p)
-  id = next.scene ? undefined : p.stems.at(-1)?.id
+  id =
+    next.scene ||
+    galleryEntries.some((d) => d.title === p.title) ||
+    (!FLORAFOLD_TOY &&
+      guest?.doc.title === p.title &&
+      guest.doc.stems.length === p.stems.length)
+      ? undefined
+      : p.stems.at(-1)?.id
   enhanced = quality
   mode = 'adjust'
   list = false
@@ -840,7 +969,7 @@ function action(code) {
     if (modal.open) modal.close()
     const scene = a === 'sample' ? n : 0
     globalThis.toyGarden.choose(scene, dirty, () =>
-      replace(scene ? galleryProject(scene) : initial(true)),
+      replace(scene ? openDemo(scene) : initial(true)),
     )
     return
   }
@@ -922,6 +1051,7 @@ function action(code) {
       else {
         filter = 0
         role = 'all'
+        $('#sourceFilter').value = '0'
         query = ''
         if (!FLORAFOLD_TOY) $('#query').value = ''
       }
@@ -936,7 +1066,7 @@ function action(code) {
       return
     case 'sample':
       if (modal.open) modal.close()
-      replace(galleryProject(n))
+      replace(openDemo(n))
       return
     case 'quality':
       enhanced = !!n
@@ -949,6 +1079,7 @@ function action(code) {
     case 'original':
     case 'custom':
       p.originalWrap = a === 'original'
+      if (p.originalWrap) p.vessel = 'vase'
       break
     case 'lib':
     case 'list':
@@ -979,11 +1110,133 @@ function action(code) {
       p.stems.splice(p.stems.indexOf(b), 1)
       id = undefined
       break
+    case 'forms': {
+      const key = family(flowers[n][0], n)
+      return show(
+        key + ' · 选择花型',
+        formChoices(groups(shelfTypes(p.scene, filter, role, query)).get(key)),
+      )
+    }
+    case 'chooseAdd':
+      modal.close()
+      return add(n)
+    case 'variant':
+      return show('更换花型', formChoices(related(b), b.type))
+    case 'change': {
+      modal.close()
+      if (!b || b.type === n || !related(b).includes(n)) return
+      if (
+        FLORAFOLD_TOY &&
+        globalThis.toyGarden.defer(cut(n)?.doc.num, () => action(code))
+      )
+        return
+      const tracked = c.target?.id === b.id ? c.focusMode : null
+      const oldLeafCount = b.removed.length
+      changeForm(p, b, n)
+      if (b.removed.length !== oldLeafCount)
+        toast('保留相同编号的修剪记录，缺少的叶组已跳过')
+      if (tracked) {
+        render()
+        setTarget(view.focus.best(b.id), tracked)
+      }
+      break
+    }
+    case 'inspect': {
+      const result = view.beginPlacement(p, b, 'copy').solve(b, false)
+      const leaf = view.inspectLeaves(p, b)
+      const other = p.stems.find((x) => x.id === result.warning?.id)
+      const label = leaf
+        ? '叶 ' +
+          leaf.index +
+          ' 可能碰到第 ' +
+          (1 + p.stems.findIndex((x) => x.id === leaf.other)) +
+          ' 枝的花瓣。'
+        : ''
+      return show(
+        '检查重叠',
+        (leaf
+          ? '<p>' +
+            label +
+            ' 修剪后可以撤销。</p>' +
+            btn(
+              'trimContact:' + leaf.leaf,
+              '剪掉叶 ' + leaf.index,
+              'cut',
+              'wide outline',
+            )
+          : '') +
+          (other
+            ? '<p>当前枝可能与第 ' +
+              (1 + p.stems.indexOf(other)) +
+              ' 枝「' +
+              flowerName(other) +
+              '」相交。可切到另一枝，决定谁在前面。</p>' +
+              btn(
+                'neighbor:' + other.id,
+                '选中相邻枝',
+                'flower',
+                'wide outline',
+              )
+            : '<p>未检测到明显的花冠或花茎冲突。细小花瓣与叶片仍可能交叠。</p>') +
+          '<div class="actions">' +
+          btn('forward', '当前枝向前') +
+          btn('backward', '当前枝向后') +
+          '</div>' +
+          btn('trimHere', '修剪当前枝', 'cut', 'wide outline'),
+      )
+    }
+    case 'neighbor':
+      modal.close()
+      return action('pick:' + n)
+    case 'trimContact':
+      modal.close()
+      if (!b.removed.includes(n)) action('leaf:' + n)
+      return
+    case 'trimHere':
+      modal.close()
+      return action('trim')
+    case 'forward':
+    case 'backward':
+      if (modal.open) modal.close()
+      reposition(b, c, a === 'forward' ? 1 : -1)
+      break
+    case 'containers':
+      return show(
+        '选择花器',
+        '<div class="vessels">' +
+          [
+            ['vase', '瓶插', '陶瓷瓶 · 窄口支撑'],
+            ['large', '大花篮', '白藤编 · 宽口 28 cm'],
+            ['small', '小花篮', '白藤编 · 宽口 18 cm'],
+            ['bouquet', '手捧花', '自选纸张与丝带'],
+            ['mini', '迷你花束', '缩小至原尺寸的 68%'],
+          ]
+            .map(([v, t, d]) =>
+              btn(
+                'vessel:' + v,
+                '<b>' + t + '</b><small>' + d + '</small>',
+                '',
+                'wide outline',
+              ),
+            )
+            .join('') +
+          '</div>',
+      )
+    case 'fitPaper':
+      p.spread = view.paperFit(p)
+      toast('已按花枝展开，可继续微调')
+      break
+    case 'vessel':
     case 'vase':
-    case 'bouquet':
-      p.hand = a === 'bouquet'
+    case 'bouquet': {
+      if (modal.open) modal.close()
+      const name = a === 'vessel' ? k : a
+      p.vessel = ['mini', 'large', 'small'].includes(name) ? name : 'vase'
+      p.hand = name === 'bouquet' || name === 'mini'
+      if (name === 'mini') p.originalWrap = false
       if (!p.hand && mode === 'wrap') mode = 'adjust'
       break
+    }
     case 'default':
       if (mode === 'trim') {
         b.cut = 0
@@ -992,6 +1245,7 @@ function action(code) {
         Object.assign(b, { x: 0, z: 0, depth: 10, tilt: 0, az: 0, spin: 0 })
       break
     case 'leaf':
+      if (!leafIds(b.type, 0).includes(n)) return
       b.removed = b.removed.includes(n)
         ? b.removed.filter((i) => i !== n)
         : [...b.removed, n]
@@ -1126,7 +1380,12 @@ function action(code) {
     case 'new':
       show(
         '新建作品',
-        gallery() + btn('blank', '空白作品', 'plus', 'wide outline'),
+        btn(
+          'blank',
+          '从空瓶开始 · 全部 ' + flowers.length + ' 款花材',
+          'plus',
+          'wide outline',
+        ) + gallery(),
       )
       return
     case 'freeStart':
@@ -1345,6 +1604,7 @@ $('#right').oninput = (e) => {
     v = t.value
   if (k) {
     if (['tilt', 'spin', 'az', 'depth'].includes(k)) aimAt({ [k]: Number(v) })
+    else if (k === 'spread') p.spread = Number(v)
     else (mode === 'photo' ? p.camera : current())[k] = Number(v)
     t.parentNode.querySelector('output').textContent =
       (k === 'pitch' || k === 'lift' ? Number(v).toFixed(1) : v) +
@@ -1371,6 +1631,10 @@ $('#right').oninput = (e) => {
   else if (k === 'pitch' || k === 'lift') preview('camera')
   else render()
 }
+function retarget() {
+  const t = view.focus.best(id)
+  if (t) setTarget(t, p.camera.focusMode)
+}
 function recordAdjustment() {
   H.record(p)
   dirty = true
@@ -1379,6 +1643,8 @@ function recordAdjustment() {
 }
 $('#right').onchange = (e) => {
   if (e.target.type === 'range') {
+    if (e.target.dataset.range === 'bloom' && p.camera.target?.id === id)
+      retarget()
     if (e.target.dataset.range === 'cut') checkTrim(current(), false)
     if (glide) releaseGlide()
     else render()

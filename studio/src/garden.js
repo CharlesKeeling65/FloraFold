@@ -1,3 +1,5 @@
+import { furl } from './custom.js'
+import { variety, grow } from './varieties.js'
 import { sprig as botanical, gripPoint as stemGrip } from '../../src/garden.js'
 import { cut, collar } from './arrangements.js'
 import { portraitMesh, place, placeFree, stemPoint } from './portrait.js'
@@ -166,6 +168,10 @@ function bloom(s, o, axis, type, scale, seed, petals) {
   }
 }
 export function sprig(b, thumb = false) {
+  return furl(rawSprig(b, thumb), b)
+}
+function rawSprig(b, thumb = false) {
+  if (variety(b.type)) return grow(b)
   const authored = cut(b.type)
   if (authored) return portraitMesh(authored.doc, authored.slot, b.removed)
   if (specimen(b.type)) return modelMesh(b)
@@ -256,10 +262,10 @@ export function gripPoint(type, cm, scene, b) {
   const [x, z] = sample.spine[i].map(
     (v, j) => v + (sample.spine[Math.min(i + 1, 24)][j] - v) * (y - i),
   )
-  return V(x, y, z)
+  return V(x, cm, z)
 }
 
-export function pose(b, obj, hand, scene) {
+export function pose(b, obj, hand, scene, radius) {
   const a = b.az * rad,
     k = b.tilt * rad
   const dir = V(sin(k) * sin(a), cos(k), sin(k) * cos(a))
@@ -270,7 +276,7 @@ export function pose(b, obj, hand, scene) {
     obj.scale.setScalar(1)
     return place(b, obj, dir, hand)
   }
-  const R = hand ? 1.5 : 4.8,
+  const R = radius ?? (hand ? 1.5 : 4.8),
     h = Math.max(1, Math.hypot(b.x, b.z) / R)
   const pivot = V(b.x / h, 0, b.z / h)
   if (authored) {

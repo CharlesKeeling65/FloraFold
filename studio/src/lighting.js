@@ -96,11 +96,12 @@ export function prepare(m, doc, slot, b, part = 1) {
       write(g, solo)
     } else key = 'mesh-' + g.uuid
   }
+  if (b?.bloom != null && b.bloom !== 1) key += '-open-' + b.bloom
   // Keep the light worker's reference clusters in the undeformed pose,
   // including when the first thing opened is an already arranged project.
-  const flexible = (b ? cut(b.type) : doc?.stems[slot - 1])?.name.includes(
-    '绣球',
-  )
+  const flexible =
+    !!g.userData.florets ||
+    (b ? cut(b.type) : doc?.stems[slot - 1])?.name.includes('绣球')
   const source = {
     key,
     solo,
