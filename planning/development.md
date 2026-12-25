@@ -100,6 +100,6 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 
 ## Web 和安装版第一阶段 · D28
 
-Web 继续独立构建和发布，保留无需安装即可创作、打开花信的路径。[首个 Linux 原型](../desktop/README.md)用 Tauri 2 装载同一套 Three.js 工作室。场景状态、手势、花间距、摄影与文件格式归共用代码。Rust 优先适配本地文件、系统保存及分享等能力，按需授予权限。拖动和回弹逐帧计算留在视图内，避免逐帧跨进程传输网格。
+Web 继续独立构建和发布，保留无需安装即可创作、打开花信的路径。[Linux 桌面版](../desktop/README.md)用 Tauri 2 装载同一套 Three.js 工作室。场景状态、手势、花间距、摄影与文件格式归共用代码。Rust 优先适配本地文件、系统保存及分享等能力，按需授予权限。拖动和回弹逐帧计算留在视图内，避免逐帧跨进程传输网格。
 
 先验证离线打开、编辑、保存、重启回读、导图与 Web 互通。列出各平台 WebView、图形能力、权限和签名差异，实机结果单独记录。签名、分发、商店与[内容平台试点](platform-pilots.md)分开立项。

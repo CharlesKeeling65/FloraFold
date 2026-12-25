@@ -160,7 +160,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ## 本地运行与离线使用
 
-[Linux 桌面原型](desktop/README.md) 用 Tauri 2 和 Rust 在本地运行同一套工作室，支持离线插花、系统保存对话框和 PNG 导出。
+[Linux 桌面版与安装包说明](desktop/README.md) · Tauri 2 和 Rust 复用七束预设与 75 款花材，支持离线创作、系统保存和 PNG 导出。执行 `npm run package:desktop` 可构建 amd64 的 .deb 安装包。
 
 Web 版使用 Node.js 20.19 或更高版本。
 

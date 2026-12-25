@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=FloraFold
+Name[zh_CN]=FloraFold 插花工作室
+Comment=Arrange and photograph flowers in an offline 3D studio
+Comment[zh_CN]=离线插花、调整花型与拍摄作品
+Exec=florafold
+Icon=florafold
+Categories=Graphics;3DGraphics;Photography;
+Keywords=Flowers;Photography;Bouquet;
+Keywords[zh_CN]=花艺;插花;花束;摄影;
+StartupWMClass=Florafold
+Terminal=false

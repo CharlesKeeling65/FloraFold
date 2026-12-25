@@ -1,48 +1,50 @@
-# FloraFold Linux 桌面原型
+# FloraFold 0.8.0 · Linux 桌面版
 
-面向 Linux x86-64 的开发预览。双击本机构建的 `FloraFold`，或在终端运行同目录的 `./启动工作室.sh`。无需启动本地服务器。打开「绣球与铁线莲」，在「调整 → 花间距」选「自动轻微避让」，打开挤压限位和绣球回弹。把两朵绣球轻轻推近，再移开观察外层小花。
+Tauri 2 和 Rust 在 Linux x86-64 桌面上运行同一套 Three.js 工作室。可离线使用，内含七束展示作品、27 组 75 款花材。按「新建」打开鸢尾花篮，或从空瓶开始。点「玫瑰」选一种长势，选中已插花枝后可更换花型。试试「花器」中的大小花篮和迷你花束。
 
-「保存作品」打开系统保存对话框，请保留 `.flower.json` 扩展名。关闭前手动保存。下次点「打开」选回文件，或在同一版本的 Web 工作室中继续编辑。「导出图片」可预览和保存 PNG。当前以离线创作为主，在线寄信请使用 Web 工作室。
+## 使用安装包
 
-## 在源码目录构建
+此版本为未签名的本地试用包，面向有 GTK 3、WebKitGTK 4.1 和 WebGL 2 的 Ubuntu 22.04 amd64 图形桌面。安装前先在包所在目录核对旁附的 SHA-256 摘要，确认来源后再选择安装。系统缺少依赖时，apt 可能需要联网下载。
 
-需要 Node.js 20.19 及以上、稳定版 Rust 和 Cargo、C 编译器、pkg-config，以及 Linux 的 GTK 3、WebKitGTK 4.1 开发包。系统依赖可参见 [Tauri 2 环境准备](https://v2.tauri.app/start/prerequisites/)。已有运行库的电脑可以直接运行编译好的程序。图形桌面需要 WebGL 2。
+```sh
+sha256sum -c florafold_0.8.0_amd64.deb.sha256
+sudo apt install ./florafold_0.8.0_amd64.deb
+```
 
-在仓库根目录执行以下命令。首次下载依赖需要联网。
+安装后可在应用菜单中搜索 FloraFold，或在终端执行 `florafold`。系统包名为 `florafold`。如需卸载，在系统软件管理器移除该包。也可以免安装运行独立的 `FloraFold` 文件，或执行旁边的 `./启动工作室.sh`。如果显示异常，关闭工作室后试试 `./启动工作室.sh --software`，软件渲染速度会降低。
+
+「保存作品」打开系统文件对话框，保留文件名末尾的 `.flower.json`。关闭前请手动保存。下次用「打开」读回文件，或在同一版本的 Web 工作室中继续编辑。旧版本可能无法读取新增花型或花器参数。使用「导出图片」预览和保存 PNG。在线寄花信请使用 Web 工作室。
+
+## 从源码构建
+
+准备 Node.js 20.19 及以上、稳定版 Rust 和 Cargo、C 编译器、pkg-config、GTK 3 与 WebKitGTK 4.1 的 Linux 开发包。参见 [Tauri 2 环境准备](https://v2.tauri.app/start/prerequisites/)。首次下载依赖需要联网。打包还需要 dpkg、dpkg-dev、desktop-file-utils。在仓库根目录执行以下命令。
 
 ```sh
 npm ci
+npm test
+npm run build
 npm run test:desktop
-npm run build:desktop
-./desktop/start-linux.sh
+npm run package:desktop
 ```
 
-也可执行 `npm run start:desktop` 构建并运行。默认产物为 `desktop/target/debug/florafold-desktop`。指定了 `CARGO_TARGET_DIR` 时取该目录下的 `debug/florafold-desktop`。复制到同一台机器的其他文件夹时，可改名为 `FloraFold`，与 `desktop/start-linux.sh` 一起放置。若显示异常，可先检查 `ldd ./FloraFold`，再尝试 `./start-linux.sh --software` 使用软件渲染，速度会降低。
+打包脚本使用 Cargo.lock 构建优化版 ELF，检查 Web、Cargo 和 Tauri 版本号，通过 dpkg-shlibdeps 生成所需运行库列表，向 `dist/linux/` 写入 .deb 和摘要。程序、菜单入口、图标及本说明为全部安装文件。没有安装钩子或常驻服务器。
 
-## 与 Web 共用的部分
+开发时可直接运行 `npm run start:desktop`，或用 `npm run build:desktop` 生成 `desktop/target/debug/florafold-desktop`。指定了 CARGO_TARGET_DIR 时从对应目录取二进制文件。
 
-- `node build.mjs --desktop` 把工作室入口和公开花材打到 `dist/desktop-app/`。Tauri 2 通过应用内协议加载它们，不启动 HTTP 服务。桌面构建忽略 `GIFT_ORIGIN`，移除花信邮票服务入口。切换回 Web 只需执行 `npm run build`。
-- Three.js 保留手势、拾取、花间距、绣球形变、光影、摄影和作品格式。桌面进程不参与每帧渲染。窗口导航限于内置应用源。页面策略只放行本地脚本、内嵌脚本摘要、本地资源和 Tauri 通信。
-- 打开文件沿用系统文件选择器和工作室的导入校验。保存时前端仅交给 Rust 名称建议和字节。Rust 限定格式及 64 MiB 大小，检查 PNG 标识、作品结构，由 GTK 对话框决定目标位置。写完临时文件后再替换目标。取消不清除修改标记。
-- `desktop/Cargo.lock` 固定 Rust 依赖。构建目录、工具链和测试作品均不提交。当前仅适配 Linux，未制作签名安装包。视频编码依赖系统 WebKitGTK，尚未实测桌面版短片导出。
+## 架构与数据
+
+- `node build.mjs --desktop` 只向 dist/desktop-app 写入入口页和已审查的花材包。Tauri 通过内置协议加载，不启动 HTTP 服务。桌面构建忽略 GIFT_ORIGIN，拒绝加载本机私有预设。系统文件、个人作品和凭据不参与打包。
+- Three.js 负责交互、花间距、绣球形变、光影和摄影。窗口导航限制在内置应用源。页面仅加载本地资源和列入摘要的脚本，保留 Tauri 通信。
+- 打开文件沿用系统文件选择器和工作室的导入校验。保存时前端只提供文件名建议与字节，Rust 限制格式与大小，检查 PNG 标识和作品结构，通过 GTK 对话框确定位置。写完临时文件再替换目标，取消时保留修改标记。单次导出上限是 64 MiB。
 
 ## 复测
 
 ```sh
-npm test
-npm run build
-npm run test:desktop
-npm run start:desktop -- --smoke
+dpkg-deb --info dist/linux/florafold_0.8.0_amd64.deb
+dpkg-deb --extract dist/linux/florafold_0.8.0_amd64.deb dist/deb-audit
+dist/deb-audit/usr/bin/florafold --smoke
 ```
 
-最后一条需要图形环境。它会依次打开三束花、生成 PNG、从空瓶插入四枝并保存作品。仅在传入 `--smoke` 时，保存命令会在临时目录写入、回读核对后清理。程序打印 `GUI DONE` 并正常退出。普通启动时须另测系统对话框。Web 浏览器回归步骤见[验收文档](../planning/testing.md)。
+最后一步需要独立图形会话。测试依次检查七个预设及缩略图、旧三束的 1200 × 1600 PNG、新四束的 1600 × 1600 PNG、空瓶四枝、换型保参、撤销、大小花篮、迷你花束与纸口宽度。仅传入 `--smoke` 时，保存命令才在临时目录试写、回读核对并清理。测试最终应显示 `GUI DONE` 并正常退出。普通启动时须另测原生文件对话框。
 
-本次在 Ubuntu 22.04 x86-64、WebKitGTK 4.1 和独立 Xvfb 显示下运行。系统默认图形配置下 WebGL 2 可用，访问部分显卡设备时收到权限警告。未确认独显加速，不据此推断实际桌面帧率。
-
-|场景|实际结果|
-|---|---|
-|三束示例|飞燕草 22 枝、绣球 7 枝、洋牡丹 15 枝均导出 1200 × 1600 PNG，经 Rust 落盘回读一致|
-|空瓶四枝|开启自动避让，添加四枝后保存可编辑作品，回读通过|
-|原生文件操作|在正常启动的 GTK 保存对话框写出 22 枝作品。重启加载 15 枝示例，再用「打开」恢复到 22 枝|
-|桌面到 Web|Chrome 从绣球示例打开桌面保存的作品，再保存后的 JSON 与原作品逐字段一致|
-|待验|Web 到桌面的反向回读、Wayland 与独显性能、系统分享、视频编码和安装包分发|
+在 Xvfb 下验证 WebGL 2 并不代表确认真实硬件加速。Wayland、独显性能、视频编码、系统分享、安装和卸载仍需在相应设备上单独确认。Web 浏览器回归见[验收文档](../planning/testing.md)。

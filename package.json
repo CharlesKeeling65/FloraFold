@@ -21,7 +21,8 @@
     "start": "npm run build && node serve.mjs",
     "build:cloudbase": "npm run build:links && node share/cloudbase/build.mjs",
     "start:cloudbase": "npm run build && node serve.mjs --cloudbase",
-    "test:collection": "node tools/collection-check.cjs"
+    "test:collection": "node tools/collection-check.cjs",
+    "package:desktop": "bash desktop/package-deb.sh"
   },
   "dependencies": {
     "three": "0.180.0"
