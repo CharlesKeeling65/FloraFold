@@ -1,6 +1,7 @@
 import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
 import { preset, seasonal } from './collection.js'
+import { warmBloom } from './bloom-contact.js'
 import { vesselPicker } from './vessel-picker.js'
 import { vesselCategory } from './vessels.js'
 import { family, variety } from './varieties.js'
@@ -236,7 +237,7 @@ let guard = new URLSearchParams(location.search).get('guard') === '1'
 let elastic = new URLSearchParams(location.search).get('elastic') !== '0'
 function spacingPanel() {
   return (
-    '<div class="spacing" title="仅对下一次摆放生效。点加和复制先找空位，拖入微调最多 5 毫米，移动或倾斜时最多 18.5 毫米。"><span>花间距</span>' +
+    '<div class="spacing" title="仅调整当前操作的花枝与自选纸口。点加和复制先找空位，拖入微调最多 5 毫米，移动或倾斜时最多 18.5 毫米。"><span>花间距</span>' +
     choices(
       'spacing',
       '花枝相挤时',
@@ -257,6 +258,14 @@ function clearContact() {
   clearTimeout(hideNote)
   if (!note.hidden) note.hidden = true
 }
+function contactNote(message, status) {
+  if (note.dataset.status !== status) note.dataset.status = status
+  if (note.textContent !== message) note.textContent = message
+  $('#notice').classList.remove('show')
+  if (note.hidden) note.hidden = false
+  clearTimeout(hideNote)
+  hideNote = setTimeout(clearContact, status === 'warn' ? 4400 : 2100)
+}
 function reportContact(result, added = false) {
   const { warning, shift } = result
   if (!warning && !shift && !result.limited) return clearContact()
@@ -267,19 +276,41 @@ function reportContact(result, added = false) {
     : warning
       ? warning.stem
         ? warning.otherStem
-          ? '花朵碰到 ' + other + ' 的茎'
-          : '花茎碰到 ' + other + ' 的花朵'
+          ? '花朵碰到 ' + other + (warning.leaf ? ' 的枝叶' : ' 的茎')
+          : (warning.leaf ? '枝叶' : '花茎') + '碰到 ' + other + ' 的花朵'
         : '与 ' + other + ' 相挤'
       : added
         ? '已为新枝留出空间'
         : '已轻微避让'
-  const status = warning || result.limited ? 'warn' : 'moved'
-  if (note.dataset.status !== status) note.dataset.status = status
-  if (note.textContent !== message) note.textContent = message
-  $('#notice').classList.remove('show')
-  if (note.hidden) note.hidden = false
-  clearTimeout(hideNote)
-  hideNote = setTimeout(clearContact, warning ? 4400 : 2100)
+  contactNote(message, warning || result.limited ? 'warn' : 'moved')
+}
+function hasPaper() {
+  return p.hand && !p.originalWrap && p.layers.length && p.stems.length
+}
+function paperNotice(fit, adjusted) {
+  const index = p.stems.findIndex((b) => b.id === fit.id)
+  const who = index < 0 ? '花枝' : '第 ' + (index + 1) + ' 枝'
+  if (fit.blocked) contactNote(who + '仍可能穿纸，试试提起或修剪', 'warn')
+  else if (adjusted)
+    contactNote('纸口已留出空间 · ' + p.spread.toFixed(2) + ' ×', 'moved')
+  else if (fit.spread > p.spread)
+    contactNote(who + '靠近纸面，可按花束展开', 'warn')
+  else return false
+  return true
+}
+// Fit only on deliberate layout edits. A loaded work, an undo or a colour
+// change must never re-pack the bouquet. Automatic widening is part of
+// the same history entry as the stem or vessel which caused it.
+function settlePaper(explicit = false) {
+  if (!hasPaper()) return false
+  const fit = view.paperFit(explicit ? { ...p, spread: 1 } : p)
+  const adjust = explicit || (spacing === 'auto' && fit.spread > p.spread)
+  if (adjust) p.spread = fit.spread
+  return paperNotice(fit, adjust)
+}
+function vesselCommit(refine) {
+  settlePaper()
+  commit(refine)
 }
 const displayLens = (v) => Number(v.toFixed(2)) + ' mm'
 function toast(s) {
@@ -311,6 +342,7 @@ function render(fast = false) {
     fast === 'branch' && glide
       ? {
           ...p,
+          spread: glide.spread ?? p.spread,
           stems: p.stems.map((b) =>
             b === glide.branch ? { ...b, ...glide.pose } : b,
           ),
@@ -318,7 +350,14 @@ function render(fast = false) {
       : p
   cancelAnimationFrame(springFrame)
   view.setElastic(spacing === 'auto' && elastic)
-  view.draw(shown, mode === 'photo' ? null : id, 0, enhanced, fast)
+  view.draw(
+    shown,
+    mode === 'photo' ? null : id,
+    0,
+    enhanced,
+    fast,
+    spacing === 'auto',
+  )
   // Keep recovery alive even when the pointer or the aiming damper stops.
   if (view.springActive && !animation)
     springFrame = requestAnimationFrame(() => render(glide ? 'branch' : false))
@@ -415,7 +454,9 @@ function add(t, copy = false, drop) {
   if (mobile()) pane = ''
   p.stems.push(b)
   mode = 'adjust'
+  const fitted = settlePaper()
   commit()
+  if (fitted) return
   if (result.warning || result.shift) reportContact(result, !drop)
   else toast('已添加 · ' + flowerName(b))
 }
@@ -643,6 +684,7 @@ function inspector() {
   const expanded = $('#compass')?.open
   compass = null
   const b = current()
+  warmBloom(p, mode === 'adjust' ? b : null)
   const el = $('#inspector')
   $('#modes').innerHTML = modes
     .map(([key, ic, name]) => btn(key, name, ic, mode === key ? 'active' : ''))
@@ -851,7 +893,11 @@ function inspector() {
     '<div id="liftStem" hidden>' +
     btn(
       'liftStem',
-      p.hand ? '提到握点上方' : vesselCategory(p) === 'vase' ? '提回瓶口' : '提回篮口',
+      p.hand
+        ? '提到握点上方'
+        : vesselCategory(p) === 'vase'
+          ? '提回瓶口'
+          : '提回篮口',
       '',
       'wide outline',
     ) +
@@ -955,6 +1001,7 @@ function inspector() {
         clearContact()
         return stopGlide()
       }
+      settlePaper()
       releaseGlide()
       recordAdjustment()
     },
@@ -1016,6 +1063,7 @@ function save() {
 }
 function replace(next, quality = true) {
   if (dirty && !confirm('当前作品有改动，确定放弃并继续？')) return
+  clearSlider()
   clearContact()
   clearTimeout(timer)
   $('#notice').classList.remove('show')
@@ -1104,6 +1152,7 @@ function action(code) {
   if (view.interrupted && !['save', 'close', 'png'].includes(code))
     return toast('画布已暂停，可先保存作品')
   stopGlide()
+  clearSlider()
   clearContact()
   const [a, k] = code.split(':'),
     n = Number(k),
@@ -1142,7 +1191,7 @@ function action(code) {
       $('#spacingGuard').setAttribute('aria-pressed', guard)
       toast(
         guard
-          ? '移动或倾斜时，花朵过挤会提前停下'
+          ? '移动、倾斜或开花时，过挤会提前停下'
           : '恢复轻微避让，花枝跟随拖动',
       )
       return
@@ -1159,7 +1208,7 @@ function action(code) {
       )
       toast(
         spacing === 'auto'
-          ? '新枝先找空位，移动时会顺势让开'
+          ? '花枝轻微避让，开花和纸口也会留出空间'
           : '只提示相挤，保留你的落点',
       )
       return
@@ -1175,8 +1224,9 @@ function action(code) {
       mode = 'adjust'
       grip = 'move'
       if (mobile()) pane = ''
+      const fitted = settlePaper()
       commit()
-      toast('已放入三枝 · 可一起撤销')
+      if (!fitted) toast('已放入三枝 · 可一起撤销')
       return
     }
     case 'role':
@@ -1346,15 +1396,18 @@ function action(code) {
     case 'vase':
     case 'bouquet':
     case 'basket':
-      return vessels.toggle(p, a === 'containers' ? vesselCategory(p) : a, commit)
+      return vessels.toggle(
+        p,
+        a === 'containers' ? vesselCategory(p) : a,
+        vesselCommit,
+      )
     case 'toBouquet':
-      vessels.toggle(p, 'bouquet', commit)
+      vessels.toggle(p, 'bouquet', vesselCommit)
       return vessels.close()
     case 'vessel':
-      return vessels.select(p, k, commit)
+      return vessels.select(p, k, vesselCommit)
     case 'fitPaper':
-      p.spread = view.paperFit(p)
-      toast('已按花枝展开，可继续微调')
+      if (!settlePaper(true)) return toast('先添加花枝和包装纸')
       break
     case 'default':
       if (mode === 'trim') {
@@ -1647,6 +1700,23 @@ function action(code) {
     default:
       return
   }
+  if (
+    [
+      'shape',
+      'custom',
+      'layer',
+      'copylayer',
+      'remove',
+      'change',
+      'leaf',
+      'restore',
+      'default',
+      'forward',
+      'backward',
+      'liftStem',
+    ].includes(a)
+  )
+    settlePaper()
   commit()
 }
 all('[data-icon]').forEach((x) => {
@@ -1714,7 +1784,56 @@ document.onkeydown = (e) => {
     }
   } else if (e.key === 'Delete' && current()) action('delete')
 }
-let sliding
+let sliding, bloomGrip, spreadGrip
+function clearSlider() {
+  bloomGrip = spreadGrip = undefined
+}
+function paintRange(input, value) {
+  input.value = value
+  input.parentNode.querySelector('output').textContent =
+    value + input.dataset.unit
+  input.style.setProperty(
+    '--pc',
+    (100 * (value - input.min)) / (input.max - input.min) + '%',
+  )
+}
+function adjustBloom(input, value) {
+  const b = current()
+  if (!bloomGrip || bloomGrip.branch !== b) {
+    bloomGrip = { branch: b, solver: view.beginBloom(p, b) }
+  }
+  const result = bloomGrip.solver.solve(value, spacing === 'auto', guard)
+  if (result.limited) {
+    const i = p.stems.findIndex((n) => n.id === result.warning?.id)
+    contactNote(
+      '花瓣已接触' +
+        (i >= 0 ? '第 ' + (i + 1) + ' 枝' : '邻花') +
+        '，移开后可继续',
+      'warn',
+    )
+  } else reportContact(result)
+  paintRange(input, result.value)
+  // Do not rebuild a procedural blossom for each blocked pointer event.
+  if ((b.bloom ?? 1) === result.value) return false
+  b.bloom = result.value
+  return true
+}
+function adjustSpread(input, requested) {
+  // A deliberate narrowing may approach a leaf, but it must never cause an
+  // already tight sleeve to jump wider than it was at pointerdown.
+  spreadGrip ??= {
+    start: p.spread,
+    fit: view.paperFit({ ...p, spread: 0.74 }),
+  }
+  const { start, fit } = spreadGrip
+  const min = spacing === 'auto' ? Math.min(start, fit.spread) : 0.74
+  const next = Math.max(min, requested)
+  const changed = next !== p.spread
+  p.spread = next
+  paintRange(input, next)
+  if (!paperNotice(fit, next > requested)) clearContact()
+  return changed
+}
 // Don't start a second pointer gesture on the canvas or a slider mid-swing.
 document.addEventListener(
   'pointerdown',
@@ -1729,11 +1848,13 @@ document.addEventListener(
 $('#right').onpointerdown = (e) => {
   if (e.target.type !== 'range') return
   stopGlide()
+  clearSlider()
   sliding = structuredClone(p)
 }
 function cancelSlider() {
   if (!sliding) return
   clearContact()
+  clearSlider()
   p = sliding
   sliding = null
   stopGlide()
@@ -1748,8 +1869,14 @@ $('#right').oninput = (e) => {
     k = t.dataset.range,
     v = t.value
   if (k) {
-    if (['tilt', 'spin', 'az', 'depth'].includes(k)) aimAt({ [k]: Number(v) })
-    else if (k === 'spread') p.spread = Number(v)
+    if (k === 'bloom' || k === 'spread') {
+      const changed =
+        k === 'bloom' ? adjustBloom(t, Number(v)) : adjustSpread(t, Number(v))
+      if (changed) preview(k)
+      return
+    }
+    if (['tilt', 'spin', 'az', 'depth'].includes(k))
+      aimAt({ [k]: Number(v) }, k === 'tilt' ? 'incline' : 'fine')
     else if (k === 'cut') {
       const b = current()
       b.cut = Number(v)
@@ -1779,7 +1906,6 @@ $('#right').oninput = (e) => {
     if (key === 'ribbon') p.ribbon = +v
   }
   if (['tilt', 'spin', 'az', 'depth'].includes(k)) return
-  else if (k === 'bloom' || k === 'spread') preview(k)
   else if (k === 'pitch' || k === 'lift') preview('camera')
   else render()
 }
@@ -1804,17 +1930,25 @@ function recordAdjustment() {
 }
 $('#right').onchange = (e) => {
   if (e.target.type === 'range') {
-    if (e.target.dataset.range === 'bloom') {
+    const key = e.target.dataset.range
+    clearSlider()
+    if (key === 'bloom') {
       protectDepth(current())
       if (p.camera.target?.id === id)
         retarget(p.camera.focusMode, view.focus.info.camera.focus)
     }
-    if (e.target.dataset.range === 'cut') checkTrim(current(), false)
+    if (key === 'cut') checkTrim(current(), false)
+    if (key === 'bloom' || key === 'cut') settlePaper()
     if (mode === 'trim') inspector()
-    if (glide) releaseGlide()
-    else render()
+    if (glide) {
+      settlePaper()
+      releaseGlide()
+    } else render()
     recordAdjustment()
-  } else commit()
+  } else {
+    if (e.target.dataset.key === 'ribbon') settlePaper()
+    commit()
+  }
 }
 $('#left').ondragstart = (e) => {
   const card = e.target.closest('.card')
@@ -1861,9 +1995,24 @@ function advance() {
     Math.max(1, now - g.last) * (g.released ? 1.7 : 1),
     g.touch,
   )
+  if (g.paper) {
+    // Follow the damped stem, not the raw pointer. Return the paper towards
+    // its original width on reversal. Never store a transient excursion.
+    const wanted = g.released
+      ? p.spread
+      : g.paper({ ...g.branch, ...g.pose }).spread
+    const rate =
+      1 - Math.exp(-Math.max(1, now - g.last) / (g.released ? 15 : 31))
+    g.spread =
+      Math.abs(wanted - g.spread) < 0.006
+        ? wanted
+        : g.spread + (wanted - g.spread) * rate
+    g.paperDelta = Math.abs(wanted - g.spread)
+  }
   g.last = now
   const b = g.branch
   const delta = Math.max(
+    (g.paperDelta || 0) * 6,
     Math.abs(g.pose.depth - b.depth) * 3,
     Math.abs(g.pose.tilt - b.tilt),
     Math.hypot(g.pose.x - b.x, g.pose.z - b.z) * 3,
@@ -1889,7 +2038,7 @@ function protectDepth(b) {
   b.depth = limit
   toast('为保留花枝轮廓，插深已限制到 ' + limit + ' cm')
 }
-function aimAt(target) {
+function aimAt(target, control = 'fine') {
   const b = current()
   if (glide?.released || (glide && glide.branch !== b)) stopGlide()
   // Show the first deliberate finger motion without waiting for another
@@ -1897,12 +2046,15 @@ function aimAt(target) {
   const firstTouch = !glide && !!drag?.touch
   if (!glide) {
     const initial = { ...b }
+    warmBloom(p, null)
     glide = {
       branch: b,
       initial,
       pose: { ...b },
       touch: firstTouch,
-      placement: view.beginPlacement(p, initial, drag?.kind || 'fine'),
+      placement: view.beginPlacement(p, initial, drag?.kind || control),
+      paper: hasPaper() && spacing === 'auto' ? view.beginPaper(p, b) : null,
+      spread: p.spread,
     }
   }
   if (!animation) {
@@ -1911,7 +2063,10 @@ function aimAt(target) {
   }
   // The pointer is absolute from the initial grip. Never feed a previous
   // correction back into the next pointer target or a saved undo step.
-  const raw = { ...(drag ? glide.initial : b), ...target }
+  const raw = {
+    ...(drag || control === 'incline' ? glide.initial : b),
+    ...target,
+  }
   const result = glide.placement.solve(raw, spacing === 'auto', guard)
   Object.assign(b, result.branch)
   if (glide.initial.depth !== b.depth || glide.initial.tilt !== b.tilt)
@@ -2060,6 +2215,7 @@ function finish(e) {
   if (mobile() && orig && !drag.moved) pane = 'right'
   drag = null
   if (orig && JSON.stringify(orig) !== JSON.stringify(current())) {
+    settlePaper()
     H.record(p)
     changed()
     $('[data-act=undo]').disabled = false

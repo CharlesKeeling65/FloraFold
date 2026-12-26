@@ -9,7 +9,7 @@ export function petalField(b, g) {
   const { position, surfaceKind, organ } = g.attributes
   const source = cut(b.type),
     model = specimen(b.type)
-  if (!source && !model && !organ) return
+  if (!source && !model && !organ && !g.userData.petalStart) return
   const tag = surfaceKind || organ
   let count = position.count
   if (source?.name.includes('绣球'))
@@ -30,10 +30,16 @@ export function petalField(b, g) {
     nz = Math.ceil((max.z - min.z) / step) + 1
   const cells = new Uint8Array(nx * ny * nz)
   const samples = []
-  const stride = Math.max(1, Math.ceil(count / 1024))
+  const start = tag || model ? 0 : g.userData.petalStart
+  const stride = Math.max(1, Math.ceil((count - start) / 1024))
   let skip = 0
-  for (let i = 0; i < count; i++) {
-    if (tag && tag.getX(i) !== 1) continue
+  for (let i = start; i < count; i++) {
+    if (
+      tag &&
+      tag.getX(i) !== 1 &&
+      !(b.type >= 53 && g.userData.focusRadii?.length && tag.getX(i) === 4)
+    )
+      continue
     const x = (position.getX(i) - min.x) / step,
       y = (position.getY(i) - min.y) / step,
       z = (position.getZ(i) - min.z) / step

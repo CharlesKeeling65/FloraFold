@@ -2,6 +2,7 @@
 // upright) and insertion, in centimetres at the tip of the bounding box.
 // Costs come from intersecting petals, not from screen-space overlap.
 import { hits as sample } from './petal-guard.js'
+import { leafStride } from './placement-surfaces.js'
 import { dragLimit } from './drag-limit.js'
 import { Matrix4, Vector3 } from 'three'
 // Smooth a binary petal mask once. Continuous density gives adjacent poses
@@ -60,6 +61,7 @@ export function dragContact({
   b,
   kind,
   field,
+  leaves,
   bounds,
   neighbours,
   limit,
@@ -73,7 +75,17 @@ export function dragContact({
   const box = bounds.map((v) => v.clone().applyMatrix4(initial.matrix))
   const arm = Math.max(5, ...box.map((v) => v.distanceTo(initial.pivot)))
   const origin = vector(b, arm)
-  const tiltOnly = kind === 'tilt'
+  const incline = kind === 'incline'
+  const tiltOnly = kind === 'tilt' || incline
+  // A slider is a single-axis tool. Constrain both the optional brake and
+  // the approach to the actual tilt ray, including a return through 0°.
+  const ray =
+    incline && new Vector3(Math.sin(b.az * rad), 0, Math.cos(b.az * rad))
+  function candidate(raw, v) {
+    if (!incline) return branchAt(raw, v, arm)
+    return { ...raw, tilt: Math.max(0, Math.min(65, v.dot(ray) / (arm * rad))) }
+  }
+  const sampleStride = leafStride(neighbours.length)
   const large = start.heads.some((h) => h.r > 5)
   const cap = Math.min(limit, large ? 1.85 : 1.45)
   field = density(field)
@@ -101,11 +113,27 @@ export function dragContact({
       hits(n.field.samples, n.matrix, grid, field)
     )
   }
+  // A leaf can graze through a bloom while the two flower heads are
+  // nowhere near each other. Use sparse, bidirectional leaf-to-petal
+  // coverage as a soft cost only. Never hard-stop a grip on a leaf.
+  function brushed(n, global, world) {
+    let total = 0
+    if (leaves && n.field && !apart(world.leaves, n.world.blooms))
+      total +=
+        sample(leaves, global, n.grid, n.field, 3 * sampleStride) * sampleStride
+    if (n.leaves && field && !apart(world.blooms, n.world.leaves))
+      total +=
+        sample(n.leaves, n.matrix, grid, field, 3 * sampleStride) * sampleStride
+    return total / 64
+  }
   function setGrid(m) {
     if (field) grid.copy(m).invert().premultiply(field.toGrid)
   }
   setGrid(initial.matrix)
-  for (const pair of pairs) pair.initial = count(pair.n, initial.matrix, start)
+  for (const pair of pairs) {
+    pair.initial = count(pair.n, initial.matrix, start)
+    pair.support = brushed(pair.n, initial.matrix, start)
+  }
 
   let last = origin.clone(),
     memo
@@ -117,7 +145,7 @@ export function dragContact({
   // hydrangea can always be picked up. Count is a bidirectional sample
   // weight, not a physical strain or a distance.
   const brake = dragLimit(origin, (position) => {
-    const { world, matrix } = pose(branchAt(b, position, arm))
+    const { world, matrix } = pose(candidate(b, position))
     setGrid(matrix)
     let worst = 0
     for (let i = 0; i < pairs.length; i++) {
@@ -157,6 +185,7 @@ export function dragContact({
           if (record) pair.raw = 0
           continue
         }
+        const blades = Math.max(0, brushed(n, m, active) - pair.support - 0.1)
         const current = count(n, m, active)
         const extra = Math.max(0, current - pair.initial - 0.3)
         const force = Math.max(0, pressure(active, n.world) - base[i])
@@ -165,11 +194,13 @@ export function dragContact({
           effort = Math.max(
             effort,
             extra * 0.16,
+            blades * 0.65,
             force * 2,
             Math.min(current * 0.05, Math.abs(current - pair.initial) * 0.06),
           )
         }
         cost +=
+          0.82 * (Math.sqrt(blades + 0.25) - 0.5) +
           Math.sqrt(extra + 0.35) -
           Math.sqrt(0.35) +
           extra * 0.025 +
@@ -207,13 +238,16 @@ export function dragContact({
 
       delta.setLength(-range)
       offer(delta.x, delta.y, delta.z)
-      for (const [x, z] of offsets) offer(x * range, 0, z * range)
+      if (incline) {
+        for (const d of [-range, -range * 0.5, range * 0.5, range])
+          offer(ray.x * d, 0, ray.z * d)
+      } else for (const [x, z] of offsets) offer(x * range, 0, z * range)
       if (!tiltOnly) {
         offer(0, range, 0)
         offer(0, -range, 0)
       }
       for (const change of candidates) {
-        const branch = branchAt(raw, goal.clone().add(change), arm)
+        const branch = candidate(raw, goal.clone().add(change))
         const { world: trial, matrix: m } = pose(branch)
         if (maxShiftSquared(m) > cap * cap + 1e-8) continue
         const score = assess(trial, m, false)
@@ -249,7 +283,7 @@ export function dragContact({
     // The intended shift is bounded in swing space. Clamp the realised
     // transform too, including mixed depth / swing and off-centre leaves.
     for (let i = 0; bias.lengthSq() && i < 4; i++) {
-      const next = branchAt(raw, goal.clone().add(bias), arm)
+      const next = candidate(raw, goal.clone().add(bias))
       const { matrix: m } = pose(next)
       const d2 = maxShiftSquared(m)
       if (d2 <= cap * cap + 1e-10) {
@@ -268,8 +302,7 @@ export function dragContact({
     if (guard && neighbours.length) {
       const target = vector(branch, arm)
       const { point, limited } = brake(target)
-      if (point.distanceToSquared(target) > 1e-9)
-        branch = branchAt(raw, point, arm)
+      if (point.distanceToSquared(target) > 1e-9) branch = candidate(raw, point)
       return (memo = { branch, limited })
     }
     return (memo = { branch })

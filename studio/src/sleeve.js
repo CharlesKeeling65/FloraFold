@@ -47,16 +47,46 @@ export const tieRadius = (n) => 3.9 + 0.26 * (n - 1)
 export const sleeveWidth = (scene) =>
   ({ 1: 1.03, 4: 1.42, 5: 1.28 })[scene] || 1
 
+export const sleeveHeight = (scene) =>
+  ({ 1: 1.38, 4: 1.4, 5: 1.67 })[scene] || 1
+
+// The fitter and the mesh generator share the same pattern for each layer.
+export function sleeveColumn(p, i, angle) {
+  const rolled = p.wrapShape === 'roll'
+  const lining = i < p.layers.length - 1
+  const a = rad * angle
+  const cut = rolled
+    ? 16.3 - 9.6 * sin(a) + 2.45 * cos(3 * a - 2.4 * i) + 1.85 * sin(2 * a + i)
+    : rim(angle, lining ? 2 : 1) - (lining ? i * 0.45 * sin(3 * a + i) : 0)
+  const crease = (1 - Math.abs(sin(2 * a + 0.8))) ** 2
+  const flare = rolled
+    ? 11.2 + 4.8 * cos(a) ** 2 + 1.1 * crease + 0.52 * cos(5 * a)
+    : rim(angle, 3) + 0.28 * crease
+  return { cut, flare }
+}
+
+// A wider bend protects the long faces of the original hydrangea sleeve.
+export const flareRun = (scene) => (scene === 4 ? 20 : 12)
+
+export function sleeveRadius(i, rolled, y, flare, flute) {
+  return (
+    tieRadius(i + 1) +
+    0.07 * flute +
+    (y < 0
+      ? (rolled ? -0.36 : 0.1) * Math.min(0, y + 2.4)
+      : tanh(y / 14) * (flare + (rolled ? 0.41 : 0.07) * flute))
+  )
+}
+
 // A common pattern measured at *height* keeps the layer ordering intact
 // even where two edges have different heights or paper spread changes.
 // Close the seam with a shared column so the normal is continuous there.
 export function paperSleeve(p, i) {
   const { color, mat } = p.layers[i]
   const pigment = new Color(color).multiplyScalar(mat === 2 ? 0.74 : 1)
-  const lining = i < p.layers.length - 1
   const rolled = p.wrapShape === 'roll'
   const width = sleeveWidth(p.scene)
-  const height = { 1: 1.38, 4: 1.4, 5: 1.67 }[p.scene] || 1
+  const height = sleeveHeight(p.scene)
   const neck = collar(p.scene)
   const columns = 180,
     rows = 40
@@ -66,28 +96,14 @@ export function paperSleeve(p, i) {
   for (let k = 0; k < columns; k++) {
     const angle = (360 * k) / columns - 180
     const a = rad * angle
-    const cut = rolled
-      ? 16.3 -
-        9.6 * sin(a) +
-        2.45 * cos(3 * a - 2.4 * i) +
-        1.85 * sin(2 * a + i)
-      : rim(angle, lining ? 2 : 1) - (lining ? i * 0.45 * sin(3 * a + i) : 0)
-    const crease = (1 - Math.abs(sin(2 * a + 0.8))) ** 2
-    const flare = rolled
-      ? 11.2 + 4.8 * cos(a) ** 2 + 1.1 * crease + 0.52 * cos(5 * a)
-      : rim(angle, 3) + 0.28 * crease
+    const { cut, flare } = sleeveColumn(p, i, angle)
     const start = k * (rows + 6)
     const next = ((k + 1) % columns) * (rows + 6)
     for (let j = -5; j <= rows; j++) {
       const y = j < 0 ? j * 1.77 : (j / rows) * cut
       const t = tanh(Math.max(0, y) / 14)
       const flute = sin(11 * a + 0.07 * y)
-      const r =
-        tieRadius(i + 1) +
-        0.07 * flute +
-        (y < 0
-          ? (rolled ? -0.36 : 0.1) * Math.min(0, y + 2.4)
-          : t * (flare + (rolled ? 0.41 : 0.07) * flute))
+      const r = sleeveRadius(i, rolled, y, flare, flute)
       pos.push(width * r * cos(a), height * y + neck, width * r * sin(a))
       const value = 0.97 + 0.02 * flute + 0.015 * t
       rgb.push(pigment.r * value, pigment.g * value, pigment.b * value)

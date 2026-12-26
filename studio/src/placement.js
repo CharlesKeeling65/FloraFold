@@ -8,6 +8,12 @@ import { collar, cut } from './arrangements.js'
 import { pose, sprig } from './garden.js'
 import { vaseScale } from './vessels.js'
 import { flowers, tenths } from './state.js'
+import {
+  foliage,
+  supportBox,
+  projectSupport,
+  leafStride,
+} from './placement-surfaces.js'
 import { contactShape } from './contact-shapes.js'
 
 function localHead(b, obj) {
@@ -89,6 +95,7 @@ export function arrangeStem(b, obj, p) {
 function worldShape(shape) {
   return {
     blooms: {},
+    leaves: shape.leaves && new Vector3(),
     tubes: {},
     heads: shape.heads.map(() => new Vector3()),
     stems: shape.stems.map(() => ({
@@ -135,6 +142,15 @@ function transform(out, shape, obj) {
   out.x1 = Math.max(blooms.x1, tubes.x1)
   out.y1 = Math.max(blooms.y1, tubes.y1)
   out.z1 = Math.max(blooms.z1, tubes.z1)
+  if (shape.leaves) {
+    projectSupport(out.leaves, shape.leaves, matrix)
+    out.x0 = Math.min(out.x0, out.leaves.x0)
+    out.y0 = Math.min(out.y0, out.leaves.y0)
+    out.z0 = Math.min(out.z0, out.leaves.z0)
+    out.x1 = Math.max(out.x1, out.leaves.x1)
+    out.y1 = Math.max(out.y1, out.leaves.y1)
+    out.z1 = Math.max(out.z1, out.leaves.z1)
+  }
   return out
 }
 
@@ -251,8 +267,10 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
   function prepare(branch, mesh) {
     let data = cache.get(mesh.geometry)
     if (!data) {
+      const leaves = foliage(branch, mesh.geometry)
       data = {
-        shape: contactShape(branch, mesh),
+        leaves,
+        shape: { ...contactShape(branch, mesh), leaves: supportBox(leaves) },
         bounds: corners(mesh.geometry),
       }
       data.field = petalField(branch, mesh.geometry)
@@ -278,7 +296,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
       .filter((n) => n.id !== b.id)
       .map((n) => {
         const mesh = meshFor(n, p),
-          { shape, field } = prepare(n, mesh)
+          { shape, field, leaves } = prepare(n, mesh)
         locate(n, mesh)
         const grid = field?.toGrid.clone().multiply(obj.matrix.clone().invert())
         return {
@@ -286,12 +304,13 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
           soft: elastic && (hydrangea(n.type) || hydrangea(b.type)),
           world: transform(worldShape(shape), shape, obj),
           field,
+          leaves,
           grid,
           matrix: obj.matrix.clone(),
         }
       })
     const mesh = meshFor(b, p),
-      { shape, bounds, field } = prepare(b, mesh)
+      { shape, bounds, field, leaves } = prepare(b, mesh)
     const start = worldShape(shape),
       proposed = worldShape(shape),
       trial = worldShape(shape)
@@ -364,14 +383,94 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
       warned = warning?.id
       return warning
     }
+    // Score the visible surfaces on insertion too. An approximate head
+    // sphere can clear a gap while a flared petal or an adjacent leaf is
+    // still cutting through it. Limit work on dense bouquets by rejecting
+    // unrelated support and bloom boxes separately before any sampling.
+    const petalMask = density(field)
+    for (const n of neighbours) n.mask = density(n.field)
+    const activeGrid = new Matrix4()
+    const stride = leafStride(neighbours.length)
+    // The matrix here is still the initial pose, captured before any
+    // solve. Existing foliage contacts in a saved design remain allowed.
+    if (!inserting) surfaceCost(start, obj.matrix, 'seed')
+
+    function surfaceCost(active, matrix, mode, ceiling = Infinity) {
+      if (petalMask)
+        activeGrid.copy(matrix).invert().premultiply(petalMask.toGrid)
+      let value = 0,
+        warning
+      for (const n of neighbours) {
+        if (apart(active, n.world)) continue
+        const other = n.mask
+        let blades = 0,
+          shoots = 0,
+          petals = 0
+        if (other && leaves && !apart(active.leaves, n.world.blooms))
+          blades =
+            (hits(leaves, matrix, n.grid, other, 3 * stride) * stride) / 64
+        if (petalMask && n.leaves && !apart(active.blooms, n.world.leaves))
+          shoots =
+            (hits(n.leaves, n.matrix, activeGrid, petalMask, 3 * stride) *
+              stride) /
+            64
+        if (mode === 'seed') {
+          n.initialFoliage = blades + shoots
+          continue
+        }
+        if (
+          inserting &&
+          petalMask &&
+          other &&
+          !apart(active.blooms, n.world.blooms)
+        ) {
+          petals =
+            ((hits(field.samples, matrix, n.grid, other, 9 * stride) +
+              hits(
+                other.samples,
+                n.matrix,
+                activeGrid,
+                petalMask,
+                9 * stride,
+              )) *
+              3 *
+              stride) /
+            64
+        }
+        const level =
+          0.45 *
+            Math.sqrt(
+              Math.max(0, blades + shoots - (n.initialFoliage || 0) - 0.15),
+            ) +
+          0.72 * Math.sqrt(Math.max(0, petals - 0.5))
+        value += level
+        if (value >= ceiling) break
+        if (
+          mode === 'report' &&
+          level > 0.36 &&
+          level > (warning?.level || 0)
+        ) {
+          const leaf = blades + shoots > petals
+          warning = {
+            id: n.id,
+            level,
+            leaf,
+            stem: leaf,
+            otherStem: leaf && shoots > blades,
+          }
+        }
+      }
+      return mode === 'report' ? warning : value
+    }
     function solve(raw, auto = false, guard = false) {
       const pivot = locate(raw, mesh)
       transform(proposed, shape, obj)
-      if (auto && (kind === 'move' || kind === 'tilt')) {
+      if (auto && (kind === 'move' || kind === 'tilt' || kind === 'incline')) {
         steer ??= dragContact({
           b,
           kind,
           field,
+          leaves,
           bounds,
           neighbours,
           limit,
@@ -394,7 +493,8 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         return {
           ...result,
           shift: movement(proposed, final),
-          warning: feedback(final),
+          warning:
+            feedback(final) || surfaceCost(final, obj.matrix, 'report') || null,
         }
       }
       rawMatrix.copy(obj.matrix)
@@ -408,6 +508,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
       const cap = loose
         ? Math.min(8, Math.max(5.8, arm * 0.16))
         : Math.min(0.5, limit)
+      let searchCap = cap
       let peak = 0
       function inspect(active, initial = false) {
         let score = 0,
@@ -431,11 +532,17 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
           largest = Math.max(largest, delta)
           score += delta * (0.3 + delta)
         }
-        return score + largest * 0.5
+        score += largest * 0.5
+        // Every term is non-negative. Prune a candidate as soon as
+        // it cannot beat the best complete result.
+        if (inserting && score < cost)
+          score += surfaceCost(active, obj.matrix, 'score', cost - score)
+        return score
       }
+      let cost = Infinity
       const rawScore = inspect(proposed, true)
-      let best = { branch: raw, shift: 0, score: rawScore },
-        cost = rawScore
+      let best = { branch: raw, shift: 0, score: rawScore }
+      cost = rawScore
       const moving = kind === 'move' || kind === 'tilt' || kind === 'drop'
       const canHelp = loose || moving || kind === 'depth' || kind === 'anchor'
       function consider(branch, dir) {
@@ -448,7 +555,7 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         }
         transform(trial, shape, obj)
         const shift = movement(proposed, trial)
-        if (shift > cap || shift < 0.01) return
+        if (shift > searchCap || shift < 0.01) return
         const score = inspect(trial)
         const reverse =
           previous !== undefined && previous !== dir && !loose ? 0.012 : 0
@@ -514,6 +621,24 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
             }
           }
         }
+        // A palette click has no explicit target. If the first ring
+        // remains crowded, try another gap on the same side of the vase
+        // before fine-tuning. Never extend this to pointer drops.
+        if (kind === 'add' && best.score > 0.35) {
+          searchCap = Math.min(11.5, cap * 1.7)
+          const step = Math.min(
+            22,
+            (searchCap * 0.95) / (rad * Math.max(6, arm) * 0.8),
+          )
+          for (let i = 0; i < directions.length; i++) {
+            const [x, z] = directions[i]
+            const next = swing(raw, x * step, z * step)
+            for (const d of [0, -3.6, 2.2]) {
+              const depth = tenths(raw.depth + d)
+              if (depth >= 1 && depth <= 24) consider({ ...next, depth }, i)
+            }
+          }
+        }
         if (loose && best.score > 0) {
           for (const size of [2.5, 1.2]) {
             const center = best.branch
@@ -548,7 +673,13 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         }
       }
       previous = best.dir
-      return { ...best, warning: feedback(final) }
+      return {
+        ...best,
+        warning:
+          feedback(final) ||
+          surfaceCost(final, best.shift ? obj.matrix : rawMatrix, 'report') ||
+          null,
+      }
     }
     return { solve }
   }

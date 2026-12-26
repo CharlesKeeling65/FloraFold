@@ -20,6 +20,8 @@ import * as T from 'three'
 import { optics } from './optics.js'
 import { inspectLeaves } from './trim-contact.js'
 import { furl } from './custom.js'
+import { beginBloom } from './bloom-contact.js'
+import { fitPaper, beginPaper } from './paper-fit.js'
 import { holderFor, shapeWrap } from './containers.js'
 import { mouth } from './placement.js'
 import { sprig } from './garden.js'
@@ -211,7 +213,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   function prepareRelease(p, id) {
     // The final pose is known at pointerup. Overlap shadow tracing with the
     // damping tail, without ever applying a speculative pose to the scene.
-    if (!settled.length) return
+    if (!settled.length || stamp === 'preview') return
     const branch = p.stems.find((b) => b.id === id)
     const mesh = meshMap.get(id)
     if (!branch || branch.cut || !mesh) return
@@ -242,7 +244,11 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (!m || b.type >= 53) return meshFor(b, p, true)
     const g = m.geometry
     if (!m.userData.unfurled) {
-      const fresh = sprig({ ...b, bloom: 1 }, false, !!p.scene && b.seat === undefined)
+      const fresh = sprig(
+        { ...b, bloom: 1 },
+        false,
+        !!p.scene && b.seat === undefined,
+      )
       const { position, normal } = fresh.geometry.attributes
       m.userData.unfurled = [position.array, normal.array]
       fresh.geometry.dispose()
@@ -277,7 +283,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       origin.delete(b.id)
       const mounted = !!p.scene && b.seat === undefined
       const pristine = !b.removed.length && (b.bloom ?? 1) === 1
-      m = (mounted && pristine && seed[cut(b.type)?.slot]) || sprig(b, false, mounted)
+      m =
+        (mounted && pristine && seed[cut(b.type)?.slot]) ||
+        sprig(b, false, mounted)
       preview.prime(m)
       m.userData = { id: b.id, hash }
       meshMap.set(b.id, m)
@@ -293,7 +301,14 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     return m
   }
 
-  function draw(p, id, square = 0, quality = enhanced, fast = false) {
+  function draw(
+    p,
+    id,
+    square = 0,
+    quality = enhanced,
+    fast = false,
+    autoPaper = false,
+  ) {
     if (interrupted) return
     active = fast
     enhanced = quality
@@ -303,6 +318,24 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const moving = continuous && fast === 'branch' && id != null
     const original = doc && p.hand && p.originalWrap
     const aspect = doc ? 0.75 : 1
+    // Measure the actual open corolla once before shaping the sleeve. Keep
+    // this width local to the preview, so moving the slider back restores
+    // both the original flower and the original paper within the gesture.
+    let opening
+    if (
+      fast === 'bloom' &&
+      autoPaper &&
+      p.hand &&
+      !original &&
+      p.layers.length
+    ) {
+      const branch = p.stems.find((b) => b.id === id)
+      if (branch) {
+        opening = previewBloom(branch, p)
+        const fit = beginPaper(p, () => opening, branch)(branch)
+        if (fit.spread > p.spread) p = { ...p, spread: fit.spread }
+      }
+    }
     if (!square) {
       last = p
       selected = id
@@ -403,13 +436,19 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
           ])
         : p.vessel + p.silk
     if (
-      fast === 'spread' &&
+      (fast === 'spread' || fast === 'branch' || fast === 'bloom') &&
       holder &&
       !original &&
       p.hand &&
-      p.vessel !== 'mini'
+      stamp !== tag
     ) {
-      shapeWrap(holder, p)
+      // Reuse the original paper and ribbon throughout a grip. The next full
+      // pass creates fresh occluders from the exact committed paper profile.
+      if (holder.userData.previewSpread !== p.spread) {
+        shapeWrap(holder, p)
+        holder.userData.previewSpread = p.spread
+        preview.reset()
+      }
       stamp = 'preview'
     } else if (tag !== stamp) {
       if (holder) dispose(holder)
@@ -459,7 +498,11 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     } else
       holder.traverse((m) => {
         if (!m.isMesh) return
-        const part = p.hand ? (m.userData.ribbon || m.material.roughness <= 0.4 ? 4 : 3) : 5
+        const part = p.hand
+          ? m.userData.ribbon || m.material.roughness <= 0.4
+            ? 4
+            : 3
+          : 5
         const source = prepare(m, doc, undefined, null, part)
         if (continuous) live.attach(m)
         standardLight(m, quality, c.light)
@@ -468,7 +511,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
 
     for (const [order, b] of p.stems.entries()) {
       const m =
-        fast === 'bloom' && id === b.id ? previewBloom(b, p) : meshFor(b, p)
+        fast === 'bloom' && id === b.id
+          ? (opening ?? previewBloom(b, p))
+          : meshFor(b, p)
       m.renderOrder = order + 2
       const authored = cut(b.type)
       const mounted = authored && doc && b.seat === undefined
@@ -883,24 +928,13 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       return visibleDepth(p, b, meshFor(b, p).geometry, clearance)
     },
     paperFit(p) {
-      // Measure the lower envelope relative to the tie. A high petal above
-      // the rim should not force an oversized sheet around the whole bouquet.
-      let needed = 1
-      const width = { 1: 1.03, 4: 1.42, 5: 1.28 }[p.scene] || 1,
-        unit = p.vessel === 'mini' ? 0.68 : 1
-      const v = new T.Vector3()
-      for (const b of p.stems) {
-        const m = meshMap.get(b.id),
-          a = m.geometry.attributes.position
-        for (let i = 0; i < a.count; i += Math.ceil(a.count / 500)) {
-          v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)
-          const h = (v.y - collar(p.scene)) / unit
-          if (h < 4 || h > 26 || (v.z > 0 && h > 12)) continue
-          const r = Math.hypot(v.x, v.z * 1.14) / unit
-          needed = Math.max(needed, (r + 1) / (width * (3 + h * 0.68)))
-        }
-      }
-      return Math.min(1.72, Math.ceil(needed * 100) / 100)
+      return fitPaper(p, meshFor)
+    },
+    beginPaper(p, b) {
+      return beginPaper(p, meshFor, b)
+    },
+    beginBloom(p, b) {
+      return beginBloom(p, b, meshFor)
     },
     beginPlacement(p, b, kind) {
       // A short physical nudge can look large at 200% zoom. Also cap
@@ -912,7 +946,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
             .applyMatrix4(cam.matrixWorldInverse).z
         : 100
       const limit =
-        ((kind === 'move' || kind === 'tilt' ? 28 : 16) *
+        ((kind === 'move' || kind === 'tilt' || kind === 'incline' ? 28 : 16) *
           Math.max(1, distance)) /
         (canvas.clientHeight * cam.projectionMatrix.elements[5])
       return placement.begin(p, b, kind, limit, elastic)

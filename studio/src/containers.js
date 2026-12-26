@@ -2,6 +2,8 @@ import { basket } from './basket.js'
 import { collar, layout } from './arrangements.js'
 import { vase } from './garden.js'
 import { vaseScale } from './vessels.js'
+import { measureSleeve } from './paper-fit.js'
+import { flareRun } from './sleeve.js'
 import { fittedWrap } from './lighting.js'
 
 export function holderFor(p) {
@@ -16,6 +18,7 @@ export function holderFor(p) {
     return bottle
   }
   const group = fittedWrap(p, layout(p.scene))
+  measureSleeve(p, group)
   return shapeWrap(group, p)
 }
 export function shapeWrap(group, p) {
@@ -23,7 +26,7 @@ export function shapeWrap(group, p) {
   const neck = collar(p.scene)
   // The large hydrangea pattern has longer faces by the grip. Distribute
   // the bend over a longer run so those faces stay clear of the lining.
-  const run = p.scene === 4 ? 20 : 12
+  const run = flareRun(p.scene) * scale
   // Keep the lower skirt and the actual tie fixed. A ribbon attached to
   // the upper rim moves with that section of paper.
   group.traverse((m) => {
@@ -33,14 +36,21 @@ export function shapeWrap(group, p) {
       (!m.userData.ribbon && m.material.roughness > 0.4)
     const g = m.geometry,
       a = g.attributes.position
+    // A holder has a fixed size for its lifetime. Scale once, including the
+    // ribbons, and keep that neutral mesh for subsequent spread previews.
+    if (scale !== 1 && !m.userData.mini) {
+      g.translate(0, -neck, 0).scale(scale, scale, scale).translate(0, neck, 0)
+      m.position.multiplyScalar(scale)
+      m.userData.mini = true
+    }
     // Preview against the same undeformed paper every frame. On release
     // the normal build path recreates the final light and contact sources.
-    if (paper && scale === 1) {
+    if (paper) {
       const n = g.attributes.normal
-      if (!g.userData.flat) g.userData.flat = [a.array.slice(), n.array.slice()]
+      if (!m.userData.flat) m.userData.flat = [a.array.slice(), n.array.slice()]
       else {
-        a.array.set(g.userData.flat[0])
-        n.array.set(g.userData.flat[1])
+        a.array.set(m.userData.flat[0])
+        n.array.set(m.userData.flat[1])
         a.needsUpdate = n.needsUpdate = true
         if (p.spread === 1) {
           g.computeBoundingBox()
@@ -65,10 +75,6 @@ export function shapeWrap(group, p) {
       }
       g.computeBoundingBox()
       g.computeBoundingSphere()
-    }
-    if (scale !== 1) {
-      g.translate(0, -neck, 0).scale(scale, scale, scale).translate(0, neck, 0)
-      m.position.multiplyScalar(scale)
     }
   })
   return group
