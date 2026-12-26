@@ -12,7 +12,7 @@ import {
   toggleMarkers,
   inspectFocus,
 } from './focus-panel.js'
-import { dampPose, dragThreshold } from './gesture.js'
+import { dampPose, dragThreshold, touchGrip } from './gesture.js'
 import { bindCompass, compassPanel } from './compass.js'
 import { roles, shelfTypes, starter, starterTypes, nextStem } from './shelf.js'
 import { freeExample, april } from './free-example.js'
@@ -1865,16 +1865,19 @@ function stopGlide() {
   render()
 }
 function advance() {
-  animation = 0
   if (!glide) return
+  if (glide.branch !== current()) return stopGlide()
+  // Drain while the existing frame is still marked as scheduled.
+  drag?.touch?.flush()
+  animation = 0
   const g = glide,
     now = performance.now()
-  if (g.branch !== current()) return stopGlide()
   if (g.released && now - g.released > 72) return stopGlide()
   g.pose = dampPose(
     g.pose,
     g.branch,
     Math.max(1, now - g.last) * (g.released ? 1.7 : 1),
+    g.touch,
   )
   g.last = now
   const b = g.branch
@@ -1907,19 +1910,22 @@ function protectDepth(b) {
 function aimAt(target) {
   const b = current()
   if (glide?.released || (glide && glide.branch !== b)) stopGlide()
+  // Show the first deliberate finger motion without waiting for another
+  // animation frame. Subsequent events share the normal damping loop.
+  const firstTouch = !glide && !!drag?.touch
   if (!glide) {
     const initial = { ...b }
     glide = {
       branch: b,
       initial,
       pose: { ...b },
-      last: performance.now() - 12,
+      touch: firstTouch,
       placement: view.beginPlacement(p, initial, drag?.kind || 'fine'),
     }
   }
   if (!animation) {
     glide.last = performance.now() - 12
-    animation = requestAnimationFrame(advance)
+    if (!firstTouch) animation = requestAnimationFrame(advance)
   }
   // The pointer is absolute from the initial grip. Never feed a previous
   // correction back into the next pointer target or a saved undo step.
@@ -1929,6 +1935,7 @@ function aimAt(target) {
   if (glide.initial.depth !== b.depth || glide.initial.tilt !== b.tilt)
     protectDepth(b)
   reportContact(result)
+  if (firstTouch) advance()
 }
 function releaseGlide() {
   if (!glide || !animation) return stopGlide()
@@ -1997,6 +2004,7 @@ canvas.onpointerdown = (e) => {
     aim,
     kind,
     around,
+    touch: aim && e.pointerType === 'touch' ? touchGrip(aim, aimAt) : null,
     threshold: dragThreshold(e.pointerType),
   }
 }
@@ -2024,7 +2032,8 @@ function pull(e) {
   drag.moved = true
   drag.focus = 0
   if (drag.orig) {
-    if (drag.aim) aimAt(drag.aim(dx, dy))
+    if (drag.touch) drag.touch.move(dx, dy, !!animation, spacing === 'auto')
+    else if (drag.aim) aimAt(drag.aim(dx, dy))
   } else {
     p.camera.yaw = wrapAngle(drag.yaw - dx * 0.42)
     p.camera.pitch = tenths(clamp(drag.pitch + dy * 0.32, -15, 89))
@@ -2036,6 +2045,9 @@ function finish(e) {
   if (e.type !== 'pointerup') return cancelDrag()
   if (!drag || (drag.span && pointers.size)) return
   if (!drag.span) pull(e)
+  // A pointerup can repeat the pending coordinates. Always commit them
+  // before history and lighting, while cancellation just drops the grip.
+  drag.touch?.flush()
   const orig = drag.orig
   if (drag.focus && e.type === 'pointerup') {
     // Only sample after excluding gestures. The marker uses this same pixel.

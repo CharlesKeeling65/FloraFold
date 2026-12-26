@@ -9,6 +9,7 @@ import {
   dampPose,
   dragThreshold,
   stemGesture,
+  touchGrip,
   worldHit,
 } from '../src/gesture.js'
 
@@ -180,5 +181,79 @@ test('sliding the insertion point respects the vessel and never twists the flowe
     assert.equal(frame.x, shifted.x / 2)
     assert.equal(frame.z, 0)
     assert.ok(aim(0, 30).z > 0)
+  }
+})
+
+test('touch solves the first point promptly, then only the newest point per paint', () => {
+  const solved = [],
+    submitted = []
+  const grip = touchGrip(
+    (x, y) => {
+      solved.push([x, y])
+      return { x, y }
+    },
+    (point) => submitted.push(point),
+  )
+  assert.equal(dragThreshold('touch'), 11)
+  grip.move(12, -1, false, false)
+  assert.deepEqual(submitted, [{ x: 12, y: -1 }])
+  for (let x = 13; x <= 84; x++) grip.move(x, -x, true, false)
+  assert.equal(solved.length, 1)
+  grip.flush()
+  assert.deepEqual(solved, [
+    [12, -1],
+    [84, -84],
+  ])
+  grip.move(54, -40, true, false)
+  grip.move(0, 0, true, false)
+  // A finger can lift before the next scheduled paint.
+  grip.flush()
+  grip.flush()
+  assert.equal(submitted.length, 3)
+  assert.deepEqual(submitted.at(-1), { x: 0, y: 0 })
+})
+
+test('touch retains contact paths and a cancelled grip cannot affect its successor', () => {
+  const path = []
+  const create = () =>
+    touchGrip(
+      (x, y) => [x, y],
+      (point) => path.push(point),
+    )
+  const grip = create()
+  grip.move(12, -2, false, false)
+  grip.move(88, 4, true, false)
+  const next = create()
+  next.flush()
+  assert.deepEqual(path, [[12, -2]])
+  for (const x of [15, 21, 18, 0]) next.move(x, 0, true, true)
+  next.flush()
+  assert.deepEqual(path.slice(1), [
+    [15, 0],
+    [21, 0],
+    [18, 0],
+    [0, 0],
+  ])
+})
+
+test('touch damping reduces lag at 60 and 120 Hz without overshooting a limit', () => {
+  const from = { tilt: 14, az: 22, spin: 179, depth: 10 }
+  const limit = { ...from, depth: 15, spin: -179 }
+  const frame = 1000 / 60
+  const first = dampPose(from, limit, frame, true)
+  const half = dampPose(from, limit, frame / 2, true)
+  const twice = dampPose(half, limit, frame / 2, true)
+  assert.ok(first.depth > dampPose(from, limit, frame).depth)
+  assert.ok(first.depth < limit.depth && first.depth > half.depth)
+  assert.ok(Math.abs(first.spin) >= 179)
+  for (const k of Object.keys(from))
+    assert.ok(Math.abs(first[k] - twice[k]) < 1e-8)
+  let touch = from,
+    mouse = from
+  for (let i = 1; i <= 24; i++) {
+    const moving = { ...from, depth: 10 + i * 0.2 }
+    touch = dampPose(touch, moving, frame, true)
+    mouse = dampPose(mouse, moving, frame)
+    assert.ok(touch.depth > mouse.depth && touch.depth < moving.depth)
   }
 })

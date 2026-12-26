@@ -11,6 +11,29 @@ export function dragThreshold(pointerType) {
   return pointerType === 'touch' ? 11 : pointerType === 'pen' ? 5 : 6
 }
 
+// A touch controller may report multiple absolute positions between paints.
+// Use the existing damping frame to drain these, never an extra RAF. Automatic
+// avoidance must keep every point because it integrates the path of contact.
+export function touchGrip(aim, submit) {
+  let x,
+    y,
+    pending = false
+  function flush() {
+    if (!pending) return
+    pending = false
+    submit(aim(x, y))
+  }
+  return {
+    move(dx, dy, framePending, automatic) {
+      x = dx
+      y = dy
+      pending = true
+      if (!framePending || automatic) flush()
+    },
+    flush,
+  }
+}
+
 // Picking outputs positive camera-space depth. Unproject the CSS pixel using
 // the real sensor gate, including any off-axis shift in a Blender preset.
 export function worldHit(camera, rect, x, y, depth) {
@@ -30,11 +53,13 @@ function swing({ tilt, az }) {
   return [tilt * Math.sin(az * rad), tilt * Math.cos(az * rad)]
 }
 
-export function dampPose(current, target, dtMs) {
+export function dampPose(current, target, dtMs, touch = false) {
   const from = pose(current)
   const to = pose({ ...from, ...target })
   if (!(dtMs > 0)) return from
-  const fraction = -Math.expm1(-dtMs / 28)
+  // Direct manipulation responds in about one 60 Hz frame. The filter stays
+  // exponential even at 120 Hz and never predicts past a pressure limit.
+  const fraction = -Math.expm1(-dtMs / (touch ? 17 : 28))
   const mix = (a, b) => a + fraction * (b - a)
   const angle = (a, b) => (a === b ? a : wrap(a + fraction * wrap(b - a)))
   const depth = mix(from.depth, to.depth),
