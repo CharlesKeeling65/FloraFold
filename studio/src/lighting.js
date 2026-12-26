@@ -285,15 +285,18 @@ export function lightController(refresh, notify, live) {
       }
     }
     if (!prime) {
-      message.objects = targets.map(({ source, matrix, clip, mesh }) => {
-        add(source)
-        return {
-          key: source.key,
-          matrix,
-          clip,
-          elastic: mesh.userData.restingPressure,
-        }
-      })
+      message.objects = targets.map(
+        ({ source, matrix, clip, mesh, pressure }) => {
+          add(source)
+          return {
+            key: source.key,
+            matrix,
+            clip,
+            elastic:
+              pressure === undefined ? mesh.userData.restingPressure : pressure,
+          }
+        },
+      )
       sources = new Set([...reference, ...message.objects].map((r) => r.key))
     }
     const done = ({ result, ms }) => {
@@ -426,7 +429,13 @@ export function lightController(refresh, notify, live) {
             }
           })
           ms = Math.max(ms, data.ms)
-          if (!--remaining) done({ result, ms })
+          // Finished workers must not root the meshes and reply buffers of
+          // their last request. Drop handlers before done may start the next.
+          w.onmessage = w.onerror = null
+          if (!--remaining) {
+            if (splitter) splitter.onerror = null
+            done({ result, ms })
+          }
         }
         if (!distribute)
           w.postMessage({ ...message, lane: splitter ? lane : undefined })
@@ -472,7 +481,7 @@ export function lightController(refresh, notify, live) {
     }
   }
   return {
-    stage(p, targets) {
+    stage(p, targets, forecast) {
       if (
         previous !== null ||
         staged ||
@@ -480,11 +489,16 @@ export function lightController(refresh, notify, live) {
         !workers.length ||
         activeScene !== p.scene ||
         status !== 'pending' ||
-        targets.some(
-          (t) => !sources.has(t.source.key) || t.mesh.userData.restingPressure,
-        )
+        targets.some((t) => !sources.has(t.source.key))
       )
         return
+      if (forecast) {
+        const fields = forecast()
+        targets = targets.map((t) => ({
+          ...t,
+          pressure: fields.get(t.mesh) ?? null,
+        }))
+      } else if (targets.some((t) => t.mesh.userData.restingPressure)) return
       staged = { rev: generation, p, targets }
       request(staged)
     },
@@ -497,6 +511,7 @@ export function lightController(refresh, notify, live) {
       return new Promise((resolve) => {
         const timer = setTimeout(resolve, 120)
         splitter.onmessage = () => {
+          splitter.onmessage = null
           clearTimeout(timer)
           resolve()
         }
@@ -516,8 +531,24 @@ export function lightController(refresh, notify, live) {
   }
 }
 
+// The current pressure lattice is mutable. Compare it with the independent
+// forecast, including neighbours, before publishing any speculative light.
+function samePressure(a, b) {
+  if (!a || !b) return !a && !b
+  return (
+    a.cx === b.cx &&
+    a.cy === b.cy &&
+    a.cz === b.cz &&
+    a.n === b.n &&
+    a.step === b.step &&
+    a.count === b.count &&
+    a.values.length === b.values.length &&
+    a.values.every((value, i) => value === b.values[i])
+  )
+}
+
 // Compare actual inputs, including the mesh instance receiving the bytes.
-// Angled cut planes and elastic neighbours always take the normal path.
+// Angled cut planes take the normal path.
 export function sameTargets(before, after) {
   return (
     before.length === after.length &&
@@ -527,7 +558,7 @@ export function sameTargets(before, after) {
         a.mesh === b.mesh &&
         a.source === b.source &&
         a.clip === b.clip &&
-        !b.mesh.userData.restingPressure &&
+        samePressure(a.pressure, b.mesh.userData.restingPressure) &&
         a.matrix.every((value, j) => value === b.matrix[j])
       )
     })

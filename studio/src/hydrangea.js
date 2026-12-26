@@ -270,6 +270,62 @@ function sampleRest(b, mesh, field) {
   return new Float32Array(points)
 }
 
+function locate(r) {
+  const { mesh } = r
+  if (r.field)
+    r.toGrid.copy(mesh.matrixWorld).invert().premultiply(r.field.toGrid)
+  r.center.copy(r.natural).applyMatrix4(mesh.matrixWorld)
+  r.world.copy(r.box).applyMatrix4(mesh.matrixWorld)
+}
+
+function pressure(r, records, enabled) {
+  r.goal.fill(0)
+  if (!enabled) return null
+  r.inverse.copy(r.mesh.matrixWorld).invert()
+  const bounds = r.world.clone().expandByScalar(1.75 * r.mesh.scale.x)
+  for (const peer of records) {
+    if (peer === r || !bounds.intersectsBox(peer.world)) continue
+    let weight = 1
+    if (r.original && peer.original) {
+      // The untouched bouquet already contains intentional overlap.
+      // Only activate pairs that approach or shear past one another.
+      const d = r.center.distanceTo(peer.center)
+      const base = r.natural.distanceTo(peer.natural)
+      const motion = r.center
+        .clone()
+        .sub(peer.center)
+        .sub(r.natural)
+        .add(peer.natural)
+        .length()
+      weight = smooth(clamp((base - d + 0.32 * motion) / 1.15))
+    }
+    if (weight <= 0.001) continue
+    // A wide contact patch alone can wilt a nearby but separate blossom.
+    // Gate it with narrow, bidirectional surface samples first.
+    if (r.field && peer.field) {
+      const into =
+        hits(r.samples, r.mesh.matrixWorld, peer.toGrid, peer.field) / 64
+      const back =
+        hits(peer.samples, peer.mesh.matrixWorld, r.toGrid, r.field) / 64
+      // A small but reciprocal touch can be a real petal crossing.
+      // A one-sided fringe of the smoothed mask is weak evidence.
+      weight *= Math.max(
+        smooth(clamp((into + back - 1) / 5)),
+        0.5 * smooth(clamp((Math.min(into, back) - 0.16) / 0.5)),
+      )
+    }
+    if (weight > 0.001) press(r, peer, weight)
+  }
+  // Only the immutable end pose is sent to the lighting workers.
+  // Parallelise exposure with the visible return to that same pose.
+  let pressed = false
+  for (let i = 0; i < r.goal.length; i++) {
+    r.goal[i] = (r.goal[i] * r.response[i]) / r.mesh.scale.x
+    if (r.goal[i] > 0) pressed = true
+  }
+  return pressed ? { ...r.grid, values: r.goal } : null
+}
+
 export function createHydrangeas() {
   const cache = new WeakMap()
   function prepare(b, mesh, field) {
@@ -322,63 +378,12 @@ export function createHydrangeas() {
           const src = cut(b.type)
           r.original =
             p.hand && p.scene && src?.doc.num === p.scene && src.slot === b.id
-          if (r.field)
-            r.toGrid.copy(mesh.matrixWorld).invert().premultiply(r.field.toGrid)
-          r.center.copy(r.natural).applyMatrix4(mesh.matrixWorld)
-          r.world.copy(r.box).applyMatrix4(mesh.matrixWorld)
+          locate(r)
           records.push(r)
         }
         for (const r of records)
           if (r.grid) {
-            r.goal.fill(0)
-            r.mesh.userData.restingPressure = null
-            if (!enabled) continue
-            r.inverse.copy(r.mesh.matrixWorld).invert()
-            const bounds = r.world.clone().expandByScalar(1.75 * r.mesh.scale.x)
-            for (const peer of records) {
-              if (peer === r || !bounds.intersectsBox(peer.world)) continue
-              let weight = 1
-              if (r.original && peer.original) {
-                // The untouched bouquet already contains intentional overlap.
-                // Only activate pairs that approach or shear past one another.
-                const d = r.center.distanceTo(peer.center)
-                const base = r.natural.distanceTo(peer.natural)
-                const motion = r.center
-                  .clone()
-                  .sub(peer.center)
-                  .sub(r.natural)
-                  .add(peer.natural)
-                  .length()
-                weight = smooth(clamp((base - d + 0.32 * motion) / 1.15))
-              }
-              if (weight <= 0.001) continue
-              // A wide contact patch alone can wilt a nearby but separate blossom.
-              // Gate it with narrow, bidirectional surface samples first.
-              if (r.field && peer.field) {
-                const into =
-                  hits(r.samples, r.mesh.matrixWorld, peer.toGrid, peer.field) /
-                  64
-                const back =
-                  hits(peer.samples, peer.mesh.matrixWorld, r.toGrid, r.field) /
-                  64
-                // A small but reciprocal touch can be a real petal crossing.
-                // A one-sided fringe of the smoothed mask is weak evidence.
-                weight *= Math.max(
-                  smooth(clamp((into + back - 1) / 5)),
-                  0.5 * smooth(clamp((Math.min(into, back) - 0.16) / 0.5)),
-                )
-              }
-              if (weight > 0.001) press(r, peer, weight)
-            }
-            // Only the immutable end pose is sent to the lighting workers.
-            // Parallelise exposure with the visible return to that same pose.
-            let pressed = false
-            for (let i = 0; i < r.goal.length; i++) {
-              r.goal[i] = (r.goal[i] * r.response[i]) / r.mesh.scale.x
-              if (r.goal[i] > 0) pressed = true
-            }
-            if (pressed)
-              r.mesh.userData.restingPressure = { ...r.grid, values: r.goal }
+            r.mesh.userData.restingPressure = pressure(r, records, enabled)
           }
       }
     }
@@ -429,5 +434,34 @@ export function createHydrangeas() {
     if (changed) version++
     return { active, mm, changed, changedMeshes, version }
   }
-  return { prepare, update }
+  // The pointer specifies an exact final transform before the visible glide
+  // catches up. Evaluate the same contacts without touching the live simulation.
+  // Only control lattices need new storage, never positions or normals.
+  function forecast(mesh, pose) {
+    const projected = records.map((record) => {
+      if (record.mesh !== mesh && !record.grid) return record
+      const r = { ...record }
+      if (r.grid) {
+        r.goal = new Float32Array(record.goal.length)
+        r.inverse = new Matrix4()
+      }
+      if (r.mesh === mesh) {
+        r.mesh = pose
+        r.toGrid = new Matrix4()
+        r.world = new Box3()
+        r.center = new Vector3()
+        locate(r)
+      }
+      return r
+    })
+    const fields = new Map()
+    for (const r of projected)
+      if (r.grid)
+        fields.set(
+          r.mesh === pose ? mesh : r.mesh,
+          pressure(r, projected, true),
+        )
+    return fields
+  }
+  return { prepare, update, forecast }
 }

@@ -206,6 +206,29 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     springActive = false,
     springTime = 0,
     springVersion = 0
+  let pressureTimer, heldPose
+  function prepareRelease(p, id) {
+    // The final pose is known at pointerup. Overlap shadow tracing with the
+    // damping tail, without ever applying a speculative pose to the scene.
+    if (!settled.length) return
+    const branch = p.stems.find((b) => b.id === id)
+    const mesh = meshMap.get(id)
+    if (!branch || branch.cut || !mesh) return
+    const index = settled.findIndex((t) => t.mesh === mesh)
+    if (index < 0) return
+    const pose = new T.Object3D()
+    pose.geometry = mesh.geometry
+    arrangeStem(branch, pose, p)
+    pose.updateMatrixWorld(true)
+    const predicted = settled.slice()
+    predicted[index] = { ...settled[index], matrix: pose.matrix.toArray() }
+    lighting.stage(
+      p,
+      predicted,
+      elastic ? () => springs.forecast(mesh, pose) : undefined,
+    )
+  }
+
   function warmContact(b, m) {
     const input = placement.prepare(b, m)
     if (hydrangea(b.type)) springs.prepare(b, m, input.field)
@@ -563,6 +586,23 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       }
     }
     const exposure = content + '/' + Number(elastic)
+    // When the pressure guard stops a branch the finger can keep moving.
+    // Use that quiet interval once, and keep the result hidden until release.
+    // Do not restart on each animation tick of the same resting shape.
+    const holding =
+      elastic &&
+      dragging &&
+      settled.some((t) => t.mesh.userData.restingPressure)
+        ? exposure
+        : null
+    if (holding !== heldPose) {
+      heldPose = holding
+      clearTimeout(pressureTimer)
+      if (holding && !document.hidden && !navigator.connection?.saveData)
+        pressureTimer = setTimeout(() => {
+          if (!document.hidden && active === 'branch') prepareRelease(p, id)
+        }, 100)
+    }
     content += '/' + springVersion
     if (previewing) {
       shown = dragging ? content : null
@@ -892,23 +932,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         mode,
       })
     },
-    prepareRelease(p, id) {
-      // The final pose is known at pointerup. Overlap shadow tracing with the
-      // damping tail, without ever applying a speculative pose to the scene.
-      if (elastic || !settled.length) return
-      const branch = p.stems.find((b) => b.id === id)
-      const mesh = meshMap.get(id)
-      if (!branch || branch.cut || !mesh) return
-      const index = settled.findIndex((t) => t.mesh === mesh)
-      if (index < 0) return
-      const pose = new T.Object3D()
-      pose.geometry = mesh.geometry
-      arrangeStem(branch, pose, p)
-      pose.updateMatrix()
-      const predicted = settled.slice()
-      predicted[index] = { ...settled[index], matrix: pose.matrix.toArray() }
-      lighting.stage(p, predicted)
-    },
+    prepareRelease,
     beginDrag(id) {
       if (
         !hardware ||
