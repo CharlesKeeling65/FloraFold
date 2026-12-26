@@ -2,6 +2,7 @@
 // front than the back, and one lining can extend above the next sheet.
 // Store the innermost radius by height and direction, in unscaled cm.
 import { Object3D } from 'three'
+import { canDrape, solveDrape } from './paper-drape.js'
 import { arrangeStem } from './placement.js'
 import { collar, layout, cut } from './arrangements.js'
 import { cutSheet } from './portrait.js'
@@ -127,20 +128,38 @@ function measure(b, p, mesh, profile, obj) {
   obj.updateMatrix()
   const e = obj.matrix.elements
   let required = 0.74,
-    contact = 0
+    contact = 0,
+    beyond = false
+  const height = sleeveHeight(p.scene),
+    width = sleeveWidth(p.scene)
+  const low = canDrape(p)
+    ? Math.max(-8.85 * height, p.scene ? 2 - neck : -1.5)
+    : 0
+  const rolled = p.wrapShape === 'roll'
   // Dense petals contain many duplicate and near-duplicate vertices. Bound
   // work for long, multi-headed stems. Small twigs keep every sample.
   const stride = Math.max(1, Math.floor(a.count / 6200))
-  const coords = a.array
+  const coords =
+    mesh.userData.hash === 'preview'
+      ? a.array
+      : (g.userData.neutral?.position ?? a.array)
   for (let i = 0; i < coords.length; i += 3 * stride) {
     const u = coords[i],
       v = coords[i + 1],
       w = coords[i + 2]
     const y = e[1] * u + e[5] * v + e[9] * w + e[13] - neck
     const j = Math.round(step * y)
-    if (j < 0 || j >= rows) continue
+    if (y < low || j >= rows) continue
     const x = e[0] * u + e[4] * v + e[8] * w + e[12]
     const z = e[2] * u + e[6] * v + e[10] * w + e[14]
+    if (y < 0) {
+      // Below the grip, changing the mouth has no effect. Only the cuff
+      // can accommodate a leaf or a curved stem protruding through it.
+      const h = y / height
+      const r = width * sleeveRadius(0, rolled, h, 0, 0)
+      if (x * x + z * z > r * r) contact = Infinity
+      continue
+    }
     const t = Math.min(1, Math.max(0, y / run))
     const ease = t * t * (3 - 2 * t)
     const pad = 0.18
@@ -158,10 +177,12 @@ function measure(b, p, mesh, profile, obj) {
     // a leaf touching the fixed tie should never force a balloon-like rim.
     const need = 1 + (gap + pad) / (r * ease)
     const limit = Math.min(1.72, 1.08 + 1.6 * ease)
-    contact = Math.max(contact, 1 + gap / (r * ease))
+    const hit = 1 + gap / (r * ease)
+    if (y > 16 * height && hit > 1.72) beyond = true
+    contact = Math.max(contact, hit)
     required = Math.max(required, Math.min(limit, need))
   }
-  const result = { key: k, required, contact }
+  const result = { key: k, required, contact, beyond }
   envelope.set(g, result)
   return result
 }
@@ -201,7 +222,8 @@ export function fitPaper(p, meshFor) {
   let spread = p.spread,
     id,
     contact = 0,
-    at
+    at,
+    beyond
   if (!applicable(p) || !p.stems.length) return { spread, blocked: false, id }
   const project = sized(p),
     obj = new Object3D()
@@ -210,6 +232,7 @@ export function fitPaper(p, meshFor) {
     if (!mesh) continue
     const q = proposed(project, mesh, b, obj)
     if (q.required > spread) id = b.id
+    if (q.beyond) beyond = b.id
     if (q.contact > contact) {
       at = b.id
       contact = q.contact
@@ -217,6 +240,16 @@ export function fitPaper(p, meshFor) {
     spread = Math.max(spread, q.required)
   }
   spread = round(p.spread, spread)
+  if (contact > spread && canDrape(p)) {
+    const fit = solveDrape({ ...p, spread }, meshFor)
+    if (fit.active)
+      return {
+        spread,
+        drape: true,
+        blocked: !!beyond || fit.blocked,
+        id: beyond ?? fit.id ?? at,
+      }
+  }
   return { spread, blocked: contact > spread, id: contact > spread ? at : id }
 }
 

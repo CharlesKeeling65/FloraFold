@@ -463,5 +463,5 @@ export function createHydrangeas() {
         )
     return fields
   }
-  return { prepare, update, forecast }
+  return { prepare, update, forecast, invalidate: (mesh) => cache.delete(mesh) }
 }

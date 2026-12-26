@@ -118,6 +118,18 @@ export function check(p) {
     p.wrapShape = p.scene && p.originalWrap ? 'fold' : 'roll'
   p.vessel ??= 'vase'
   p.spread ??= 1
+  // The optional flag requests a deterministic fit of the existing sheets.
+  // Persist no derived vertex data. Older, unmodified works keep their schema.
+  if (Object.hasOwn(p, 'drape')) {
+    base.drape = true
+    ok(
+      p.drape === true &&
+        p.hand &&
+        !p.originalWrap &&
+        p.layers?.length &&
+        p.stems?.length,
+    )
+  }
   obj(p, base)
   ok([...Object.keys(vases), 'large', 'small', 'mini'].includes(p.vessel))
   ok(p.vessel === 'mini' ? p.hand : p.vessel === 'vase' || !p.hand)

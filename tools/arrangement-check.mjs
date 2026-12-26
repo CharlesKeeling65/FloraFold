@@ -7,6 +7,7 @@ import { layout } from '../studio/src/arrangements.js'
 import { initial } from '../studio/src/state.js'
 import { preset } from '../studio/src/collection.js'
 import { holderFor } from '../studio/src/containers.js'
+import { fitPaper } from '../studio/src/paper-fit.js'
 import { arrangeStem } from '../studio/src/placement.js'
 import { sprig } from '../studio/src/garden.js'
 import { portraitMesh } from '../studio/src/portrait.js'
@@ -146,18 +147,18 @@ function audit(A, B, total, clip) {
   compare(A.tree, B.tree)
 }
 
-function measure(n) {
-  const doc = layout(n),
-    p = doc ? initial(false, n) : preset(n)
+function measure(n, wrapped) {
+  const doc = layout(n)
+  const p = wrapped ?? (doc ? initial(false, n) : preset(n))
   // Match the neckClip plane in view.js. The hidden section below the
   // handle of a free bouquet does not participate in rendering or shadows.
-  const clip = doc ? -Infinity : -1.5
-  const holder = doc ? portraitMesh(doc, 0) : holderFor(p)
+  const clip = doc ? (wrapped ? 2 : -Infinity) : -1.5
+  const holder = doc && !wrapped ? portraitMesh(doc, 0) : holderFor(p)
   const panels = [],
     stems = [],
     sum = {}
   holder.updateMatrixWorld(true)
-  if (doc) {
+  if (doc && !wrapped) {
     let first = 0
     for (const [kind, , count] of doc.chunks[0].slices) {
       panels.push(
@@ -197,8 +198,9 @@ function measure(n) {
         audit(A, B, sum, -Infinity)
     for (const B of stems) audit(A, B, sum, clip)
   }
-  for (const [i, A] of stems.entries())
-    for (const B of stems.slice(i + 1)) audit(A, B, sum, clip)
+  if (!wrapped)
+    for (const [i, A] of stems.entries())
+      for (const B of stems.slice(i + 1)) audit(A, B, sum, clip)
   return {
     n,
     stems: p.stems.length,
@@ -256,4 +258,49 @@ for (const spread of [0.74, 1.72]) {
   }
   if (sum['paper-paper'] || sum['paper-ribbon'])
     throw Error(`Hydrangea paper flare ${spread}: ${JSON.stringify(sum)}`)
+}
+
+// Refit seven unchanged compositions. A paper may bend near the grip, but
+// neither a layer nor its tie should cut through another surface. Check the
+// resulting triangles independently of the runtime probes and warnings.
+if (process.argv.includes('--sleeves')) {
+  for (let n = 1; n <= 7; n++) {
+    const doc = layout(n)
+    const p = doc ? initial(false, n) : preset(n)
+    Object.assign(p, { hand: true, originalWrap: false, vessel: 'vase' })
+    const original = JSON.stringify(p.stems)
+    const meshes = new Map(p.stems.map((b) => [b.id, sprig(b, false, !!doc)]))
+    const seen = new Map()
+    for (const wrapShape of ['fold', 'roll'])
+      for (const start of [p.spread, 0.74]) {
+        const test = { ...p, wrapShape, spread: start }
+        const fit = fitPaper(test, (b) => meshes.get(b.id))
+        test.spread = fit.spread
+        if (fit.drape) test.drape = true
+        if (JSON.stringify(test.stems) !== original)
+          throw Error('Refit moved a stem')
+        const key = [wrapShape, test.spread, test.drape].join('/')
+        if (!seen.has(key)) seen.set(key, measure(n, test).cm)
+        const cm = seen.get(key)
+        console.log(
+          JSON.stringify({
+            n,
+            wrapShape,
+            start,
+            width: test.spread,
+            drape: !!test.drape,
+            cm,
+          }),
+        )
+        if (
+          Object.values(cm).some(Boolean) &&
+          !process.argv.includes('--report')
+        )
+          process.exitCode = 1
+      }
+    for (const m of meshes.values()) {
+      m.geometry.dispose()
+      m.material.dispose()
+    }
+  }
 }

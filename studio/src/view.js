@@ -19,10 +19,10 @@ import { specimen } from './models.js'
 import * as T from 'three'
 import { optics } from './optics.js'
 import { inspectLeaves } from './trim-contact.js'
-import { furl } from './custom.js'
+import { previewPetals } from './bloom-preview.js'
 import { beginBloom } from './bloom-contact.js'
 import { fitPaper, beginPaper } from './paper-fit.js'
-import { holderFor, shapeWrap } from './containers.js'
+import { holderFor, refitWrap, shapeWrap } from './containers.js'
 import { mouth } from './placement.js'
 import { sprig } from './garden.js'
 import { arrangeStem, createPlacement } from './placement.js'
@@ -51,6 +51,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   let holder,
     last,
     selected,
+    cutKey,
     stamp = ''
   function dispose(o) {
     scene.remove(o)
@@ -213,7 +214,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   function prepareRelease(p, id) {
     // The final pose is known at pointerup. Overlap shadow tracing with the
     // damping tail, without ever applying a speculative pose to the scene.
-    if (!settled.length || stamp === 'preview') return
+    if (!settled.length || stamp === 'preview' || p.drape) return
     const branch = p.stems.find((b) => b.id === id)
     const mesh = meshMap.get(id)
     if (!branch || branch.cut || !mesh) return
@@ -239,36 +240,44 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   }
   function previewBloom(b, p) {
     const m = meshMap.get(b.id)
-    // Procedural cultivars can change topology. Let their own generators
-    // handle each coalesced frame. Captured stems share the same vertex order.
-    if (!m || b.type >= 53) return meshFor(b, p, true)
-    const g = m.geometry
-    if (!m.userData.unfurled) {
-      const fresh = sprig(
-        { ...b, bloom: 1 },
-        false,
-        !!p.scene && b.seat === undefined,
-      )
-      const { position, normal } = fresh.geometry.attributes
-      m.userData.unfurled = [position.array, normal.array]
-      fresh.geometry.dispose()
-      fresh.material.dispose()
-    }
-    const { position, normal } = g.attributes
-    position.array.set(m.userData.unfurled[0])
-    normal.array.set(m.userData.unfurled[1])
-    furl(m, b)
-    if (b.bloom === 1) {
-      g.computeBoundingBox()
-      g.computeBoundingSphere()
-    }
-    position.needsUpdate = normal.needsUpdate = true
+    if (!m || !previewPetals(m, b, p)) return meshFor(b, p, true)
     m.userData.hash = 'preview'
+    m.userData.previewKey = meshKey(b, p)
     return m
   }
-  function meshFor(b, p, transient = false) {
-    let m = meshMap.get(b.id)
-    const hash = [
+
+  // Keep the immutable previous light target separate, even when subsequent
+  // gestures reuse the buffers. Workers cache the cluster under this key.
+  function updateSource(m) {
+    if (!m.isMesh) return
+    const g = m.geometry
+    const source = g.userData.neutral
+    if (!source) return
+    g.userData.neutral = {
+      ...source,
+      key: g.uuid + '/' + g.attributes.position.version,
+      position: g.attributes.position.array,
+      normal: g.attributes.normal.array,
+    }
+  }
+
+  function finishBloom(b, p) {
+    const m = meshMap.get(b.id)
+    // Only stable-topology, non-elastic flowers without a baked reference.
+    // Other heads must rebuild their rest mesh before pressure is applied.
+    if (m?.userData.hash !== 'preview' || ![0, 1, 2, 54, 55].includes(b.type))
+      return
+    const hash = meshKey(b, p)
+    if (hash !== m.userData.previewKey && !previewPetals(m, b, p)) return
+    m.userData.hash = hash
+    delete m.userData.previewKey
+    updateSource(m)
+    placement.invalidate(m)
+    springs.invalidate(m)
+    preview.prime(m, true)
+  }
+  function meshKey(b, p) {
+    return [
       p.scene,
       cut(b.type) || specimen(b.type) ? 0 : b.cut,
       b.type,
@@ -278,6 +287,14 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       b.petals?.scale,
       ...b.removed,
     ].join('/')
+  }
+  function peekStem(b, p) {
+    const m = meshMap.get(b.id)
+    return m?.userData.hash === meshKey(b, p) ? m : null
+  }
+  function meshFor(b, p, transient = false) {
+    let m = meshMap.get(b.id)
+    const hash = meshKey(b, p)
     if (m?.userData.hash !== hash) {
       if (m) dispose(m)
       origin.delete(b.id)
@@ -351,6 +368,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       p.wrapShape,
       p.vessel,
       p.spread,
+      !!p.drape,
       p.silk,
       p.hand && !p.originalWrap ? [p.layers, p.ribbon, p.silk] : null,
       p.stems,
@@ -422,41 +440,71 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
 
     floor.visible = !p.hand
     floor.position.y = p.vessel === 'small' ? 5 : 0
-    const tag = original
-      ? 'original' + doc.num
-      : p.hand
+    const cutId =
+      p.hand && !original
         ? JSON.stringify([
             p.scene,
             p.vessel,
-            p.spread,
             p.wrapShape,
             p.layers,
             p.ribbon,
             p.silk,
           ])
+        : null
+    const tag = original
+      ? 'original' + doc.num
+      : p.hand
+        ? p.drape
+          ? content
+          : cutId + '/' + p.spread
         : p.vessel + p.silk
-    if (
-      (fast === 'spread' || fast === 'branch' || fast === 'bloom') &&
-      holder &&
-      !original &&
-      p.hand &&
-      stamp !== tag
-    ) {
-      // Reuse the original paper and ribbon throughout a grip. The next full
-      // pass creates fresh occluders from the exact committed paper profile.
-      if (holder.userData.previewSpread !== p.spread) {
-        shapeWrap(holder, p)
-        holder.userData.previewSpread = p.spread
-        preview.reset()
+    if (stamp !== tag) {
+      if (holder && cutId && cutId === cutKey) {
+        // The topology, dimensions and material of all sheets still match.
+        // Keep the ribbon and lighting attributes resident across the gesture.
+        if (shaping || fast === 'branch') {
+          if (holder.userData.previewSpread !== p.spread) {
+            shapeWrap(holder, p)
+            holder.userData.previewSpread = p.spread
+            preview.reset()
+          }
+          stamp = 'preview'
+        } else {
+          if (
+            p.drape ||
+            holder.userData.draped ||
+            holder.userData.previewSpread !== p.spread
+          )
+            refitWrap(holder, p, meshFor)
+          holder.traverse(updateSource)
+          stamp = tag
+        }
+      } else {
+        if (holder) dispose(holder)
+        holder = original
+          ? seed[0] || portraitMesh(doc, 0)
+          : holderFor(p, meshFor)
+        if (original) holder.renderOrder = -1
+        scene.add(holder)
+        stamp = tag
+        cutKey = cutId
+        // An imported bouquet can be fully rendered before its first grip.
+        // Warm only the selected pattern once, outside the input handler.
+        if (
+          cutId &&
+          p.layers.length &&
+          p.stems.length &&
+          window.requestIdleCallback
+        ) {
+          const group = holder
+          window.requestIdleCallback(() => {
+            if (group !== holder || interrupted || !last || active) return
+            const branch = last.stems[0]
+            const mesh = branch && peekStem(branch, last)
+            if (mesh) beginPaper(last, () => mesh, branch)(branch)
+          })
+        }
       }
-      stamp = 'preview'
-    } else if (tag !== stamp) {
-      if (holder) dispose(holder)
-      holder = original ? seed[0] || portraitMesh(doc, 0) : holderFor(p)
-      // Stable draw order also when undo recreates the holder after the stems.
-      if (original) holder.renderOrder = -1
-      scene.add(holder)
-      stamp = tag
     }
     for (const [i, m] of meshMap)
       if (!p.stems.some((b) => b.id === i)) {
@@ -474,6 +522,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       fast &&
       (dragging || !moved) &&
       !(framing && c.focus && fast === 'camera')
+    const collectLight = !square && !previewing && !moving && !shaping
     const edited =
       doc &&
       (!original ||
@@ -494,7 +543,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (original) {
       const source = prepare(holder, doc, 0)
       relight(holder, quality, 1, c.light)
-      if (!previewing) targets.push(target(holder, source))
+      if (collectLight) targets.push(target(holder, source))
     } else
       holder.traverse((m) => {
         if (!m.isMesh) return
@@ -506,7 +555,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         const source = prepare(m, doc, undefined, null, part)
         if (continuous) live.attach(m)
         standardLight(m, quality, c.light)
-        if (!previewing) targets.push(target(m, source))
+        if (collectLight) targets.push(target(m, source))
       })
 
     for (const [order, b] of p.stems.entries()) {
@@ -554,8 +603,11 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       m.material.clipShadows = !!m.material.clippingPlanes
       const source = prepare(m, mounted ? doc : null, authored?.slot, b)
       if (continuous) live.attach(m)
-      if (!previewing) targets.push(target(m, source))
-      if (moving && id === b.id) live.move(m, preview.prime(m), origin.get(id))
+      if (collectLight) targets.push(target(m, source))
+      if (moving && id === b.id) {
+        m.updateWorldMatrix(true, false)
+        live.move(m, preview.prime(m), origin.get(id))
+      }
       if (authored) {
         relight(m, quality, previewing && b.id === id ? 0.9 : 1, c.light)
         for (const pos of authored.heads)
@@ -907,6 +959,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   observer.observe(canvas)
   return {
     draw,
+    peekStem,
+    finishBloom,
     get interrupted() {
       return interrupted
     },

@@ -336,7 +336,9 @@ export function tieRibbon(p, bandOnly = false) {
   const width = sleeveWidth(p.scene)
   const s = surface(),
     r = p.layers.length ? tieRadius(p.layers.length) + 0.14 : 2.15
-  s.patch(90, 5, (u, v) => [
+  const columns = 90,
+    rows = 5
+  s.patch(columns, rows, (u, v) => [
     polar(r + 0.03 * sin(pi * v), turn * u, v * 1.47 - 1.58),
     C(p.silk),
   ])
@@ -373,6 +375,8 @@ export function tieRibbon(p, bandOnly = false) {
   }
   const ribbon = s.mesh({ roughness: p.ribbon === 1 ? 0.35 : 0.62 })
   ribbon.userData.ribbon = true
+  // The band follows the cuff. The bow and both tails stay rigid.
+  ribbon.userData.bandCount = (columns + 1) * (rows + 1)
   ribbon.geometry.scale(width, width, width)
   ribbon.geometry.translate(0, collar(p.scene), 0)
   return ribbon

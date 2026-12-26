@@ -172,9 +172,9 @@ export function motion(renderer, software) {
   }
   const local = new T.Vector3()
   const heads = new WeakMap()
-  function prime(mesh) {
+  function prime(mesh, refresh = false) {
     const g = mesh.geometry
-    if (heads.has(g)) return heads.get(g)
+    if (!refresh && heads.has(g)) return heads.get(g)
     if (!g.boundingBox) g.computeBoundingBox()
     const top = g.boundingBox.max.y,
       bottom = g.boundingBox.min.y

@@ -291,6 +291,9 @@ function paperNotice(fit, adjusted) {
   const index = p.stems.findIndex((b) => b.id === fit.id)
   const who = index < 0 ? '花枝' : '第 ' + (index + 1) + ' 枝'
   if (fit.blocked) contactNote(who + '仍可能穿纸，试试提起或修剪', 'warn')
+  else if (adjusted && fit.drape) contactNote('包装已沿枝叶留出空间', 'moved')
+  else if (fit.drape && !p.drape)
+    contactNote(who + '靠近纸面，可按花束展开', 'warn')
   else if (adjusted)
     contactNote('纸口已留出空间 · ' + p.spread.toFixed(2) + ' ×', 'moved')
   else if (fit.spread > p.spread)
@@ -301,12 +304,20 @@ function paperNotice(fit, adjusted) {
 // Fit only on deliberate layout edits. A loaded work, an undo or a colour
 // change must never re-pack the bouquet. Automatic widening is part of
 // the same history entry as the stem or vessel which caused it.
-function settlePaper(explicit = false) {
-  if (!hasPaper()) return false
+function settlePaper(explicit = false, keepWidth = false) {
+  if (!hasPaper()) {
+    delete p.drape
+    return false
+  }
   const fit = view.paperFit(explicit ? { ...p, spread: 1 } : p)
-  const adjust = explicit || (spacing === 'auto' && fit.spread > p.spread)
+  const auto = explicit || spacing === 'auto'
+  const adjust = explicit || (auto && !keepWidth && fit.spread > p.spread)
   if (adjust) p.spread = fit.spread
-  return paperNotice(fit, adjust)
+  if (auto) {
+    if (fit.drape) p.drape = true
+    else delete p.drape
+  }
+  return paperNotice(fit, adjust || (auto && fit.drape))
 }
 function vesselCommit(refine) {
   settlePaper()
@@ -370,6 +381,12 @@ function render(fast = false) {
       const input = $('[data-range=' + key + ']')
       if (!input) continue
       const n = tenths(current()[key])
+      if (
+        input.valueAsNumber === n &&
+        input.parentNode.querySelector('output').textContent ===
+          n + input.dataset.unit
+      )
+        continue
       input.value = n
       input.parentNode.querySelector('output').textContent =
         n + input.dataset.unit
@@ -386,7 +403,8 @@ function render(fast = false) {
       p.camera.pitch.toFixed(1) + '°'
     pitch.style.setProperty('--pc', (100 * (p.camera.pitch + 15)) / 104 + '%')
   }
-  $('#zoom').textContent = Math.round(p.camera.zoom * 100) + '%'
+  const zoom = Math.round(p.camera.zoom * 100) + '%'
+  if ($('#zoom').textContent !== zoom) $('#zoom').textContent = zoom
   if ($('#meter'))
     $('#meter').textContent =
       '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
@@ -684,7 +702,7 @@ function inspector() {
   const expanded = $('#compass')?.open
   compass = null
   const b = current()
-  warmBloom(p, mode === 'adjust' ? b : null)
+  warmBloom(p, mode === 'adjust' ? b : null, view?.peekStem)
   const el = $('#inspector')
   $('#modes').innerHTML = modes
     .map(([key, ic, name]) => btn(key, name, ic, mode === key ? 'active' : ''))
@@ -1704,6 +1722,8 @@ function action(code) {
     [
       'shape',
       'custom',
+      'original',
+      'delete',
       'layer',
       'copylayer',
       'remove',
@@ -1933,10 +1953,12 @@ $('#right').onchange = (e) => {
     const key = e.target.dataset.range
     clearSlider()
     if (key === 'bloom') {
+      view.finishBloom(current(), p)
       protectDepth(current())
       if (p.camera.target?.id === id)
         retarget(p.camera.focusMode, view.focus.info.camera.focus)
     }
+    if (key === 'spread') settlePaper(false, true)
     if (key === 'cut') checkTrim(current(), false)
     if (key === 'bloom' || key === 'cut') settlePaper()
     if (mode === 'trim') inspector()
