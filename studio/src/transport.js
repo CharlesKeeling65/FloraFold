@@ -122,7 +122,10 @@ export function makeTransport(lane, warp = compression) {
   function piece(g, start, end, owner) {
     const n = end - start
     const indices = g.index
-    const faces = []
+    // Keep original face order and integer vertex IDs. A full stem needs
+    // only a transferable copy. Split stems include the complete one-ring.
+    const Index = g.ids.length <= 65536 ? Uint16Array : Uint32Array
+    let faces
     const halo = new Map()
     function inside(i) {
       return i >= start && i < end
@@ -132,12 +135,28 @@ export function makeTransport(lane, warp = compression) {
       if (!halo.has(i)) halo.set(i, n + halo.size)
       return halo.get(i)
     }
-    for (let t = 0; t < indices.length; t += 3) {
-      const i = indices[t],
-        j = indices[t + 1],
-        k = indices[t + 2]
-      if (inside(i) || inside(j) || inside(k))
-        faces.push(local(i), local(j), local(k))
+    if (n === g.ids.length) faces = new Index(indices)
+    else {
+      let length = 0
+      for (let t = 0; t < indices.length; t += 3)
+        if (
+          inside(indices[t]) ||
+          inside(indices[t + 1]) ||
+          inside(indices[t + 2])
+        )
+          length += 3
+      faces = new Index(length)
+      let cursor = 0
+      for (let t = 0; t < indices.length; t += 3) {
+        const i = indices[t],
+          j = indices[t + 1],
+          k = indices[t + 2]
+        if (inside(i) || inside(j) || inside(k)) {
+          faces[cursor++] = local(i)
+          faces[cursor++] = local(j)
+          faces[cursor++] = local(k)
+        }
+      }
     }
     function gather(a, width) {
       if (!a) return
@@ -149,15 +168,19 @@ export function makeTransport(lane, warp = compression) {
       return out
     }
     const ids = gather(g.ids, 1)
-    const map = new Map()
+    const map = new Uint32Array(g.cloud.length / 7)
+    let size = 0
     for (let i = 0; i < ids.length; i++) {
       const id = ids[i]
-      if (!map.has(id)) map.set(id, map.size)
-      ids[i] = map.get(id)
+      if (!map[id]) map[id] = ++size
+      ids[i] = map[id] - 1
     }
-    const probes = new Float32Array(map.size * 7)
-    for (const [from, to] of map)
+    const probes = new Float32Array(size * 7)
+    for (let from = 0; from < map.length; from++) {
+      if (!map[from]) continue
+      const to = map[from] - 1
       for (let j = 0; j < 7; j++) probes[to * 7 + j] = g.cloud[from * 7 + j]
+    }
     return {
       key: g.key,
       lane: owner,
@@ -168,7 +191,7 @@ export function makeTransport(lane, warp = compression) {
       start,
       length: n,
       halo: Uint32Array.from(halo.keys()),
-      index: Uint32Array.from(faces),
+      index: faces,
       normal: gather(g.normal, 3),
       norm: g.norm,
       part: g.part,
@@ -568,13 +591,22 @@ export function makeTransport(lane, warp = compression) {
     out[5] = ab / b
   }
 
+  // Scratch buffers never cross the worker boundary. Reuse them for each
+  // stem, and give large buffers back when the arrangement gets smaller.
+  let change, sum, degree
+  function reserve(vertices) {
+    if (degree && degree.length >= vertices && degree.length <= 4 * vertices)
+      return
+    change = new Float32Array(vertices * 6)
+    sum = new Float32Array(vertices * 6)
+    degree = new Uint16Array(vertices)
+  }
   function relight(g, F, m) {
     const P = g.ids.length,
       prior = g.ref,
       iso = g.solo,
       original = g.baked
-    const n = g.normal,
-      change = new Float32Array(P * 6)
+    const n = g.normal
     const scale = Math.hypot(m[0], m[1], m[2])
     const unit = Math.abs(scale - 1) < 1e-8 ? g.norm : g.norm / scale
     const output = new Uint8Array((g.length ?? P) * 6)
@@ -589,6 +621,7 @@ export function makeTransport(lane, warp = compression) {
       m !== identity &&
       m.every((v, i) => v === identity[i])
     ) {
+      change.fill(0, 0, P * 6)
       unchanged = new Uint8Array(F.length / width)
       probe: for (let i = 0; i < F.length; i += width) {
         for (let j = i; j < i + 30; j++) if (prior[j] !== F[j]) continue probe
@@ -676,8 +709,8 @@ export function makeTransport(lane, warp = compression) {
       }
     }
     // Smooth the *delta*, keeping the fine detail within each petal intact.
-    const sum = new Float32Array(change.length),
-      degree = new Uint16Array(P)
+    sum.fill(0, 0, P * 6)
+    degree.fill(0, 0, P)
     const faces = g.index
     for (let i = 0; i < faces.length; i += 3) {
       const a = faces[i],
@@ -829,6 +862,13 @@ export function makeTransport(lane, warp = compression) {
         footprint,
         rays: matching ? prior.rays : null,
       })
+    }
+    if (!reference) {
+      let maximum = 0
+      for (const { g } of current)
+        if (lane === undefined || g.lane === lane)
+          maximum = max(maximum, g.ids.length)
+      reserve(maximum)
     }
     const result = []
     let budget = 1048576

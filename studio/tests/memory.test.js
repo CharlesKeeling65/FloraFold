@@ -101,3 +101,29 @@ test('selection only recycles completed equal-size reads, invalidating stale GPU
   draw()
   assert.equal(pick.map().pixels.length, 5 * 4 * 4)
 })
+
+test('lighting partition keeps face order on both sides of the 16-bit index boundary', () => {
+  const rig = { num: 0, world: [1, 1, 1], ev: 0, lights: [] }
+  for (const count of [65536, 65537]) {
+    const index = new Uint32Array([count - 1, 0, 1, 0, 2, count - 1])
+    const g = {
+      key: 'large',
+      index,
+      position: new Float32Array(count * 3),
+      normal: new Float32Array(count * 3),
+      color: new Float32Array(count * 3),
+    }
+    const [[whole]] = makeTransport()({ rig, sources: [g], split: 1 })
+    assert.equal(whole.index.BYTES_PER_ELEMENT, count === 65536 ? 2 : 4)
+    assert.deepEqual(Array.from(whole.index), Array.from(index))
+    assert.notEqual(whole.index.buffer, index.buffer)
+    const pieces = makeTransport()({ rig, sources: [g], split: 2 })
+    for (const [part] of pieces) {
+      // Both faces cross the worker boundary. Resolve local and halo IDs.
+      const real = Array.from(part.index, (id) =>
+        id < part.length ? id + part.start : part.halo[id - part.length],
+      )
+      assert.deepEqual(real, Array.from(index))
+    }
+  }
+})
