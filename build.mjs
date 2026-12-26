@@ -91,7 +91,7 @@ if (
 const app = await compile('studio/src/app.js')
 const css = (
   await Promise.all(
-    ['style', 'compass', 'shelf'].map((n) => read('studio/src/' + n + '.css')),
+    ['style', 'compass', 'shelf', 'drafts'].map((n) => read('studio/src/' + n + '.css')),
   )
 ).join('\n')
 const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')

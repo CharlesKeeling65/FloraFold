@@ -1,3 +1,4 @@
+import { newKey, recent, checkpoint } from './drafts.js'
 import { preset, seasonal } from './collection.js'
 import { family, variety } from './varieties.js'
 import { reposition, groups, changeForm, canBloom } from './custom.js'
@@ -31,6 +32,7 @@ import {
   initial,
   flowerName,
   history,
+  serializeProject,
   clamp,
   materials,
   ribbons,
@@ -43,7 +45,7 @@ const { covers } = assets
 const $ = (s) => document.querySelector(s),
   all = (s) => document.querySelectorAll(s),
   canvas = $('canvas'),
-  mobile = () => matchMedia('(max-width:900px)').matches
+  mobile = () => matchMedia('(max-width:900px), (pointer:coarse) and (max-height:520px)').matches
 // Match the three gallery prints without altering the calibrated camera
 // model or an author's saved project.
 function galleryProject(number = 1) {
@@ -112,6 +114,77 @@ if (startTrio) {
   p.stems = starter(p)
   id = p.stems[0].id
   H.record(p)
+}
+let initialCamera = structuredClone(p.camera)
+let draftKey = newKey(),
+  draftTimer,
+  pendingDraft,
+  keepLetter = false,
+  warned = false
+let archive = []
+function flushDraft() {
+  clearTimeout(draftTimer)
+  if (!pendingDraft) return
+  try {
+    checkpoint(localStorage, draftKey, pendingDraft, keepLetter ? letter : null)
+    pendingDraft = null
+    warned = false
+  } catch {
+    if (!warned) toast('本机草稿未能保存，请下载作品备份')
+    warned = true
+    return false
+  }
+  return true
+}
+function changed() {
+  dirty = true
+  remember()
+}
+function remember() {
+  // Never snapshot an incomplete drag or a cancelled slider.
+  pendingDraft = structuredClone(p)
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(flushDraft, 240)
+}
+window.addEventListener('pagehide', flushDraft)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushDraft()
+})
+function showDrafts() {
+  const node = $('#recent')
+  node.replaceChildren()
+  try {
+    archive = recent(localStorage)
+  } catch {
+    node.textContent = '无法使用本机草稿，请下载作品备份'
+    return
+  }
+  if (!archive.length) return
+  const heading = document.createElement('small')
+  heading.textContent = '本机草稿 · 最近三份，仅保存在此浏览器'
+  node.append(heading)
+  archive.forEach(({ project, previous, letter, time }, i) => {
+    const row = document.createElement('div')
+    row.className = 'archive'
+    const doc = project || previous
+    row.innerHTML =
+      btn('resume:' + i, '<span></span><small></small>', '', 'resume') +
+      (project && previous ? btn('previous:' + i, '上一版') : '') +
+      btn('erase:' + i, '删除', '', 'erase')
+    row.querySelector('span').textContent = doc.title
+    row.querySelector('small').textContent =
+      new Date(time).toLocaleString('zh-CN', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }) +
+      ' · ' +
+      doc.stems.length +
+      ' 枝' +
+      (!project ? ' · 仅上一版可恢复' : letter ? ' · 含花礼' : '')
+    node.append(row)
+  })
 }
 const modes = [
   ['adjust', 'tune', '调整'],
@@ -244,6 +317,9 @@ function render(fast = false) {
   if (view.springActive && !animation)
     springFrame = requestAnimationFrame(() => render(glide ? 'branch' : false))
   compass?.paint()
+  const lift = !fast && $('#liftStem')
+  if (lift && current())
+    lift.hidden = view.visibleDepth(p, current(), 5) >= current().depth
   if ((fast === 'branch' || (!fast && mode === 'adjust')) && current()) {
     for (const key of ['az', 'tilt', 'spin', 'depth']) {
       const input = $('[data-range=' + key + ']')
@@ -272,7 +348,7 @@ function render(fast = false) {
 }
 function commit() {
   H.record(p)
-  dirty = true
+  changed()
   refresh()
 }
 function add(t, copy = false, drop) {
@@ -514,8 +590,8 @@ const grips = {
   move: ['移动', '左右摆动，上下提插。俯视时沿瓶口向外摆。'],
   anchor: ['落点', '在瓶口或握点内平移整枝，保持倾角和插深。'],
   tilt: ['倾斜', '绕握点摆动，保持插深。俯视更方便调前后。'],
-  depth: ['提插', '上下拖动，只改变插入深度。快捷键 Shift。'],
-  spin: ['转枝', '左右拖动，让整枝花沿茎轴旋转。快捷键 Alt。'],
+  depth: ['提插', '上下拖动，只改变插入深度。<span class="shortcut">快捷键 Shift。</span>'],
+  spin: ['转枝', '左右拖动，让整枝花沿茎轴旋转。<span class="shortcut">快捷键 Alt。</span>'],
 }
 let compass
 function inspector() {
@@ -526,6 +602,9 @@ function inspector() {
   $('#modes').innerHTML = modes
     .map(([key, ic, name]) => btn(key, name, ic, mode === key ? 'active' : ''))
     .join('')
+  const shown = pane === 'left' ? (list ? 'list' : 'lib') : pane ? mode : ''
+  // Closing the settings drawer leaves a larger viewfinder for tap-to-focus.
+  const active = mode === 'photo' ? 'photo' : shown
   $('#mobile').innerHTML = [
     ['lib', 'flower', '花材'],
     ['list', 'list', '已插'],
@@ -536,12 +615,13 @@ function inspector() {
         'mobile:' + key,
         name,
         ic,
-        (pane === 'left' ? (list ? 'list' : 'lib') : pane ? mode : '') === key
-          ? 'active'
-          : '',
+        active === key ? 'active' : '',
       ),
     )
     .join('')
+  for (const button of $('#mobile').children)
+    button.setAttribute('aria-expanded', button.dataset.act === 'mobile:' + shown)
+  $('[data-act="mobile:photo"]').setAttribute('aria-pressed', mode === 'photo')
   canvas.classList.toggle('shooting', mode === 'photo')
   canvas.setAttribute(
     'aria-label',
@@ -552,7 +632,10 @@ function inspector() {
   if (mode === 'photo') {
     const c = p.camera
     el.innerHTML =
-      row('<h2>相机</h2>', btn('reset', '复位', 'reset', 'thin')) +
+      row(
+        '<h2>相机</h2>',
+        btn('resetCamera', '重置摄影参数', 'reset', 'thin'),
+      ) +
       focusPanel(c) +
       qualitySwitch() +
       options(['A　光圈优先', 'M　手动'], Number(c.manual), 'manual') +
@@ -700,10 +783,10 @@ function inspector() {
       '<p class="intro">' +
       (p.stems.length
         ? '点选花枝，或从「已插花枝」找回被遮挡的花。'
-        : '从左侧选择花材，或拖到画布上。花茎会自动落入瓶口或握点。') +
+        : '从「花材」选择一种花。花茎会自动落入瓶口或握点。') +
       '</p>' +
       (mode === 'adjust' ? spacingPanel() : '') +
-      '<div class="guide"><h3>摆放花枝</h3><p>左右拖动花头，调整伸展方向。上下拖动，提起或插深。</p><h3>转动视角</h3><p>拖动空白处环视。按住空格拖动，随时绕花束观察。</p><h3>细调</h3><p>选中后可单独倾斜、提插或转枝。按 Esc 取消这次拖动。</p></div>' +
+      '<div class="guide"><h3>摆放花枝</h3><p>左右拖动花头，调整伸展方向。上下拖动，提起或插深。</p><h3>转动视角</h3><p>拖动空白处环视。<span class="shortcut">按住空格拖动，随时绕花束观察。</span></p><h3>细调</h3><p>选中后可单独倾斜、提插或转枝。<span class="shortcut">按 Esc 取消这次拖动。</span></p></div>' +
       btn('lib', '打开花材库', '', 'outline wide')
     return
   }
@@ -720,6 +803,15 @@ function inspector() {
     '</small></div><small class="count">#' +
     (p.stems.indexOf(b) + 1) +
     '</small></div>'
+  const lift =
+    '<div id="liftStem" hidden>' +
+    btn(
+      'liftStem',
+      p.hand ? '提到握点上方' : p.vessel === 'vase' ? '提回瓶口' : '提回篮口',
+      '',
+      'wide outline',
+    ) +
+    '</div>'
   if (mode === 'trim') {
     const leaves = leafIds(b.type, 0)
     el.innerHTML =
@@ -733,7 +825,8 @@ function inspector() {
             : flowers[b.type][2]) - b.cut
         ).toFixed(2),
       ) +
-      ' cm · 保留插深</small>' +
+      ' cm · 过深时会略微提起花枝</small>' +
+      lift +
       (leaves.length
         ? '<h3>叶片管理</h3><small>点击移除叶组，再次点击恢复</small><div class="swatches divider">' +
           leaves
@@ -786,6 +879,7 @@ function inspector() {
     '</small>' +
     compassPanel(expanded, p.scene && cut(b.type) && b.seat === undefined) +
     range('depth', '插入深度', 1, 24, ' cm', 0.1) +
+    lift +
     range(
       'tilt',
       p.scene && cut(b.type) && b.seat === undefined
@@ -825,6 +919,7 @@ function inspector() {
 function refresh() {
   $('#title').innerHTML = '<span></span>' + icon('pen')
   $('#title span').textContent = p.title
+  $('#title').setAttribute('aria-label', '修改作品名称，' + p.title)
   for (const [key, v] of [
     ['undo', H.undo.length],
     ['redo', H.redo.length],
@@ -864,18 +959,30 @@ function downloadFile(file, extension) {
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 function save() {
-  downloadFile(
-    new Blob([JSON.stringify(p)], { type: 'application/json' }),
-    '.flower.json',
+  let text
+  try {
+    text = serializeProject(p)
+  } catch {
+    toast('作品未通过回读检查，请撤销上次调整后再保存')
+    return
+  }
+  downloadFile(new Blob([text], { type: 'application/json' }), '.flower.json')
+  flushDraft()
+  dirty = !!pendingDraft
+  toast(
+    dirty ? '请确认下载完成，本机草稿保存失败' : '已请求下载，请确认文件已保存',
   )
-  dirty = false
-  toast('已生成可编辑的作品文件')
 }
 function replace(next, quality = true) {
   if (dirty && !confirm('当前作品有改动，确定放弃并继续？')) return
   clearContact()
   clearTimeout(timer)
   $('#notice').classList.remove('show')
+  flushDraft()
+  pendingDraft = null
+  draftKey = newKey()
+  keepLetter = false
+  initialCamera = structuredClone(next.camera)
   p = next
   letter = undefined
   grip = 'move'
@@ -905,7 +1012,17 @@ $('#file').onchange = async (e) => {
   if (!f) return
   try {
     if (f.size > 1_000_000) throw Error('作品过大')
-    replace(openProject(JSON.parse(await f.text())))
+    let repaired = false
+    const next = openProject(JSON.parse(await f.text()), () => {
+      repaired = confirm(
+        '原对焦点已失效。保留焦距、移除失效焦点并打开副本？原文件不会被修改。',
+      )
+      return repaired
+    })
+    if (next && replace(next) && repaired) {
+      changed()
+      toast('已打开修复副本，请另存作品')
+    }
   } catch {
     toast('请检查作品或花材配方的版本、编号和参数')
   }
@@ -1051,8 +1168,13 @@ function action(code) {
       p.originalWrap = a === 'original'
       if (p.originalWrap) p.vessel = 'vase'
       break
+    case 'endPhoto':
+      mode = 'adjust'
+      pane = ''
+      return refresh()
     case 'lib':
     case 'list':
+      if (mobile() && mode === 'photo') mode = 'adjust'
       list = a === 'list'
       if (mobile()) pane = 'left'
       refresh()
@@ -1096,14 +1218,13 @@ function action(code) {
       modal.close()
       if (!b || b.type === n || !related(b).includes(n)) return
       const tracked = c.target?.id === b.id ? c.focusMode : null
+      const distance = view.focus.info.camera.focus
       const oldLeafCount = b.removed.length
       changeForm(p, b, n)
+      protectDepth(b)
       if (b.removed.length !== oldLeafCount)
         toast('保留相同编号的修剪记录，缺少的叶组已跳过')
-      if (tracked) {
-        render()
-        setTarget(view.focus.best(b.id), tracked)
-      }
+      if (tracked) retarget(tracked, distance)
       break
     }
     case 'inspect': {
@@ -1160,10 +1281,14 @@ function action(code) {
     case 'trimHere':
       modal.close()
       return action('trim')
+    case 'liftStem':
+      b.depth = view.visibleDepth(p, b, 5)
+      break
     case 'forward':
     case 'backward':
       if (modal.open) modal.close()
       reposition(b, c, a === 'forward' ? 1 : -1)
+      protectDepth(b)
       break
     case 'containers':
       return show(
@@ -1299,7 +1424,7 @@ function action(code) {
       break
     case 'full':
       if (mobile()) {
-        pane = pane ? '' : 'left'
+        pane = ''
         refresh()
       } else document.body.classList.toggle('focus')
       return
@@ -1309,40 +1434,86 @@ function action(code) {
       if (!v) return
       p = v
       if (!current()) id = undefined
-      dirty = true
+      changed()
       refresh()
       return
     }
     case 'zoom':
       c.zoom = 1
       H.navigate(c)
+      remember()
       render()
       return
     case 'minus':
     case 'plus':
       c.zoom = clamp(c.zoom + (a === 'minus' ? -0.1 : 0.1), 0.55, 2)
       H.navigate(c)
+      remember()
       render()
       return
     case 'top':
       c.pitch = 89
       c.yaw = 0
       H.navigate(c)
+      remember()
       inspector()
       render()
       return
     case 'reset':
-      Object.assign(
-        c,
-        p.scene && p.stems.length
-          ? galleryProject(p.scene).camera
-          : initial(!p.scene, p.scene).camera,
-      )
+      for (const field of ['yaw', 'pitch', 'zoom', 'lift', 'lens'])
+        c[field] = initialCamera[field]
       return commit()
+    case 'resetCamera': {
+      const next = structuredClone(initialCamera)
+      if (
+        next.target &&
+        !p.stems.some(
+          (b) => b.id === next.target.id && b.type === next.target.type,
+        )
+      )
+        Object.assign(next, { target: null, focusMode: 'single' })
+      Object.assign(c, next)
+      return commit()
+    }
+    case 'erase': {
+      const entry = archive[n]
+      if (!entry || !confirm('删除此作品在本机的草稿和上一版？')) return
+      try {
+        localStorage.removeItem(entry.key)
+        if (entry.key === draftKey) {
+          pendingDraft = null
+          keepLetter = false
+          draftKey = newKey()
+        }
+        showDrafts()
+      } catch {
+        toast('未能删除，请检查浏览器存储设置')
+      }
+      return
+    }
+    case 'resume':
+    case 'previous': {
+      const entry = archive[n]
+      if (!entry) return
+      const doc = a === 'resume' ? entry.project : entry.previous
+      if (!replace(structuredClone(doc || entry.previous))) return
+      modal.close()
+      if (doc && doc === entry.project) draftKey = entry.key
+      if (doc && doc === entry.project && entry.letter) {
+        letter = entry.letter
+        keepLetter = true
+      }
+      dirty = true
+      toast(
+        keepLetter ? '草稿已恢复，制作花礼可继续编辑寄语' : '已恢复本机草稿',
+      )
+      return
+    }
     case 'save':
       save()
       return
     case 'new':
+      flushDraft()
       show(
         '新建作品',
         btn(
@@ -1350,8 +1521,11 @@ function action(code) {
           '从空瓶开始 · 全部 ' + flowers.length + ' 款花材',
           'plus',
           'wide outline',
-        ) + gallery(),
+        ) +
+          '<div id="recent"></div>' +
+          gallery(),
       )
+      showDrafts()
       return
     case 'freeStart':
     case 'blank':
@@ -1364,7 +1538,7 @@ function action(code) {
     case 'title':
       show(
         '作品名称',
-        '<input maxlength="48" id="rename">' +
+        '<input maxlength="48" id="rename" aria-label="作品名称" enterkeyhint="done" autofocus>' +
           btn('rename', '确定', '', 'primary wide'),
       )
       $('#rename').value = p.title
@@ -1399,7 +1573,17 @@ function action(code) {
       }
       if (a === 'gift') {
         letter ??= giftDraft(p, false)
-        openGift(modal, view, letter)
+        openGift(modal, view, letter, {
+          keep: keepLetter,
+          update(keep) {
+            const clear = keepLetter && !keep
+            keepLetter = keep
+            remember()
+            if (clear && flushDraft() === false) {
+              alert('未能移除寄语，请到新建作品中删除本机草稿')
+            }
+          },
+        })
         return
       }
       if (a === 'afInspect') {
@@ -1488,7 +1672,7 @@ document.onkeydown = (e) => {
     }
     return
   }
-  if (e.target.id === 'rename' && e.key === 'Enter') action('rename')
+  if (e.target.id === 'rename' && e.key === 'Enter' && !e.isComposing) action('rename')
   if (modal.open || typing) return
   if (e.ctrlKey || e.metaKey) {
     const key = e.key.toLowerCase()
@@ -1534,7 +1718,13 @@ $('#right').oninput = (e) => {
   if (k) {
     if (['tilt', 'spin', 'az', 'depth'].includes(k)) aimAt({ [k]: Number(v) })
     else if (k === 'spread') p.spread = Number(v)
-    else (mode === 'photo' ? p.camera : current())[k] = Number(v)
+    else if (k === 'cut') {
+      const b = current()
+      b.cut = Number(v)
+      // Undo a temporary lift when the same gesture returns to a shorter cut.
+      b.depth = sliding?.stems.find((s) => s.id === b.id)?.depth ?? b.depth
+      protectDepth(b)
+    } else (mode === 'photo' ? p.camera : current())[k] = Number(v)
     t.parentNode.querySelector('output').textContent =
       (k === 'pitch' || k === 'lift' ? Number(v).toFixed(1) : v) +
       t.dataset.unit
@@ -1560,25 +1750,34 @@ $('#right').oninput = (e) => {
   else if (k === 'pitch' || k === 'lift') preview('camera')
   else render()
 }
-function retarget() {
-  const t = view.focus.best(id)
-  if (t) setTarget(t, p.camera.focusMode)
+function retarget(mode, distance) {
+  render()
+  const t = view.focus.best(id, true)
+  if (t) setTarget(t, mode)
+  else {
+    Object.assign(p.camera, {
+      focus: distance,
+      focusMode: 'single',
+      target: null,
+    })
+    toast('此枝在画面中不可见，已保留上次对焦距离')
+  }
 }
 function recordAdjustment() {
   H.record(p)
-  dirty = true
+  changed()
   all('[data-act=undo]').forEach((t) => (t.disabled = !H.undo.length))
   $('[data-act=redo]').disabled = true
 }
 $('#right').onchange = (e) => {
   if (e.target.type === 'range') {
     if (e.target.dataset.range === 'bloom' && p.camera.target?.id === id)
-      retarget()
+      retarget(p.camera.focusMode, view.focus.info.camera.focus)
     if (e.target.dataset.range === 'cut') checkTrim(current(), false)
+    if (mode === 'trim') inspector()
     if (glide) releaseGlide()
     else render()
     recordAdjustment()
-    if (mode === 'trim') inspector()
   } else commit()
 }
 $('#left').ondragstart = (e) => {
@@ -1645,6 +1844,12 @@ function advance() {
   } else animation = requestAnimationFrame(advance)
   render('branch')
 }
+function protectDepth(b) {
+  const limit = view.visibleDepth(p, b)
+  if (limit >= b.depth) return
+  b.depth = limit
+  toast('为保留花枝轮廓，插深已限制到 ' + limit + ' cm')
+}
 function aimAt(target) {
   const b = current()
   if (glide?.released || (glide && glide.branch !== b)) stopGlide()
@@ -1667,6 +1872,8 @@ function aimAt(target) {
   const raw = { ...(drag ? glide.initial : b), ...target }
   const result = glide.placement.solve(raw, spacing === 'auto', guard)
   Object.assign(b, result.branch)
+  if (glide.initial.depth !== b.depth || glide.initial.tilt !== b.tilt)
+    protectDepth(b)
   reportContact(result)
 }
 function releaseGlide() {
@@ -1797,12 +2004,15 @@ function finish(e) {
     refresh()
     return
   }
-  if (!orig && (drag.moved || drag.span)) H.navigate(p.camera)
+  if (!orig && (drag.moved || drag.span)) {
+    H.navigate(p.camera)
+    remember()
+  }
   if (mobile() && orig && !drag.moved) pane = 'right'
   drag = null
   if (orig && JSON.stringify(orig) !== JSON.stringify(current())) {
     H.record(p)
-    dirty = true
+    changed()
     $('[data-act=undo]').disabled = false
     $('[data-act=redo]').disabled = true
   }
@@ -1820,6 +2030,7 @@ canvas.onwheel = (e) => {
   e.preventDefault()
   p.camera.zoom = clamp(p.camera.zoom * Math.exp(-e.deltaY * 0.001), 0.55, 2)
   H.navigate(p.camera)
+  remember()
   preview('camera')
   clearTimeout(zoomEnd)
   zoomEnd = setTimeout(() => render(), 130)

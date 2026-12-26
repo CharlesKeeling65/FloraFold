@@ -23,6 +23,7 @@ import { holderFor } from './containers.js'
 import { mouth } from './placement.js'
 import { sprig } from './garden.js'
 import { arrangeStem, createPlacement } from './placement.js'
+import { visibleDepth } from './visibility.js'
 import { flowers, branch, initial } from './state.js'
 const rad = Math.PI / 180
 export async function studio(canvas, notify, initialDoc, showFocus) {
@@ -749,6 +750,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     giftMacro,
     inspectLeaves(p, b) {
       return inspectLeaves(p, b, meshMap, placement.prepare)
+    },
+    visibleDepth(p, b, clearance) {
+      return visibleDepth(p, b, meshFor(b, p).geometry, clearance)
     },
     paperFit(p) {
       // Measure the lower envelope relative to the tie. A high petal above

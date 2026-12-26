@@ -67,7 +67,7 @@
 .dialPad:active .dialHandle {
   cursor: grabbing;
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) and (max-height: 520px) {
   #compass {
     --dial-size: clamp(132px, 21dvh, 190px);
     scroll-margin-bottom: 8px;

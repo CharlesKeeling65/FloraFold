@@ -1,7 +1,7 @@
 // A short, source-qualified cutting list. Native files remain the lossless
 // format for scene poses, per-instance edits and tracking targets.
 import { cut, leafIds, stemLength } from './arrangements.js'
-import { initial, check, flowers, tenths } from './state.js'
+import { initial, check, flowers, tenths, StaleFocus } from './state.js'
 import { nextStem, roles, shelfTypes } from './shelf.js'
 
 export const recipeFormat = 'FloraFold/Arrangement/1'
@@ -113,6 +113,15 @@ export function compose(input) {
   }
   return check(doc)
 }
-export function openProject(data) {
-  return data?.format === recipeFormat ? compose(data) : check(data)
+export function openProject(data, confirmRepair) {
+  if (data?.format === recipeFormat) return compose(data)
+  try {
+    return check(data)
+  } catch (e) {
+    if (!(e instanceof StaleFocus) || !confirmRepair) throw e
+    if (!confirmRepair()) return null
+    const copy = structuredClone(data)
+    Object.assign(copy.camera, { focusMode: 'single', target: null })
+    return check(copy)
+  }
 }

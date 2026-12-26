@@ -46,6 +46,7 @@ export function autofocus(canvas, cam, meshes, selector) {
   let info,
     samples = [],
     mapKey = '',
+    pendingMap,
     frame,
     byId
   function project(world) {
@@ -185,13 +186,26 @@ export function autofocus(canvas, cam, meshes, selector) {
     }
     return result
   }
-  function best(id) {
+  function best(id, exact = false) {
+    // Form swaps and bloom edits can ask for a new surface while the camera
+    // inspector is closed. Read the current ID/depth map only on demand.
+    if (pendingMap) {
+      samples = visibleHeads(pendingMap.heads)
+      mapKey = pendingMap.key
+      pendingMap = null
+    }
     const cost = (p) =>
       (p.id === id ? -4 : 0) +
       (p.foliage ? 1 : 0) +
       (p.u - 0.5) ** 2 +
       (p.v - 0.42) ** 2
-    return samples.reduce((v, p) => (!v || cost(p) < cost(v) ? p : v), null)
+    let result = null
+    for (const pt of samples) {
+      if (exact && pt.id !== id) continue
+      if (pt.target.type !== byId.get(pt.id)?.type) continue
+      if (!result || cost(pt) < cost(result)) result = pt
+    }
+    return result
   }
   function update(p, heads, gate, doc, key, fast, shooting) {
     const c = p.camera,
@@ -200,6 +214,7 @@ export function autofocus(canvas, cam, meshes, selector) {
     frame = { width: (gate * (doc ? 0.75 : 1)) / cam.aspect, height: gate }
     const sensor = doc?.sensor || 24
     const wantsMap = shooting || group
+    pendingMap = !fast && !wantsMap && key !== mapKey ? { heads, key } : null
     if (!fast && wantsMap && key !== mapKey) {
       samples = visibleHeads(heads)
       mapKey = key

@@ -1,0 +1,39 @@
+#recent:empty {
+  display: none;
+}
+#recent {
+  margin: 8px 0 14px;
+}
+#recent .archive {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+#recent .resume {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  padding: 10px 4px;
+}
+#recent .resume span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#recent small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+#recent button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+}
+#recent .erase {
+  color: var(--danger);
+}

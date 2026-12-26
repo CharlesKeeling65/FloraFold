@@ -1,3 +1,5 @@
+> **0.8.1 本地试用**　[草稿恢复、深插保护与手机摄影](planning/stability.md)。当前分支供本地验证，线上版本以主线为准。
+
 <div align="center">
 
 # FloraFold · 插花工作室

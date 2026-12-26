@@ -87,6 +87,9 @@ export function initial(empty = false, number = 1) {
         },
   }
 }
+// Only a broken reference is recoverable. Defer that error until every other
+// field, including the coordinates and ID of the old target, has passed.
+export class StaleFocus extends Error {}
 export function check(p) {
   const ok = (x) => {
     if (!x) throw Error('作品内容或版本不兼容')
@@ -199,7 +202,9 @@ export function check(p) {
   if (c.target !== null) {
     const t = c.target
     obj(t, { id: 0, type: 0, point: [], cut: 0 })
-    ok(c.focus > 0 && p.stems.some((b) => b.id === t.id && b.type === t.type))
+    ok(c.focus > 0)
+    int(t.id, 1, 1e9)
+    int(t.type, 0, flowers.length - 1)
     ok(Array.isArray(t.point) && t.point.length === 3)
     t.point.forEach((x) => num(x, -500, 500))
     num(t.cut, 0, 8)
@@ -219,8 +224,17 @@ export function check(p) {
   num(c.yaw, -180, 180)
   num(c.pitch, -15, 89)
   ok(lenses(p).includes(c.lens) && [3200, 5500, 6500].includes(c.light))
+  const t = c.target
+  if (t && !p.stems.some((b) => b.id === t.id && b.type === t.type))
+    throw new StaleFocus('对焦点已失效')
   c.pitch = tenths(c.pitch)
   return p
+}
+export function serializeProject(p) {
+  // Validate the actual file contents without normalizing the live editor.
+  const text = JSON.stringify(p)
+  check(JSON.parse(text))
+  return text
 }
 export function history(p) {
   let last = JSON.stringify(p)

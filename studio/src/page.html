@@ -22,7 +22,7 @@ try {
 </div>
 <header>
  <h1><svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M22 29C9 26 5 18 6 9c7 1 13 6 16 13 2-8 8-13 16-15 2 13-3 21-16 22Zm0 0v12M14 13Q14 7 21 2q8 6 8 11M22 38q-5-9-17-7 4 8 17 7Zm0 2q6-10 17-10-4 9-17 10Z"/></svg>FloraFold</h1>
- <button id="title" data-act="title"></button>
+ <button id="title" data-act="title" aria-haspopup="dialog" title="修改作品名称"></button>
  <div class="group tools">
    <label id="appearance"><select id="theme" aria-label="界面外观"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
    <button data-act="undo" title="撤销 Ctrl+Z" data-icon="undo"></button><button data-act="redo" title="重做 Ctrl+Shift+Z" data-icon="redo"></button></div>
@@ -35,6 +35,7 @@ try {
  <canvas aria-label="三维插花画布，拖动空白环视，点击花枝选中"></canvas>
  <div id="crop" aria-hidden="true"></div><div id="af" aria-hidden="true"></div>
  <div class="switch"><button data-act="vase" data-icon="vase">瓶插</button><button data-act="bouquet" data-icon="wrap">手捧花</button><button data-act="containers" title="花篮与迷你花束" aria-label="更多花器">花器⌄</button></div>
+ <div class="switch photoMode"><button data-act="endPhoto">返回插花</button><span data-icon="camera">点花对焦</span></div>
  <button class="float" data-act="full" title="专注模式" data-icon="full"></button>
  <div class="toolbar"><button data-act="minus" title="拉远" data-icon="minus"></button><button id="zoom" data-act="zoom" title="重置缩放">100%</button><button data-act="plus" title="推近" data-icon="plus"></button><i></i><button data-act="top" data-icon="top" title="俯视">俯视</button><button data-act="reset" data-icon="reset" title="复位视角">复位</button></div>
  <div id="hint" data-icon="mouse">拖动空白旋转视角 · 滚轮缩放</div>

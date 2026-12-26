@@ -60,6 +60,7 @@ const template = () => `
       <button class="next" data-go="note">写下寄语 <span>→</span></button>
     </section>
     <section data-page="note" hidden>
+     <div class="seal-option"><label><input type="checkbox" id="localNote">在此浏览器保留花礼与寄语草稿</label></div>
      <label>送给<input id="to" maxlength="16" placeholder="对方的称呼"></label>
      <label>寄语 <output id="count"></output>
       <textarea id="text" maxlength="96" rows="5" placeholder="挑这束花的时候，我想起了…"></textarea>
@@ -106,7 +107,7 @@ const pause = () =>
 export function giftDraft(p, demo) {
   return initialLetter(p.scene, p.title, demo)
 }
-export function openGift(dialog, view, draft) {
+export function openGift(dialog, view, draft, autosave) {
   const box = document.createElement('div')
   dialog.querySelector('#modal').replaceChildren(box)
   const root = box.attachShadow({ mode: 'open' })
@@ -340,6 +341,14 @@ export function openGift(dialog, view, draft) {
   $('#endPreview').onclick = () => inspect(false)
   $('#share').onclick = () => page('save')
   $('#return').onclick = () => page(tab)
+  const keep = $('#localNote')
+  keep.checked = !!autosave?.keep
+  keep.onchange = () => autosave?.update(keep.checked)
+  const edited = (event) => {
+    if (event.target !== keep && keep.checked) autosave?.update(true)
+  }
+  for (const event of ['click', 'input', 'change'])
+    $('#edit').addEventListener(event, edited)
   $('#leave').onclick = () => dialog.close()
   $('#abort').onclick = () => record?.abort()
   const refreshLinks = mountLinks({
