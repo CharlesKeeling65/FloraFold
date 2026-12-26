@@ -6,7 +6,7 @@ import {
   fittedWrap,
 } from './lighting.js'
 import { createHydrangeas, hydrangea } from './hydrangea.js'
-import { motion } from './motion.js'
+import { motion, motionBudget } from './motion.js'
 import { liveLight } from './live.js'
 import { stemGesture, worldHit } from './gesture.js'
 import { layout, cut, formats, collar } from './arrangements.js'
@@ -145,7 +145,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   const floor = new T.Group()
   floor.add(shadow, contact)
   scene.add(floor)
-  let lastGeometry = '',
+  let settled = [],
+    lastGeometry = '',
     visibleCandidates = []
   renderer.shadowMap.autoUpdate = false
   const origin = new Map()
@@ -161,6 +162,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     gpu.title = backend
   }
   const preview = motion(renderer, software)
+  const budget = motionBudget()
   const motionPixels = software ? 520000 : 1024000
   let warmed = false,
     cacheOnRest = false
@@ -299,11 +301,12 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       !square &&
       shown === content + '/' + springVersion &&
       lighting.status === 'pending'
-    const d = square
-      ? 1
-      : (fast && !continuous) || hold
+    const ratio = budget((!!fast || hold) && !square, performance.now())
+    const base =
+      (fast && !continuous) || hold
         ? Math.min(1.35, devicePixelRatio, Math.sqrt(motionPixels / (w * h)))
         : Math.min(1.65, devicePixelRatio)
+    const d = square ? 1 : Math.max(Math.min(1, base), base * ratio)
     if (
       canvas.width !== Math.floor(w * d) ||
       canvas.height !== Math.floor(h * d)
@@ -582,6 +585,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     active = false
     if (!square) {
       if (doc) live?.present(1)
+      if (!moving && !shaping) settled = targets
       lighting.update(exposure, p, targets, !!doc && !edited, moving || shaping)
       if (!continuous) {
         origin.clear()
@@ -887,6 +891,23 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         anchorRadius: mouth(last),
         mode,
       })
+    },
+    prepareRelease(p, id) {
+      // The final pose is known at pointerup. Overlap shadow tracing with the
+      // damping tail, without ever applying a speculative pose to the scene.
+      if (elastic || !settled.length) return
+      const branch = p.stems.find((b) => b.id === id)
+      const mesh = meshMap.get(id)
+      if (!branch || branch.cut || !mesh) return
+      const index = settled.findIndex((t) => t.mesh === mesh)
+      if (index < 0) return
+      const pose = new T.Object3D()
+      pose.geometry = mesh.geometry
+      arrangeStem(branch, pose, p)
+      pose.updateMatrix()
+      const predicted = settled.slice()
+      predicted[index] = { ...settled[index], matrix: pose.matrix.toArray() }
+      lighting.stage(p, predicted)
     },
     beginDrag(id) {
       if (

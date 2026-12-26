@@ -367,3 +367,30 @@ export function motion(renderer, software) {
   }
   return { render, reset, prime }
 }
+
+// Adjust only the working preview. Cap at the existing quality and keep a
+// fixed buffer within a gesture so a single slow event cannot trigger a
+// resize storm. Ignore isolated gaps (a paused hand or a background tab).
+export function motionBudget() {
+  let last = 0,
+    count = 0,
+    missed = 0,
+    level = 0
+  return function budget(moving, now) {
+    if (!moving) {
+      if (count >= 8) {
+        if (missed * 3 > count) level = Math.min(2, level + 1)
+        else if (missed * 10 < count) level = Math.max(0, level - 1)
+      }
+      count = missed = last = 0
+      return 1
+    }
+    const gap = now - last
+    if (last && gap > 0 && gap < 90) {
+      count++
+      if (gap >= 30) missed++
+    }
+    last = now
+    return 1 - 0.14 * level
+  }
+}

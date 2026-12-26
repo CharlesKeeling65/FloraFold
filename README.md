@@ -1,4 +1,4 @@
-> **0.8.1 本地试用**　[草稿恢复、深插保护与手机摄影](planning/stability.md)。当前分支供本地验证，线上版本以主线为准。
+> **0.8.2 本地试用**　[性能与手机试用](planning/performance-082.md) · [草稿恢复、深插保护与手机摄影](planning/stability.md)。当前分支供本地验证，线上版本以主线为准。
 
 <div align="center">
 
@@ -40,7 +40,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 <p align="center"><sub>飞燕草与奶油玫瑰 · 22 枝　　绣球与铁线莲 · 7 枝　　洋牡丹与雪柳 · 15 枝</sub></p>
 
-## 从一枝花开始 · 0.8.0
+## 从一枝花开始 · 0.8.2
 
 完整工作室的七束预设和[空瓶](https://charleskeeling65.github.io/FloraFold/#blank)共用 **27 组、75 款花材与叶材**。点花材卡片挑选长势，点加号直接插入封面款。
 
@@ -158,7 +158,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 作品在浏览器中处理，关闭前请保存到自己的设备。用「打开」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
 
-工作室需要 WebGL 2，首次加载的花材文件约 38 MiB，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
+工作室需要 WebGL 2，按需加载花材，空瓶初始页面和目录约 7.77 MB，七束预设各需约 8.18–22.90 MB 原始文件，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
 
 ## 本地运行与离线使用
 
@@ -172,7 +172,7 @@ npm test
 npm start
 ```
 
-浏览器打开 [localhost:4173](http://127.0.0.1:4173)。执行 `npm run build` 可生成独立离线文件 `dist/FloraFold.html`。GitHub Pages 从 `main` 的 `docs/` 发布，网页入口 `index.html` 与 `flowers.js` 需要放在同一目录。轻量版 `classic.html` 可以单独使用。
+浏览器打开 [localhost:4173](http://127.0.0.1:4173)。执行 `npm run build` 可生成独立离线文件 `dist/FloraFold.html`。GitHub Pages 从 `main` 的 `docs/` 发布，网页入口 `index.html`、`flowers.js` 与 `stems/` 要成套保留。运行 `npm run preview:phone` 可临时在同一可信 Wi-Fi 用手机扫码试插。轻量版 `classic.html` 可以单独使用。
 
 浏览器可读取并保存已发布的轻量网格。原始工程与参考照片不随网页分发。新增素材前请阅读[开发约定](AGENTS.md)及[素材流程](planning/development.md)。
 

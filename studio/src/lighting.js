@@ -122,8 +122,9 @@ export function prepare(m, doc, slot, b, part = 1) {
 }
 
 function inWorker(create, warp) {
-  let run, outlets
+  let run, outlets, warmTimer
   self.onmessage = ({ data }) => {
+    clearTimeout(warmTimer)
     if (data.inbox) {
       data.inbox.onmessage = self.onmessage
       return
@@ -163,11 +164,28 @@ function inWorker(create, warp) {
     const offsets = []
     const start = performance.now()
     const result = run({ ...data, offsets })
+    // Prime the incremental path once, only if this lane handled the opening
+    // frame within budget. A touch screen alone says nothing about throughput.
+    // A later scene/edit cancels this timer, and no speculative bytes are published.
+    if (data.warm && performance.now() - start < data.warm) {
+      const objects = data.objects
+      warmTimer = setTimeout(
+        () => run({ sources: [], objects, offsets: [] }),
+        120,
+      )
+    }
     self.postMessage(
       { result, offsets, ms: performance.now() - start },
       result.filter(Boolean).map((a) => a.buffer),
     )
   }
+}
+
+// Leave single-lane and data-saving devices alone. Multi-lane phones
+// preheat only after a quick opening; never reduce final sample counts.
+export function warmBudget(lanes, saveData) {
+  if (saveData || lanes < 2) return 0
+  return lanes >= 6 ? 1500 : 350
 }
 
 export function lightController(refresh, notify, live) {
@@ -193,6 +211,7 @@ export function lightController(refresh, notify, live) {
     busy = false,
     pending = null,
     idle,
+    staged,
     generation = 0
   let previous = null,
     activeScene = null,
@@ -222,6 +241,14 @@ export function lightController(refresh, notify, live) {
     const { p, targets, rev, prime } = job
     const changes = activeScene !== p.scene
     const message = { sources: [], opening: !!job.opening }
+    if (
+      changes &&
+      !p.scene &&
+      !prime &&
+      p.stems.length >= 7 &&
+      !document.hidden
+    )
+      message.warm = warmBudget(lanes, !!navigator.connection?.saveData)
     function add(g) {
       if (sources.has(g.key)) return
       sources.add(g.key)
@@ -271,6 +298,12 @@ export function lightController(refresh, notify, live) {
     }
     const done = ({ result, ms }) => {
       busy = false
+      if (staged === job) {
+        // A very small composition may finish before the glide. Keep its
+        // buffers detached from the view until the exact target is verified.
+        job.finish = () => done({ result, ms })
+        return
+      }
       if (rev === generation && !prime) {
         const blend = !p.scene && live && targets.length && p.stems.length
         const developing = []
@@ -408,6 +441,14 @@ export function lightController(refresh, notify, live) {
     if (state === previous && !dragging) return
     if (dragging && previous === null) return
     previous = dragging ? null : state
+    if (staged) {
+      const job = staged
+      staged = null
+      if (!pristine && sameTargets(job.targets, targets)) {
+        job.finish?.()
+        return
+      }
+    }
     const rev = ++generation
     if (!dragging) clearTimeout(idle)
     pending = null
@@ -431,12 +472,28 @@ export function lightController(refresh, notify, live) {
     }
   }
   return {
+    stage(p, targets) {
+      if (
+        previous !== null ||
+        staged ||
+        busy ||
+        !workers.length ||
+        activeScene !== p.scene ||
+        status !== 'pending' ||
+        targets.some(
+          (t) => !sources.has(t.source.key) || t.mesh.userData.restingPressure,
+        )
+      )
+        return
+      staged = { rev: generation, p, targets }
+      request(staged)
+    },
     preload(p, targets) {
       if (lanes <= 1) return
       request({ rev: generation, p, targets, prime: true, opening: true })
       if (!splitter) return
-      // Hand over to the cluster worker before blocking on WebGL thumbnail
-      // readback. Wait only for worker startup, never for a lighting result.
+      // Hand over to the cluster worker before WebGL pipeline warmup.
+      // Wait only for worker startup, never for a lighting result.
       return new Promise((resolve) => {
         const timer = setTimeout(resolve, 120)
         splitter.onmessage = () => {
@@ -457,6 +514,24 @@ export function lightController(refresh, notify, live) {
       if (status === 'failed') throw Error('无法更新光照')
     },
   }
+}
+
+// Compare actual inputs, including the mesh instance receiving the bytes.
+// Angled cut planes and elastic neighbours always take the normal path.
+export function sameTargets(before, after) {
+  return (
+    before.length === after.length &&
+    before.every((a, i) => {
+      const b = after[i]
+      return (
+        a.mesh === b.mesh &&
+        a.source === b.source &&
+        a.clip === b.clip &&
+        !b.mesh.userData.restingPressure &&
+        a.matrix.every((value, j) => value === b.matrix[j])
+      )
+    })
+  )
 }
 
 export function target(mesh, source) {

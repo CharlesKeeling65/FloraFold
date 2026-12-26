@@ -76,7 +76,7 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 
 ## 发布及回退
 
-从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、classic.html、flowers.js、sent.html、card.html，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
+从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、classic.html、flowers.js、sent.html、card.html，stems 内的 44 个花材分片，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
 
 ## D23 个人花礼链接
 
@@ -107,3 +107,7 @@ Web 继续独立构建和发布，保留无需安装即可创作、打开花信�
 ### D31　草稿与保存
 
 草稿和文件共用序列化回读校验。只写入已提交的操作，不写入过渡姿态。修复副本仍须执行全量校验。草稿使用独立的 flora.studio.draft.1. 命名空间，保留最近三份，不清理其他站点偏好或发信凭据。花礼采用字段白名单，辅助预览与导出的花束文件分开。
+
+### D31　分片和动态预览
+
+[0.8.2 实现与验收](performance-082.md)记录了分片构建、缓存失效、触屏小窗口与摄影复用路径，普通构建无需原始网格。

@@ -1,7 +1,7 @@
 // Optional asset preparation for the three authored arrangements. Normal
 // builds use the reviewed pack in docs; no source scenes are needed.
 import { writePack } from './flower-parts.mjs'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
 import assert from 'node:assert/strict'
@@ -97,8 +97,19 @@ for (const [id, name] of [
 const payload = JSON.stringify(data)
 if (/file:\/\/|https?:\/\/|\/home\/|\.blend\b|[A-Z]:\\\\/i.test(payload))
   throw Error('Review embedded references')
-const basic = JSON.parse(
-  readFileSync(join(models, 'basic-thumbs.json'), 'utf8'),
-)
+const preview = join(models, 'basic-thumbs.json')
+// Existing exports predate the nine baked shelf portraits.
+const basic = existsSync(preview)
+  ? JSON.parse(readFileSync(preview, 'utf8'))
+  : Object.values(
+      JSON.parse(
+        readFileSync('docs/flowers.js', 'utf8')
+          .trim()
+          .slice('globalThis.FloraFoldPack='.length, -1),
+      )['branch-thumbs'],
+    ).slice(0, 9)
 assert.equal(basic.length, 9)
+assert.ok(
+  basic.every((s) => /^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(s)),
+)
 writePack(data, basic)

@@ -242,3 +242,40 @@ test('cached rays and footprint updates agree with uncached lighting through rep
     assert.deepEqual(combined, full)
   }
 })
+
+test('appends, removals and changes of caster slots retain exact per-side bytes', () => {
+  const sources = [
+    ...samples,
+    square('buds', 0, 4, 0.22, 0.42),
+    square('leaf', 0, 5, 0.35, 1),
+  ]
+  const jobs = makeTransport()({ rig, sources, split: 2 })
+  const workers = jobs.map((_, i) => makeTransport(i))
+  let prev = []
+  for (const pose of [
+    objects,
+    [...objects, { key: 'buds', matrix: translate(3, 1) }],
+    [...objects, { key: 'leaf', matrix: translate(1, 2) }],
+    [objects[0], { key: 'leaf', matrix: translate(1, 2) }, objects[1]],
+    objects.slice(0, 1),
+    objects,
+  ]) {
+    const keys = pose.map((t) => t.key)
+    const full = makeTransport()({ rig, sources, objects: pose })
+    const combined = full.map((bytes) => new Uint8Array(bytes.length))
+    workers.forEach((run, lane) => {
+      const offsets = []
+      const added = jobs[lane].filter(
+        (g) => keys.includes(g.key) && !prev.includes(g.key),
+      )
+      run({
+        rig: prev.length ? undefined : rig,
+        sources: added,
+        objects: pose,
+        offsets,
+      }).forEach((bytes, j) => combined[j].set(bytes, offsets[j] * 6))
+    })
+    assert.deepEqual(combined, full)
+    prev = keys
+  }
+})

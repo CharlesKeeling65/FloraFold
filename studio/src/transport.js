@@ -256,12 +256,12 @@ export function makeTransport(lane, warp = compression) {
         radius: (sx + sy) * 0.5,
       }
     })
+  }
+  function clear() {
     if (!cells) {
       cells = new Int32Array(count)
       coarse = new Uint8Array(count / 64)
     }
-  }
-  function clear() {
     for (let i = 0; i < touched.length; i++) cells[touched[i]] = 0
     touched.length = 0
     coarse.fill(0)
@@ -762,21 +762,29 @@ export function makeTransport(lane, warp = compression) {
   }
   function project(objects, reference, offsets) {
     clear()
-    const sameOrder =
-      !reference &&
-      previous.length === objects.length &&
-      objects.every((o, i) => previous[i].source === cache.get(o.key))
+    // Keep matching caster slots when an unrelated stem was replaced,
+    // appended or removed. A changed slot owns a different grid tag, even
+    // when the geometry has merely shifted along the list.
     const current = []
     let available = 200000
     bounds = [192, 192, 192, 0, 0, 0]
+    function invalidate(box) {
+      for (let j = 0; j < 3; j++) {
+        bounds[j] = min(bounds[j], box[j])
+        bounds[j + 3] = max(bounds[j + 3], box[j + 3])
+      }
+    }
+    for (let i = objects.length; i < previous.length; i++)
+      invalidate(previous[i].box)
     for (let i = 0; i < objects.length; i++) {
       const obj = objects[i]
       const source = cache.get(obj.key)
       const g = obj.elastic ? pressed(source, obj.elastic) : source,
         m = obj.matrix ? new Float64Array(obj.matrix) : identity
       const prior = previous[i]
+      const matching = !reference && prior && prior.source === source
       const steady =
-        sameOrder &&
+        matching &&
         g === prior.g &&
         sameClip(obj.clip, prior.clip) &&
         m.every((a, j) => a === prior.matrix[j])
@@ -784,7 +792,7 @@ export function makeTransport(lane, warp = compression) {
       const length = (g.cloud.length / 7) * 8
       if (lane !== undefined && length <= available) {
         available -= length
-        footprint = (sameOrder && prior.footprint) || {
+        footprint = (matching && prior.footprint) || {
           entries: new Int32Array(length * 3),
           weight: new Float64Array(length),
           end: 0,
@@ -797,11 +805,9 @@ export function makeTransport(lane, warp = compression) {
         if (footprint) footprint.end = 0
         box = splat(g, i + 1, m, obj.clip ?? -Infinity, footprint)
       }
-      if (sameOrder && !steady) {
-        for (let j = 0; j < 3; j++) {
-          bounds[j] = min(bounds[j], box[j], prior.box[j])
-          bounds[j + 3] = max(bounds[j + 3], box[j + 3], prior.box[j + 3])
-        }
+      if (!steady) {
+        invalidate(box)
+        if (prior) invalidate(prior.box)
       }
       current.push({
         g,
@@ -811,6 +817,7 @@ export function makeTransport(lane, warp = compression) {
         clip: obj.clip,
         steady,
         footprint,
+        rays: matching ? prior.rays : null,
       })
     }
     const result = []
@@ -822,15 +829,14 @@ export function makeTransport(lane, warp = compression) {
       // Bound memory on mobile and on large compositions. Keep the single-
       // thread implementation independent for testing and low-memory fallback.
       memo = null
-      if (g.probes && objects.length <= 32) {
+      if (g.probes) {
         const length = (g.probes.length / 7) * (lamps.length * 8 + 16) * 4
         if (length <= budget) {
           budget -= length
-          reuse = item.steady && !!previous[i].rays
-          memo = item.rays =
-            (sameOrder && previous[i].rays) || new Float64Array(length)
+          reuse = item.steady && !!item.rays
+          memo = item.rays ??= new Float64Array(length)
           cursor = 0
-        }
+        } else item.rays = null
       }
       const f = observe(g, g.solo ? i + 1 : 0, matrix)
       if (reference) g.ref = f

@@ -1933,6 +1933,7 @@ function aimAt(target) {
 function releaseGlide() {
   if (!glide || !animation) return stopGlide()
   glide.released = performance.now()
+  view.prepareRelease(p, id)
 }
 const pointers = new Map()
 let drag
