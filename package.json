@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,7 +24,8 @@
     "test:endurance": "node tools/endurance-check.cjs",
     "test:mobile": "node tools/mobile-check.cjs",
     "test:recovery": "node tools/recovery-check.cjs",
-    "test:parts": "node tools/parts-check.cjs"
+    "test:parts": "node tools/parts-check.cjs",
+    "test:arrangements": "node tools/arrangement-check.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
