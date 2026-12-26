@@ -2,6 +2,12 @@
 
 [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
 
+## iPhone 试用与草稿
+
+在 Safari 打开[空瓶](./?v=082#blank)、[鸢尾花篮](./?v=082#2)或[开启回弹与限位的绣球](./?v=082&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
+
+在同一个浏览器点「新建」可以找回最近三份草稿和各自上一版。花礼寄语默认不留在本机。无痕浏览或清理站点数据可能丢失草稿，请把重要的作品另存为工程文件。旧文件的追焦花型若已失效，可在提示时选择打开修复副本，原文件会保留。
+
 ## 花型与花器
 
 [鸢尾与蓝紫绣球](https://charleskeeling65.github.io/FloraFold/#2) · [蓝星花与白郁金香](https://charleskeeling65.github.io/FloraFold/#3) · [紫铃与蕾丝花](https://charleskeeling65.github.io/FloraFold/#6) · [霞粉非洲菊与白剑兰](https://charleskeeling65.github.io/FloraFold/#7)

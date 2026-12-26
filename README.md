@@ -1,5 +1,3 @@
-> **0.8.2 本地试用**　[性能与手机试用](planning/performance-082.md) · [草稿恢复、深插保护与手机摄影](planning/stability.md)。当前分支供本地验证，线上版本以主线为准。
-
 <div align="center">
 
 # FloraFold · 插花工作室
@@ -11,6 +9,22 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 **[拆开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
 
 </div>
+
+## 用 iPhone 试插 · 0.8.2
+
+在 Safari 里打开下方任一作品。页面按需载入花材，随时可以从手机底栏切换花材、调整和摄影。
+
+| 入口 | 可以试试 |
+| --- | --- |
+| [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=082#blank) | 插入三枝，给玫瑰换个花型。点标题命名，保存工程后再打开。 |
+| [25 枝鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=082#2) | 轻点花瓣确认整枝轮廓，拖动后松手，观察周围花朵的明暗变化。 |
+| [绣球回弹与挤压限位](https://charleskeeling65.github.io/FloraFold/?v=082&spacing=auto&elastic=1&guard=1#4) | 把左侧米白绣球推向浅紫绣球，再慢慢拉开。拍下特写，收起摄影面板后返回调整。 |
+
+**找回上次的作品**　点「新建」查看最近三份本机草稿和各自的上一版。请在同一浏览器内继续。重要作品另存为 `.flower.json`，清除站点数据可能会丢失草稿。花礼寄语需要单独勾选才在本机保留。
+
+0.8.1 修复了换型后追焦、短枝深插、原作复位和小屏摄影退出。0.8.2 加快首屏、连续调整和松手后的光照更新。空瓶启动所需原始文件从 40.71 MB 降至 7.77 MB，花材精度和成片规格保持不变。
+
+[草稿和作品恢复](planning/stability.md) · [性能测试与设备范围](planning/performance-082.md)
 
 ## 本季新作 · 花材与花篮
 
