@@ -1,3 +1,5 @@
+> **0.8.3 本机候选版**　下方 GitHub Pages 链接对应公开版 0.8.2。当前分支优化触摸拖动、绣球受压光照与内存，支持临时画布中断后继续编辑。见 [复测步骤](planning/testing.md)。
+
 <div align="center">
 
 # FloraFold · 插花工作室

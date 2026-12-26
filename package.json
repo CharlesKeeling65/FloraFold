@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,8 @@
     "start:cloudbase": "npm run build && node serve.mjs --cloudbase",
     "test:collection": "node tools/collection-check.cjs",
     "preview:phone": "node tools/phone-preview.mjs",
+    "test:context": "node tools/context-check.cjs",
+    "test:endurance": "node tools/endurance-check.cjs",
     "test:mobile": "node tools/mobile-check.cjs",
     "test:recovery": "node tools/recovery-check.cjs",
     "test:parts": "node tools/parts-check.cjs"
