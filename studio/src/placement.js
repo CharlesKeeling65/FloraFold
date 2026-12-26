@@ -274,7 +274,6 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
         bounds: corners(mesh.geometry),
       }
       data.field = petalField(branch, mesh.geometry)
-      density(data.field)
       cache.set(mesh.geometry, data)
     }
     return data
@@ -683,5 +682,5 @@ export function createPlacement(meshFor = (b) => sprig(b)) {
     }
     return { solve }
   }
-  return { begin, prepare }
+  return { begin, prepare, invalidate: (mesh) => cache.delete(mesh.geometry) }
 }

@@ -3,83 +3,72 @@
 // Keep only small point clouds, never the temporary mesh or its material.
 import { Box3, Object3D, Vector3 } from 'three'
 import { canBloom } from './custom.js'
-import { flowerFrame } from './corolla.js'
-import { sprig } from './garden.js'
+import {
+  bloomKey,
+  canPreview,
+  contactPose,
+  samplePetals,
+} from './bloom-preview.js'
 import { arrangeStem } from './placement.js'
-
-function sample(b, geometry) {
-  const { position, organ, surfaceKind } = geometry.attributes
-  const tag = organ || surfaceKind
-  const { start, end } = tag
-    ? { start: 0, end: position.count }
-    : flowerFrame(geometry, b)
-  const offsets = []
-  for (let i = start; i < end; i++)
-    if (!tag || tag.getX(i) === 1) offsets.push(i * 3)
-  const count = Math.min(1400, offsets.length)
-  const points = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) {
-    const k = offsets[Math.floor((i * offsets.length) / count)]
-    points[3 * i] = position.array[k]
-    points[3 * i + 1] = position.array[k + 1]
-    points[3 * i + 2] = position.array[k + 2]
-  }
-  return points
-}
 
 const profiles = new WeakMap()
 function samplesFor(p, b) {
-  const mounted = !!p.scene && b.seat === undefined
-  const key = [
-    mounted,
-    b.type,
-    b.id,
-    b.cut,
-    b.petals?.scale,
-    !!b.petals,
-    ...b.removed,
-  ].join('/')
+  const key = bloomKey(p, b)
   let track = profiles.get(b)
   if (track?.key !== key) {
-    track = { key, frames: new Map(), mounted }
+    track = { key, frames: new Map() }
     profiles.set(b, track)
   }
   return track
 }
-function frame(track, b, step) {
-  if (!track.frames.has(step)) {
-    const mesh = sprig({ ...b, bloom: step / 100 }, false, track.mounted)
-    track.frames.set(step, sample(b, mesh.geometry))
-    mesh.geometry.dispose()
-    mesh.material.dispose()
-  }
+function frame(track, p, b, step, initial) {
+  if (!track.frames.has(step))
+    track.frames.set(step, contactPose(p, b, step / 100, initial))
   return track.frames.get(step)
 }
 
 // Warm only the current selection in idle slices. No background loop, and
 // no need to populate any other branch or keep the document alive.
 let warming
-export function warmBloom(p, b) {
+export function warmBloom(p, b, peekStem) {
   warming = null
   if (
     !b ||
     !canBloom(b.type) ||
-    p.stems.length < 2 ||
+    (p.stems.length < 2 && !canPreview(b.type)) ||
     !globalThis.requestIdleCallback
   )
     return
   const track = samplesFor(p, b)
-  const keys = [100, 130, 50, 0]
+  const keys = b.type === 54 ? [0, 130, 100, 50] : [100, 130, 50, 0]
+  let grid = peekStem && p.stems.length > 1
   let retries = 0
   const next = (deadline) => {
     if (warming !== next) return
     warming = null
     if (!canBloom(b.type) || samplesFor(p, b) !== track) return
     while (keys.length && track.frames.has(keys[0])) keys.shift()
-    if (!keys.length) return
-    if (deadline.timeRemaining() >= 12) frame(track, b, keys.shift())
-    else if (++retries > 8) return
-    if (keys.length) {
+    if (!keys.length && !grid) return
+    if (deadline.timeRemaining() >= 12) {
+      const m = peekStem?.(b, p)
+      if (peekStem && !m) return
+      if (grid) {
+        // Only read already displayed meshes. No late construction for a
+        // replaced project or a branch of the same id in a different scene.
+        grid = false
+        obstacleField(
+          p,
+          b,
+          peekStem,
+          samplePetals(b, m.geometry),
+          transform(p, b, m),
+        )
+      } else {
+        const rest = (b.bloom ?? 1) === 1 ? m?.geometry : null
+        frame(track, p, b, keys.shift(), rest)
+      }
+    } else if (++retries > 8) return
+    if (keys.length || grid) {
       warming = next
       globalThis.requestIdleCallback(next)
     }
@@ -95,6 +84,10 @@ function transform(p, b, mesh) {
   pose.updateMatrix()
   return pose.matrix
 }
+
+// Reuse at most one field, never a scene or a mesh. A pressure update
+// increments the position version even when the stem doesn't move.
+let latestGrid
 
 // A small world-space texture around the selected head records neighbouring
 // petals, leaves and stems. Respect real gaps between the florets of a spray.
@@ -114,13 +107,13 @@ function obstacleField(p, b, meshFor, initial, pose) {
     ny = Math.ceil(span.y / step) + 3,
     nz = Math.ceil(span.z / step) + 3
   const layer = nx * ny
-  const cells = new Uint8Array(layer * nz)
-  let count = 0
-  const point = new Vector3()
+  const parts = []
+  const signature = [nx, ny, nz, step, ...box.min, ...box.max]
   for (let j = 0; j < p.stems.length; j++) {
     const n = p.stems[j]
     if (n.id === b.id) continue
     const mesh = meshFor(n, p)
+    if (!mesh) return
     const matrix = transform(p, n, mesh)
     const g = mesh.geometry
     if (
@@ -128,61 +121,79 @@ function obstacleField(p, b, meshFor, initial, pose) {
       !g.boundingBox.clone().applyMatrix4(matrix).intersectsBox(box)
     )
       continue
-    const vertices = g.attributes.position.array
-    const e = matrix.elements
+    const a = g.attributes.position
+    signature.push(j, a.id, a.version, ...matrix.elements)
+    parts.push({ j, vertices: a.array, e: matrix.elements })
+  }
+  if (!parts.length) return
+  if (
+    !latestGrid ||
+    latestGrid.signature.length !== signature.length ||
+    !signature.every((value, i) => value === latestGrid.signature[i])
+  ) {
+    const cells = new Uint8Array(layer * nz)
+    let count = 0
     const lo = box.min,
       hi = box.max
-    const stride = 3 * Math.max(1, Math.ceil(vertices.length / (3 * 16000)))
-    for (let i = 0; i < vertices.length; i += stride) {
-      const u = vertices[i],
-        v = vertices[i + 1],
-        w = vertices[i + 2]
-      const y = e[1] * u + e[5] * v + e[9] * w + e[13]
-      if (y < lo.y || y > hi.y) continue
-      const x = e[0] * u + e[4] * v + e[8] * w + e[12]
-      if (x < lo.x || x > hi.x) continue
-      const z = e[2] * u + e[6] * v + e[10] * w + e[14]
-      if (z < lo.z || z > hi.z) continue
-      cells[
-        Math.round((x - lo.x) / step) +
-          nx * Math.round((y - lo.y) / step) +
-          layer * Math.round((z - lo.z) / step)
-      ] = j + 1
-      count++
+    for (const { j, vertices, e } of parts) {
+      const stride = 3 * Math.max(1, Math.ceil(vertices.length / (3 * 16000)))
+      for (let i = 0; i < vertices.length; i += stride) {
+        const u = vertices[i],
+          v = vertices[i + 1],
+          w = vertices[i + 2]
+        const y = e[1] * u + e[5] * v + e[9] * w + e[13]
+        if (y < lo.y || y > hi.y) continue
+        const x = e[0] * u + e[4] * v + e[8] * w + e[12]
+        if (x < lo.x || x > hi.x) continue
+        const z = e[2] * u + e[6] * v + e[10] * w + e[14]
+        if (z < lo.z || z > hi.z) continue
+        cells[
+          Math.round((x - lo.x) / step) +
+            nx * Math.round((y - lo.y) / step) +
+            layer * Math.round((z - lo.z) / step)
+        ] = j + 1
+        count++
+      }
     }
+    latestGrid = { cells, count, signature }
   }
+  const { cells, count } = latestGrid
   if (!count) return
   // Trilinear density makes a slow sweep continuous across voxel boundaries.
   const pressure = new Float32Array(p.stems.length + 1)
-  const size = 1 / step
+  const size = 1 / step,
+    e = pose.elements,
+    lo = box.min
   function read(from, to, t) {
     pressure.fill(0)
     for (let k = 0; k < from.length; k += 3) {
-      point
-        .set(
-          from[k] + (to[k] - from[k]) * t,
-          from[k + 1] + (to[k + 1] - from[k + 1]) * t,
-          from[k + 2] + (to[k + 2] - from[k + 2]) * t,
-        )
-        .applyMatrix4(pose)
-        .sub(box.min)
-        .multiplyScalar(size)
-      const x = Math.floor(point.x),
-        y = Math.floor(point.y),
-        z = Math.floor(point.z)
+      const px = from[k] + (to[k] - from[k]) * t,
+        py = from[k + 1] + (to[k + 1] - from[k + 1]) * t,
+        pz = from[k + 2] + (to[k + 2] - from[k + 2]) * t
+      const tx = (e[0] * px + e[4] * py + e[8] * pz + e[12] - lo.x) * size,
+        ty = (e[1] * px + e[5] * py + e[9] * pz + e[13] - lo.y) * size,
+        tz = (e[2] * px + e[6] * py + e[10] * pz + e[14] - lo.z) * size
+      const x = Math.floor(tx),
+        y = Math.floor(ty),
+        z = Math.floor(tz)
       if (x < 0 || y < 0 || z < 0 || x >= nx - 1 || y >= ny - 1 || z >= nz - 1)
         continue
-      const u = point.x - x,
-        v = point.y - y,
-        w = point.z - z
+      const u = tx - x,
+        v = ty - y,
+        w = tz - z
       const a = x + nx * y + layer * z
       for (let j = 0; j < 2; j++) {
         const base = a + j * layer
         const back = j ? w : 1 - w
-        pressure[cells[base]] += (1 - u) * (1 - v) * back
-        pressure[cells[base + 1]] += u * (1 - v) * back
-        pressure[cells[base + nx]] += (1 - u) * v * back
-        pressure[cells[base + nx + 1]] += u * v * back
+        const left = cells[base],
+          right = cells[base + 1],
+          upper = cells[base + nx],
+          corner = cells[base + nx + 1]
+        if (!(left | right | upper | corner)) continue
+        if (left) pressure[left] += (1 - u) * (1 - v) * back
+        if (right) pressure[right] += u * (1 - v) * back
+        if (upper) pressure[upper] += (1 - u) * v * back
+        if (corner) pressure[corner] += u * v * back
       }
     }
     return pressure
@@ -196,13 +207,14 @@ export function beginBloom(p, b, meshFor) {
   if (p.stems.length < 2 || !canBloom(b.type)) return { solve: free }
   const mesh = meshFor(b, p)
   const pose = transform(p, b, mesh)
-  const initial = sample(b, mesh.geometry)
+  const initial = samplePetals(b, mesh.geometry)
   const read = obstacleField(p, b, meshFor, initial, pose)
   if (!read) return { solve: free }
   const original = Math.round((b.bloom ?? 1) * 100)
   const track = samplesFor(p, b)
   const knots = [...new Set([0, 50, 100, 130, original])].sort((a, b) => a - b)
-  const points = (s) => (s === original ? initial : frame(track, b, s))
+  const rest = original === 100 ? mesh.geometry : null
+  const points = (s) => (s === original ? initial : frame(track, p, b, s, rest))
   const baseline = read(initial, initial, 0).slice()
   const scores = []
   function risk(step) {

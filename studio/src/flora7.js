@@ -210,6 +210,7 @@ function leaf(s, o, a, l, w, spread, serrated = false) {
 
 // Three layers of ligules and a disk of shorter florets spiral into a
 // slightly sunken olive centre. Inner rows open after the outer ones.
+export const gerberaRadius = (op) => 1.65 + 2.5 * unit(op)
 function gerbera(s, tip, op) {
   const axis = V(0.03, 0.76, 0.83)
   const { ray } = frame(tip, axis)
@@ -218,7 +219,7 @@ function gerbera(s, tip, op) {
     rose = C('#c7758d'),
     warm = C('#f9c8c3'),
     green = C('#647635')
-  s.corolla(tip, 1.65 + 2.5 * unit(op), () => {
+  s.corolla(tip, gerberaRadius(op), () => {
     for (let row = 0; row < 3; row++) {
       const count = [23, 20, 17][row]
       for (let i = 0; i < count; i++) {
@@ -558,9 +559,9 @@ function stars(s, point, op) {
   }
 }
 
-export function mesh7(b) {
+export function mesh7(b, petalTrace) {
   const def = catalog7[b.type - 70]
-  const s = surfaces()
+  const s = petalTrace || surfaces()
   const h = def.height - (b.cut ?? 0)
   const op = b.bloom ?? 1
   // Keep the lower stem straight so deeper insertions stay on the same grip.

@@ -274,6 +274,7 @@ function tulip(s, o, opening) {
         0.28 * edge ** 2 * arch +
         0.064 * sin(j + 8 * x) * t
       const angle = a + x * (0.76 + 0.43 * sin(2.4 * t)) + 0.2 * tip
+      if (s.positionsOnly) return f(angle, r, h)
       const col = blush
         .clone()
         .lerp(
@@ -284,6 +285,7 @@ function tulip(s, o, opening) {
       return [f(angle, r, h), col, 0.22 + 0.34 * (1 - t)]
     })
   }
+  if (s.positionsOnly) return
   for (let j = 0; j < 6; j++) {
     const tip = f((j * PI) / 3, 0.54, 2.34 + 0.13 * sin(j))
     pedicel(s, o, tip, 0.094)
@@ -322,13 +324,14 @@ function rosette(s, o, axis, state, size, seed, bud) {
         0.075 * sin(9 * x + i) * t * t -
         0.52 * lip +
         0.12 * cos(i * 3.1) * t
-      const col = tint
-        .clone()
-        .lerp(ivory, 0.19 + 0.47 * tip ** 2 + 0.25 * abs(x))
       const arc =
         a +
         (0.41 + 0.42 * age) * tip +
         x * (1.54 - 0.62 * age) * (0.52 + 0.49 * sin(t * 2.29))
+      if (s.positionsOnly) return f(arc, r * size, h * size)
+      const col = tint
+        .clone()
+        .lerp(ivory, 0.19 + 0.47 * tip ** 2 + 0.25 * abs(x))
       return [
         f(arc, r * size, h * size),
         col.multiplyScalar(0.65 + 0.37 * t),
@@ -336,6 +339,7 @@ function rosette(s, o, axis, state, size, seed, bud) {
       ]
     })
   }
+  if (s.positionsOnly) return
   for (let i = 0; i < 5; i++) {
     const a = (i * tau) / 5
     s.patch(
@@ -470,7 +474,39 @@ function clematis(s, o, axis, state, opening, seed) {
     bead(s, tip, 0.062, c('#f4cd7f'))
   }
 }
-export function mesh23(b) {
+
+const roseSize = (j) => (j === 3 ? 0.65 : j ? 0.87 : 1)
+const starSize = (j) => (j === 1 || j === 3 ? 0.69 : 1.26)
+
+// Keep the focus picking radius in step with the live petal mesh.
+export function focusRadius23(type, j, state) {
+  if (type === 53) return 2.1 + 2.8 * state
+  if (type === 54) return 1.59 + 0.96 * state
+  if (type === 55) return roseSize(j) * (1 + 0.9 * state)
+  if (type === 56) return 6.45
+  if (type === 57) return starSize(j) * (0.34 + 0.57 * state)
+}
+
+// B54 and B55 have piecewise affine petal coordinates. Their
+// contact poses and live mesh share the very same equations as the export.
+// Keep doubles until after evaluation so the result rounds to the same Float32.
+export function petalPose23(b, bloom) {
+  const points = []
+  const s = {
+    positionsOnly: true,
+    patch(n, m, point) {
+      for (let j = 0; j <= m; j++)
+        for (let i = 0; i <= n; i++) {
+          const { x, y, z } = point(i / n, j / m)
+          points.push(x, y, z)
+        }
+    },
+  }
+  mesh23({ ...b, bloom }, s)
+  return Float64Array.from(points)
+}
+
+export function mesh23(b, positionsOnly) {
   const data = catalog23[b.type - 53]
   const H = data.height - (b.cut ?? 0),
     state = b.bloom ?? 1
@@ -485,29 +521,30 @@ export function mesh23(b) {
     stem,
   ])
   const at = (y) => line.getPointAt(Math.max(0, Math.min(1, y / end)))
-  const s = surface(b.type === 54 ? 2 : b.type === 55 ? 0 : 1)
+  const s = positionsOnly || surface(b.type === 54 ? 2 : b.type === 55 ? 0 : 1)
   const removed = b.removed ?? []
   const focusHeads = [],
     focusRadii = []
-  function head(p, r) {
+  function head(p, r = focusRadius23(b.type, focusHeads.length, state)) {
     focusHeads.push(p)
     focusRadii.push(r)
   }
   if (b.type === 54 || b.type === 55) {
-    foliage(
-      s,
-      {
-        ...b,
-        removed,
-        id: b.id ?? 1,
-        cut: b.cut ?? 0,
-        type: b.type === 54 ? 2 : 0,
-      },
-      line,
-      at,
-      end,
-      false,
-    )
+    if (!positionsOnly)
+      foliage(
+        s,
+        {
+          ...b,
+          removed,
+          id: b.id ?? 1,
+          cut: b.cut ?? 0,
+          type: b.type === 54 ? 2 : 0,
+        },
+        line,
+        at,
+        end,
+        false,
+      )
   } else {
     const r = b.type === 56 ? 0.25 : b.type === 53 ? 0.22 : 0.125
     s.tube(
@@ -528,11 +565,11 @@ export function mesh23(b) {
   switch (b.type) {
     case 53:
       iris(s, stem, state)
-      head(stem.clone().add(v(0, 1.6, 0.22)), 2.1 + 2.8 * state)
+      head(stem.clone().add(v(0, 1.6, 0.22)))
       break
     case 54:
       tulip(s, stem, state)
-      head(stem.clone().add(v(0.38, 2.41, 0.52)), 1.59 + 0.96 * state)
+      head(stem.clone().add(v(0.38, 2.41, 0.52)))
       break
     case 55:
       for (let j = 0; j < 4; j++) {
@@ -540,21 +577,18 @@ export function mesh23(b) {
         const p = j
           ? stem.clone().add(polar(a, 3.65 + 0.75 * sin(j), -2.05 - 0.51 * j))
           : stem
-        if (j) pedicel(s, at(end - 10.3), p, 0.116)
+        if (j && !positionsOnly) pedicel(s, at(end - 10.3), p, 0.116)
         const axis = polar(a, j ? 0.68 : 0.15, 1)
           .add(v(0, 0, 0.59))
           .normalize()
-        const size = j === 3 ? 0.65 : j ? 0.87 : 1
+        const size = roseSize(j)
         rosette(s, p, axis, state, size, a, j === 3)
-        head(
-          p.clone().addScaledVector(axis, 1.56 * size),
-          size * (1 + 0.9 * state),
-        )
+        head(p.clone().addScaledVector(axis, 1.56 * size))
       }
       break
     case 56:
       hydrangea(s, stem, state)
-      head(stem.clone().add(v(0, 2.13, 0)), 6.45)
+      head(stem.clone().add(v(0, 2.13, 0)))
       break
     case 57:
       for (let j = 0; j < 15; j++) {
@@ -562,16 +596,13 @@ export function mesh23(b) {
         const p = j
           ? stem.clone().add(polar(a, 2.17 + 0.88 * sin(j * 11), -1 - 0.59 * j))
           : stem
-        if (j) pedicel(s, at(end - 5 - 0.55 * j), p, 0.064)
+        if (j && !positionsOnly) pedicel(s, at(end - 5 - 0.55 * j), p, 0.064)
         const axis = polar(a, 0.9, 0.62)
           .add(v(0, 0, 0.41))
           .normalize()
-        const size = j === 1 || j === 3 ? 0.69 : 1.26
+        const size = starSize(j)
         floret(s, p, axis, state, size < 1 ? 0.32 : 1, size, a, true)
-        head(
-          p.clone().addScaledVector(axis, 0.26 * size),
-          size * (0.34 + 0.57 * state),
-        )
+        head(p.clone().addScaledVector(axis, 0.26 * size))
       }
       break
     case 58:
@@ -615,6 +646,7 @@ export function mesh23(b) {
       }
       break
   }
+  if (positionsOnly) return
   const mesh = s.mesh()
   const g = mesh.geometry
   const petalRanges = []

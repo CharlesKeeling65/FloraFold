@@ -5,27 +5,10 @@ import { hits as sample } from './petal-guard.js'
 import { leafStride } from './placement-surfaces.js'
 import { dragLimit } from './drag-limit.js'
 import { Matrix4, Vector3 } from 'three'
-// Smooth a binary petal mask once. Continuous density gives adjacent poses
-// similar scores even when a spray crosses a voxel boundary.
-const fields = new WeakMap()
+// Both masks are built in one pass. Smoothed density gives adjacent
+// poses similar scores even when a spray crosses a voxel boundary.
 export function density(field) {
-  if (!field || fields.has(field)) return fields.get(field)
-  const { cells, nx, ny, nz } = field
-  const smooth = new Uint8Array(cells.length)
-  for (let i = 0; i < cells.length; i++) {
-    if (!cells[i]) continue
-    const x = i % nx,
-      y = Math.floor(i / nx) % ny,
-      z = Math.floor(i / (nx * ny))
-    for (let a = x > 0 ? -1 : 0; a <= (x + 1 < nx ? 1 : 0); a++)
-      for (let b = y > 0 ? -1 : 0; b <= (y + 1 < ny ? 1 : 0); b++)
-        for (let c = z > 0 ? -1 : 0; c <= (z + 1 < nz ? 1 : 0); c++)
-          smooth[i + a + nx * (b + ny * c)] +=
-            (a ? 1 : 2) * (b ? 1 : 2) * (c ? 1 : 2)
-  }
-  const result = { ...field, cells: smooth }
-  fields.set(field, result)
-  return result
+  return field?.mask
 }
 // Bound each query to ~512 samples. The binomial kernel sums to 64.
 function hits(samples, matrix, grid, field) {
@@ -89,7 +72,6 @@ export function dragContact({
   const large = start.heads.some((h) => h.r > 5)
   const cap = Math.min(limit, large ? 1.85 : 1.45)
   field = density(field)
-  for (const n of neighbours) n.field = density(n.field)
   const grid = new Matrix4()
   const pairs = neighbours.map((n) => ({ n, initial: 0, raw: 0 }))
   const rawCorners = box.map(() => new Vector3())
@@ -107,10 +89,10 @@ export function dragContact({
     return d2
   }
   function count(n, global, world) {
-    if (!field || !n.field || apart(world.blooms, n.world.blooms)) return 0
+    if (!field || !n.mask || apart(world.blooms, n.world.blooms)) return 0
     return (
-      hits(field.samples, global, n.grid, n.field) +
-      hits(n.field.samples, n.matrix, grid, field)
+      hits(field.samples, global, n.grid, n.mask) +
+      hits(n.mask.samples, n.matrix, grid, field)
     )
   }
   // A leaf can graze through a bloom while the two flower heads are
@@ -118,9 +100,9 @@ export function dragContact({
   // coverage as a soft cost only. Never hard-stop a grip on a leaf.
   function brushed(n, global, world) {
     let total = 0
-    if (leaves && n.field && !apart(world.leaves, n.world.blooms))
+    if (leaves && n.mask && !apart(world.leaves, n.world.blooms))
       total +=
-        sample(leaves, global, n.grid, n.field, 3 * sampleStride) * sampleStride
+        sample(leaves, global, n.grid, n.mask, 3 * sampleStride) * sampleStride
     if (n.leaves && field && !apart(world.blooms, n.world.leaves))
       total +=
         sample(n.leaves, n.matrix, grid, field, 3 * sampleStride) * sampleStride
@@ -132,7 +114,8 @@ export function dragContact({
   setGrid(initial.matrix)
   for (const pair of pairs) {
     pair.initial = count(pair.n, initial.matrix, start)
-    pair.support = brushed(pair.n, initial.matrix, start)
+    // This bidirectional contact was measured when the grip was seeded.
+    pair.support = pair.n.initialFoliage || 0
   }
 
   let last = origin.clone(),
@@ -175,7 +158,7 @@ export function dragContact({
     for (let i = 0; i < bounds.length; i++)
       rawCorners[i].copy(bounds[i]).applyMatrix4(matrix)
     let effort = 0
-    function assess(active, m, record) {
+    function assess(active, m, record, ceiling = Infinity) {
       setGrid(m)
       let cost = 0
       for (let i = 0; i < pairs.length; i++) {
@@ -207,9 +190,11 @@ export function dragContact({
           force * 0.9 +
           current * 0.15 +
           0.45 * (Math.sqrt(current + 0.5) - Math.sqrt(0.5))
-        if (!record)
+        if (!record) {
           cost +=
             Math.max(0, current - Math.max(pair.raw, pair.initial) - 2) * 0.1
+          if (cost > ceiling) return Infinity
+        }
       }
       return cost
     }
@@ -250,13 +235,16 @@ export function dragContact({
         const branch = candidate(raw, goal.clone().add(change))
         const { world: trial, matrix: m } = pose(branch)
         if (maxShiftSquared(m) > cap * cap + 1e-8) continue
-        const score = assess(trial, m, false)
         const offset = vector(branch, arm).sub(goal)
-        const value =
-          score +
-          0.33 * offset.lengthSq() +
-          0.12 * offset.length() +
-          0.1 * offset.distanceToSquared(bias)
+        // All pair costs are non-negative. Once a partial score plus
+        // the motion penalty loses, no remaining neighbour can rescue it.
+        const square = 0.33 * offset.lengthSq()
+        const linear = 0.12 * offset.length()
+        const drift = 0.1 * offset.distanceToSquared(bias)
+        const ceiling = best.value + 1e-9 - square - linear - drift
+        if (ceiling < 0) continue
+        const score = assess(trial, m, false, ceiling)
+        const value = score + square + linear + drift
         if (value < best.value) best = { value, offset }
       }
     }

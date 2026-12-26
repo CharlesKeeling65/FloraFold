@@ -2,6 +2,7 @@
 // Test them against petal masks only. Foliage may overlap other foliage.
 // Sampling by support vertex count keeps dense flower heads from starving
 // tiny leaf meshes. A branch with only foliage needs no voxel grid.
+import { contactSamples } from './petal-guard.js'
 import { specimen } from './models.js'
 import { cut } from './arrangements.js'
 import { Vector3 } from 'three'
@@ -22,25 +23,32 @@ export function foliage(b, g) {
     .slice(0, -1)
     .reduce((n, part) => n + (part.leaf < 0 ? part.position.length / 8 : 0), 0)
   const limit = g.userData.petalStart ?? p.count
-  const accept = (i) => {
-    if (!tags) return i >= (flowerEnd || 0)
-    if (end) return i >= end
-    const kind = tags.getX(i)
-    return kind === 2 || kind === 3
+  // Model stems and hydrangeas have a contiguous support interval. For
+  // mixed vertex labels inspect the tag only, not the entire position.
+  const mixed = tags && !end
+  const first = tags ? end : flowerEnd || 0
+  let count = limit - first
+  if (mixed) {
+    count = 0
+    for (let i = first; i < limit; i++) {
+      const kind = tags.getX(i)
+      if (kind === 2 || kind === 3) count++
+    }
   }
-  let count = 0
-  for (let i = 0; i < limit; i++) if (accept(i)) count++
-  if (!count) return
+  if (count <= 0) return
   const stride = Math.max(1, count / 256)
   const samples = []
   let skip = 0
-  for (let i = 0; i < limit; i++) {
-    if (!accept(i)) continue
+  for (let i = first; i < limit; i++) {
+    if (mixed) {
+      const kind = tags.getX(i)
+      if (kind !== 2 && kind !== 3) continue
+    }
     if (--skip > 0) continue
     skip += stride
     samples.push(p.getX(i), p.getY(i), p.getZ(i))
   }
-  return new Float32Array(samples)
+  return contactSamples(samples)
 }
 
 // Compute the exact axis-aligned extent of the transformed local support

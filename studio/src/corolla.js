@@ -58,7 +58,7 @@ export function flowerFrame(g, b, thumb = false) {
 // Bend around the local receptacle in meridian planes. Preserve distance to
 // the attachment and azimuth. The outer whorl opens more than the centre.
 // The angular map stays monotone even at both ends of the slider.
-export function bendPetals(g, b, thumb) {
+function frames(g, b, thumb) {
   if (b.type === 36 || b.type === 37) {
     // Each clematis tepal fan is paired with its own filament cluster.
     // The first stamen vertex sits on the pedicel. Open each flower about
@@ -67,6 +67,7 @@ export function bendPetals(g, b, thumb) {
     const slices = src.doc.chunks[src.slot].slices
     const count = src.heads.length
     const { position } = g.attributes
+    const parts = []
     let start = 0,
       cup = 0
     for (let i = 0; i < count; i++) cup += slices[i][1]
@@ -91,7 +92,7 @@ export function bendPetals(g, b, thumb) {
           reach,
           v.fromBufferAttribute(position, j).distanceTo(origin),
         )
-      bend(g, b, {
+      parts.push({
         start,
         end,
         origin,
@@ -102,13 +103,32 @@ export function bendPetals(g, b, thumb) {
       start = end
       cup += size
     }
-  } else bend(g, b, flowerFrame(g, b, thumb))
+    return parts
+  }
+  return [flowerFrame(g, b, thumb)]
+}
+
+// A pressure check uses the same meridian bend as the renderer. Remap the
+// sorted petal sample indices to each receptacle before taking a sparse pose.
+// No normals, leaves, lighting or temporary draw buffers are needed here.
+export function bendSamples(g, b, indices) {
+  let i = 0
+  return frames(g, b).map((f) => {
+    while (i < indices.length && indices[i] < f.start) i++
+    const start = i
+    while (i < indices.length && indices[i] < f.end) i++
+    return { ...f, start, end: i }
+  })
+}
+
+export function bendPetals(g, b, thumb) {
+  for (const f of frames(g, b, thumb)) bend(g, b, f)
   g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true
   g.computeBoundingBox()
   g.computeBoundingSphere()
 }
 
-function bend(g, b, { origin, axis, reach, tulip, start, end }) {
+export function bend(g, b, { origin, axis, reach, tulip, start, end }) {
   const { position, normal, organ } = g.attributes
   const radius = new Vector3(),
     tangent = new Vector3(),
@@ -142,6 +162,7 @@ function bend(g, b, { origin, axis, reach, tulip, start, end }) {
       .addScaledVector(radius, d * s)
       .addScaledVector(axis, d * c)
     position.setXYZ(i, point.x, point.y, point.z)
+    if (!normal) continue
     // Inverse transpose in the radial, polar and azimuthal directions.
     // Retains the artist's split normals even on very thin double surfaces.
     n.fromBufferAttribute(normal, i)
