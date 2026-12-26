@@ -10,6 +10,14 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 </div>
 
+## 握点与纸腰 · 0.8.6 本地试用
+
+上方在线链接仍是 0.8.5。本地构建后，打开「鸢尾与蓝紫绣球」，开启「自动轻微避让」，把花篮换成手捧花。转到侧面看蝴蝶结上方，纸张会顺着低垂的枝叶稍微撑开。再试试给「绣球与铁线莲」换自由卷纸。
+
+- 调整倾斜或开放度时，纸口跟着花枝变化。松手后，拥挤处的纸腰可以稍微放宽或下移，蝴蝶结随绑带整体移动。原作包装与邻枝保持原样。
+- 需要自己控制纸口时选「仅提醒」。有些过密的组合仍需提起或修剪提示中的花枝。
+- 试用时请另存作品。使用局部贴合的文件会多一个 `drape` 标记，0.8.5 无法读取这类新文件。旧作品可继续在本地版打开。
+
 ## 自由插花 · 0.8.5
 
 **[从空瓶试试自动避让](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#blank)**　·　[给蓝星花换卷纸](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#3)　·　[给白剑兰收纸口](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#7)

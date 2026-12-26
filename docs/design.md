@@ -2,6 +2,14 @@
 
 [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
 
+## 检查绑带附近的枝叶 · 0.8.6 本地试用
+
+1. 在「调整 → 花间距」选「自动轻微避让」。从花篮切换到手捧花，或选择「自选包装 → 自由卷纸」。把画面转到侧面，再稍微仰视，查看绑带上方。
+2. 慢慢倾斜一枝花，或调整花朵开放度。拖动时观察纸口，松手后观察握点周围的纸面。纸张按需在局部留出空间，蝴蝶结随绑带平移。一次撤销同时还原这次编辑和包装变化。
+3. 「仅提醒」保留手动调整。想试一次自动贴合可点「按花束展开」。已有的贴合效果随作品保留。过密时先提起提示中的花枝，或修剪低处叶片。
+
+试用版可读取旧文件。经过局部贴合的作品请另存副本并用本地版继续编辑。在线 0.8.5 会拒绝带新标记的文件。
+
 ## 让花瓣和包装留出空间 · 0.8.5
 
 [空瓶试插](./?v=085&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](./?v=085&spacing=auto&guard=1&elastic=1#3) · [调整纸口](./?v=085&spacing=auto&guard=1&elastic=1#7)
