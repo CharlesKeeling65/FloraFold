@@ -69,4 +69,19 @@ test('an early light reply stays hidden until the exact final pressure is verifi
   worker.reply(4)
   assert.equal(frontLight.array[0], 4)
   assert.equal(light.status, 'ready')
+
+  // Pause twice within one drag. The first held pose must not block
+  // preparation of the second or become visible while the finger is down.
+  light.update('move', p, [], false, true)
+  light.stage(p, [target], forecast)
+  worker.reply(5)
+  const moved = { ...target, matrix: [2] }
+  light.stage(p, [moved], forecast)
+  assert.deepEqual(worker.request.objects[0].matrix, [2])
+  worker.reply(6)
+  assert.equal(frontLight.array[0], 4)
+  mesh.userData.restingPressure = structuredClone(pressure)
+  light.update('second', p, [moved], false, false)
+  assert.equal(frontLight.array[0], 6)
+  assert.equal(light.status, 'ready')
 })

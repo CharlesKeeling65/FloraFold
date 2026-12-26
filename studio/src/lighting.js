@@ -484,8 +484,10 @@ export function lightController(refresh, notify, live) {
     stage(p, targets, forecast) {
       if (
         previous !== null ||
-        staged ||
         busy ||
+        // A long drag can pause at two distinct contacts. Keep the first
+        // completed reply only if the held pose and its neighbours still match.
+        (staged && sameTargets(staged.targets, targets)) ||
         !workers.length ||
         activeScene !== p.scene ||
         status !== 'pending' ||

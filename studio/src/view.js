@@ -602,7 +602,10 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       clearTimeout(pressureTimer)
       if (holding && !document.hidden && !navigator.connection?.saveData)
         pressureTimer = setTimeout(() => {
-          if (!document.hidden && active === 'branch') prepareRelease(p, id)
+          // Free arrangements finish their live pass synchronously, so
+          // 'active' is false even when the finger is still holding a stem.
+          if (!interrupted && !document.hidden && holding === heldPose)
+            prepareRelease(p, id)
         }, 100)
     }
     content += '/' + springVersion
