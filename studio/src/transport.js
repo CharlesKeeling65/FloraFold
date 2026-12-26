@@ -10,13 +10,12 @@ export function makeTransport(lane, warp = compression) {
   const identity = new Float64Array([
     1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
   ])
-  const size = 192,
-    stride = size * size,
-    count = stride * size
+  // Each worker only materializes occupied 4³ tiles. Keep the same 192³
+  // address space, subcell weights and traversal order as the dense grid.
   let cells, coarse, loX, hiX, loY, hiY, loZ, hiZ
+  let used = 0
   let step, lamps, world, gain, library, baseline
   const cache = new Map()
-  const touched = []
   const clamp = (x) => min(1, max(0, x))
 
   // One lighting probe per occupied cell in object space. Triangles larger
@@ -258,22 +257,34 @@ export function makeTransport(lane, warp = compression) {
     })
   }
   function clear() {
-    if (!cells) {
-      cells = new Int32Array(count)
-      coarse = new Uint8Array(count / 64)
-    }
-    for (let i = 0; i < touched.length; i++) cells[touched[i]] = 0
-    touched.length = 0
+    coarse ??= new Int32Array(48 ** 3)
     coarse.fill(0)
+    if (!cells || (cells.length > 131072 && used * 4 < cells.length))
+      cells = new Int32Array(Math.max(131072, used * 2))
+    else cells.fill(0, 0, used)
+    used = 64 // offset 0 denotes an empty tile
     loX = loY = loZ = 192
     hiX = hiY = hiZ = 0
   }
+  function localCell(x, y, z) {
+    return (x & 3) | ((y & 3) << 2) | ((z & 3) << 4)
+  }
   // Packed extinction and diffuse pigment. The owner identifies self-occlusion
   // already included in each independent two-sided bake.
-  function fill(key, tag, alpha) {
-    const prior = cells[key],
+  function fill(tile, offset, tag, alpha) {
+    let start = coarse[tile]
+    if (!start) {
+      if (used === cells.length) {
+        const larger = new Int32Array(Math.min(192 ** 3 + 64, used * 2))
+        larger.set(cells)
+        cells = larger
+      }
+      coarse[tile] = start = used
+      used += 64
+    }
+    const key = start + offset,
+      prior = cells[key],
       previous = (prior >> 6) & 255
-    if (!prior) touched.push(key)
     const ext = min(251, previous + alpha * (1 - previous / 255))
     cells[key] = (previous > alpha ? prior & ~(255 << 6) : tag) | (ext << 6)
   }
@@ -348,11 +359,10 @@ export function makeTransport(lane, warp = compression) {
           (1 - Math.abs(h - y)) *
           (1 - Math.abs(l - z))
         if (amount < 0.009) continue
-        const key = i + h * size + l * stride
+        const key = localCell(i, h, l)
         const alpha = min(249, 255 * (1 - Math.exp(-amount * 1.93)))
         const tile = (i >> 2) + 48 * (h >> 2) + 2304 * (l >> 2)
-        coarse[tile] = 1
-        fill(key, pigment | owner, alpha)
+        fill(tile, key, pigment | owner, alpha)
         if (emit) {
           const p = emit.end++
           emit.entries[p * 3] = key
@@ -374,8 +384,7 @@ export function makeTransport(lane, warp = compression) {
     hiY = max(hiY, box[4] - 1)
     hiZ = max(hiZ, box[5] - 1)
     for (let i = 0; i < end; i++) {
-      coarse[entries[i * 3 + 1]] = 1
-      fill(entries[i * 3], entries[i * 3 + 2], weight[i])
+      fill(entries[i * 3 + 1], entries[i * 3], entries[i * 3 + 2], weight[i])
     }
   }
   const sky = []
@@ -431,7 +440,8 @@ export function makeTransport(lane, warp = compression) {
         Y = floor(y + 0.5 + v * d),
         Z = floor(z + 0.5 + w * d)
       if (X < loX || X > hiX || Y < loY || Y > hiY || Z < loZ || Z > hiZ) break
-      if (!coarse[(X >> 2) + 48 * (Y >> 2) + 2304 * (Z >> 2)]) {
+      const start = coarse[(X >> 2) + 48 * (Y >> 2) + 2304 * (Z >> 2)]
+      if (!start) {
         d +=
           1 +
           min(
@@ -441,7 +451,7 @@ export function makeTransport(lane, warp = compression) {
           )
         continue
       }
-      const packed = cells[X + Y * size + Z * stride]
+      const packed = cells[start + localCell(X, Y, Z)]
       if (packed && (packed & 63) !== owner) {
         const e = (tr * ((packed >>> 6) & 255)) / 255
         const k = e / (63 * (1 + 0.024 * d))

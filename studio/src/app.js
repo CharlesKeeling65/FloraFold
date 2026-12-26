@@ -297,6 +297,7 @@ function preview(kind) {
 }
 let springFrame = 0
 function render(fast = false) {
+  if (view.interrupted) return
   if (!fast) {
     cancelAnimationFrame(queued)
     queued = 0
@@ -981,6 +982,11 @@ function refresh() {
   render()
 }
 const modal = $('dialog')
+modal.addEventListener('close', () => {
+  // A queued close may run after the next dialog has already opened.
+  if (!modal.open && !modal.classList.contains('gift'))
+    $('#modal').replaceChildren()
+})
 function show(title, body) {
   $('#modal').innerHTML =
     row('<h2>' + title + '</h2>', btn('close', '', 'cross')) + body
@@ -1099,6 +1105,8 @@ function setTarget(pt, mode) {
 }
 function action(code) {
   if (loading || !view || drag || compass?.active) return
+  if (view.interrupted && !['save', 'close', 'png'].includes(code))
+    return toast('画布已暂停，可先保存作品')
   stopGlide()
   clearContact()
   const [a, k] = code.split(':'),
@@ -2140,6 +2148,23 @@ async function startStudio() {
       trial ? null : layout(p.scene),
       paintFocus,
     )
+    canvas.dataset.context = 'ready'
+    canvas.addEventListener('webglcontextlost', () => {
+      canvas.dataset.context = 'lost'
+      compass?.cancel()
+      cancelSlider()
+      cancelDrag()
+      stopGlide()
+      canvas.inert = true
+      flushDraft()
+      toast('画布已暂停，正在恢复。可先保存作品。')
+    })
+    canvas.addEventListener('webglcontextrestored', () => {
+      render()
+      canvas.inert = false
+      canvas.dataset.context = 'ready'
+      toast('画布已恢复')
+    })
     refresh()
     document.getElementById('boot')?.remove()
     const scan = document.querySelector('meta[name="gift-stamps"]')?.dataset

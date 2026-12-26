@@ -12,17 +12,39 @@ export function selection(renderer, canvas) {
   let ids = [],
     sample
   let pixels,
+    spare,
     pending,
+    reading = false,
     epoch = 0
+  function invalidate(recycle = false) {
+    clearTimeout(pending)
+    pending = undefined
+    ++epoch
+    // Reuse only a finished buffer at the current viewport size. Never
+    // recycle a read still owned by an outstanding GPU fence.
+    spare =
+      recycle && pixels?.length === canvas.width * canvas.height * 4
+        ? pixels
+        : null
+    pixels = null
+    sample = null
+  }
+  function buffer(size) {
+    const data = spare?.length === size ? spare : new Uint8Array(size)
+    spare = null
+    return data
+  }
   function cache() {
-    if (pixels) return
+    if (pixels || pending || reading) return
     const current = epoch
     const { width, height } = target
     // Keep a CPU copy only for steady interactive views. Use the exact same
     // single-sample ID/depth buffer for cached hits and immediate fallbacks.
     if (width * height > 4000000) return
     pending = setTimeout(async () => {
-      const data = new Uint8Array(width * height * 4)
+      pending = undefined
+      reading = true
+      const data = buffer(width * height * 4)
       try {
         const task = renderer.readRenderTargetPixelsAsync(
           target,
@@ -35,9 +57,11 @@ export function selection(renderer, canvas) {
         // A new click or export may do a synchronous read before this fence.
         const gl = renderer.getContext()
         gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
-        if ((await task) && epoch === current) pixels = data
+        if ((await task) && epoch === current && !pixels) pixels = data
       } catch {
         // Picking remains available even without asynchronous pixel readback.
+      } finally {
+        reading = false
       }
     }, 55)
   }
@@ -65,10 +89,7 @@ export function selection(renderer, canvas) {
     return m
   }
   function draw(scene, cam, meshMap, shadow, prefetch = false) {
-    clearTimeout(pending)
-    ++epoch
-    pixels = null
-    sample = null
+    invalidate(true)
     target.setSize(canvas.width, canvas.height)
     const originals = new Map(),
       visible = shadow.visible
@@ -102,7 +123,8 @@ export function selection(renderer, canvas) {
     const { width, height } = target
     if (!pixels) {
       clearTimeout(pending)
-      pixels = new Uint8Array(width * height * 4)
+      pending = undefined
+      pixels = buffer(width * height * 4)
       renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels)
     }
     return { width, height, pixels, ids }
@@ -127,6 +149,7 @@ export function selection(renderer, canvas) {
   }
   return {
     draw,
+    invalidate,
     pick,
     cache,
     map,

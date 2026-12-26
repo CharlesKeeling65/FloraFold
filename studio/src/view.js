@@ -80,7 +80,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     },
     live,
   )
-  let enhanced = true,
+  let interrupted = false,
+    enhanced = true,
     relit = false,
     active = false,
     lastContent = '',
@@ -291,6 +292,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   }
 
   function draw(p, id, square = 0, quality = enhanced, fast = false) {
+    if (interrupted) return
     active = fast
     enhanced = quality
     const doc = layout(p.scene)
@@ -744,6 +746,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     return shot
   }
   function capture(width, height, run) {
+    if (interrupted) throw Error('正在恢复画布')
     try {
       renderer.setSize(width, height, false)
       return run()
@@ -754,6 +757,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     }
   }
   function snapshot(size = formats(last)[1]) {
+    if (interrupted) throw Error('正在恢复画布')
     try {
       draw(last, selected, size)
       return canvas.toDataURL('image/png')
@@ -834,10 +838,28 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   function giftMacro(point, zoom = 3) {
     return capture(1400, 1400, () => macroPlate(photoCamera(), point, zoom))
   }
+  // Three.js recreates its context, but our cached targets have lost their
+  // contents. Force a full colour, depth, shadow and selection pass next.
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault()
+    interrupted = true
+    selector.invalidate()
+    preview.reset()
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    interrupted = false
+    shown = null
+    active = false
+    lastGeometry = ''
+    renderer.shadowMap.needsUpdate = true
+  })
   const observer = new ResizeObserver(() => last && draw(last, selected))
   observer.observe(canvas)
   return {
     draw,
+    get interrupted() {
+      return interrupted
+    },
     setElastic(enabled) {
       elastic = enabled
     },
@@ -967,6 +989,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       do {
         await lighting.settle()
         if (springActive) await new Promise(requestAnimationFrame)
+        if (interrupted) throw Error('正在恢复画布')
       } while (springActive || lighting.status === 'pending')
     },
     get lighting() {
