@@ -436,6 +436,64 @@ canvas:active {
   font-weight: 600;
   box-shadow: 0 1px 5px var(--shadow);
 }
+#vesselSwitch {
+  z-index: 2;
+}
+#vesselSwitch > button {
+  padding-inline: 13px;
+  gap: 6px;
+}
+#vesselSwitch > button > svg:last-child {
+  display: none;
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.3;
+}
+#vesselSwitch > button.active > svg:last-child {
+  display: block;
+}
+#vesselSwitch > [aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
+#vesselList {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 6px 22px var(--shadow), 0 0 0 1px var(--card-line);
+}
+#vesselList button {
+  display: flex;
+  width: 100%;
+  padding: 10px;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--ink);
+}
+#vesselList button svg {
+  visibility: hidden;
+  width: 16px;
+  color: var(--accent);
+}
+#vesselList button[aria-pressed='true'] {
+  font-weight: 600;
+  background: var(--tint);
+  color: var(--accent);
+}
+#vesselList button[aria-pressed='true'] svg {
+  visibility: visible;
+}
+#vesselList button small {
+  margin-left: auto;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
 .float {
   right: 22px;
   padding: 11px;
@@ -1182,6 +1240,16 @@ dialog:has(.afLoupe) {
     padding: 6px 11px;
     font-size: 12px;
   }
+  #vesselSwitch > button {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  #vesselSwitch > button > svg:first-child {
+    width: 17px;
+  }
+  #vesselList {
+    max-height: max(98px, calc(100dvh - 37dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
   .float {
     padding: 9px;
   }
@@ -1278,8 +1346,8 @@ dialog:has(.afLoupe) {
   .switch {
     padding: 2px;
   }
-  .switch button svg {
-    display: none;
+  #vesselList {
+    max-height: max(98px, calc(100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   }
   .float {
     right: 4px;
@@ -1302,6 +1370,32 @@ dialog:has(.afLoupe) {
     background: var(--glass);
     border-radius: 13px;
     box-shadow: 0 2px 12px var(--shadow);
+  }
+}
+@media (max-width: 364px),
+       (min-width: 560px) and (max-width: 640px) and (max-height: 520px) {
+  #vesselSwitch > button {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  #vesselSwitch > button > svg:first-child {
+    width: 15px;
+  }
+  #vesselList button {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+}
+@media (min-width: 560px) and (max-width: 600px) and (max-height: 520px) {
+  body:not([data-pane='']) #vesselSwitch > button:not(.active) > svg:first-child {
+    display: none;
+  }
+}
+/* A short stage only has room for one palette while the menu is open. */
+@media (max-width: 559px) and (max-height: 690px),
+       (max-width: 900px) and (max-height: 390px) {
+  body:not([data-pane='']) #vesselSwitch:has(#vesselList:not([hidden])) ~ .toolbar {
+    display: none;
   }
 }
 @media (max-width: 358px) {

@@ -2,6 +2,7 @@
 // are in centimetres. A single indexed mesh is generated per stem, including
 // the calyx, filaments, branching pedicels and every removable leaf.
 import { CatmullRomCurve3, Color, Quaternion, Vector3 } from 'three'
+import { petals } from './petal-motion.js'
 import { surface } from '../../src/garden.js'
 import { foliage } from '../../src/foliage.js'
 
@@ -168,7 +169,9 @@ function blade(s, o, a, L, W, h, iris = false) {
 // Three arching, gold-striped falls and three upright standards. All six
 // fold towards the centre line, independent of the outer spathes.
 function iris(s, o, opening) {
-  const f = frame(o, v(0.06, 1, 0.2))
+  const axis = v(0.06, 1, 0.2)
+  const f = frame(o, axis)
+  const petal = petals(s.patch, o, axis, opening)
   const warm = c('#ffd328'),
     pale = c('#f6f4ff')
   const a0 = 1.9
@@ -177,7 +180,8 @@ function iris(s, o, opening) {
       a = a0 + (i * PI) / 3
     const mid = c(fall ? '#958aed' : '#7351bd'),
       veil = c(fall ? '#695cc8' : '#a08be2')
-    s.patch(22, 24, (u, t) => {
+    const bud = fall ? [1.33, 0.33, 0.22] : [0.97, 0.17, 0.32]
+    petal(22, 24, ...bud, (u, t) => {
       const x = 2 * u - 1,
         side = abs(x),
         wave = sin(PI * t),
@@ -186,15 +190,13 @@ function iris(s, o, opening) {
         0.18 * sin(14 * x + 9 * t + i) * t * t + 0.17 * cos(i + 13 * t) * x * x
       const w =
         (0.08 + wave ** 0.78) *
-        (0.48 + 1.9 * t + 0.44 * (fall ? 0 : 1)) *
-        (0.64 + 0.36 * opening)
+        (0.48 + 1.9 * t + 0.44 * (fall ? 0 : 1))
       const fold = 1.4 * wave ** 0.65
       const spread = fall ? 5.3 * t : 1.09 * t + 1.27 * tip
-      const r = 0.12 + fold * (1 - opening * 0.65) + opening * spread
-      const path = fall
+      const r = 0.12 + fold * 0.35 + spread
+      const y = fall
         ? 1.52 * sin(PI * t * 1.18) - 0.66 * tip
         : 5.1 * t - 1.32 * tip
-      const y = (1 - opening) * 5.38 * t + opening * path
       const h =
         y +
         (0.57 * x * x - 0.13) * wave +
@@ -223,14 +225,14 @@ function iris(s, o, opening) {
   }
   for (let j = 0; j < 3; j++) {
     const a = a0 + (j * tau) / 3
-    s.patch(10, 11, (u, t) => {
+    petal(10, 11, 0.35, 0.27, 0.12, (u, t) => {
       const x = 2 * u - 1,
-        w = (0.06 + 0.75 * sin(2.45 * t)) * (0.48 + 0.46 * opening)
+        w = (0.06 + 0.75 * sin(2.45 * t)) * 0.94
       return [
         f(
           a,
-          0.23 + 1.5 * t * opening,
-          1.78 * t - 0.5 * t * t * opening + 0.21 * x * x,
+          0.23 + 1.5 * t,
+          1.78 * t - 0.5 * t * t + 0.21 * x * x,
           w * x,
         ),
         pale.clone().lerp(c('#8b6ccd'), 0.38 + 0.35 * abs(x)),
@@ -262,7 +264,7 @@ function tulip(s, o, opening) {
       const tip = t * (1 - 0.31 * edge ** 2.8)
       const arch = sin(PI * tip)
       const h =
-        tip * (5.42 + 0.14 * sin(j * 7) - 0.49 * opening) +
+        tip * (4.93 + 0.14 * sin(j * 7) + 0.26 * (1 - opening)) +
         0.08 * cos(7 * x + j) * t * t
       const widen = opening * (1.2 * tip + 0.51 * tip ** 4)
       const r =
@@ -295,11 +297,14 @@ function tulip(s, o, opening) {
   )
 }
 // Preserve the spiral of inner petals while the guards unfurl and recurve.
-function rosette(s, o, axis, opening, size, seed) {
+function rosette(s, o, axis, state, size, seed, bud) {
   const f = frame(o, axis)
+  const opening = (bud ? 0.5 : 1) * Math.min(state, 1 + 0.74 * (state - 1))
   for (let i = 0; i < 28; i++) {
     const a = i * gold + seed,
       age = ((i + 1) / 28) ** 0.71
+    // Middle rows nest between the core and guards when the bud closes.
+    const tuck = 0.39 * sin(PI * age * 0.84) ** 2 * Math.max(0, 1 - state)
     const tint = c('#fba98e').lerp(c('#ffe3d8'), age * 0.82)
     const ivory = c('#fffdf4')
     s.patch(10, 8, (u, t) => {
@@ -309,9 +314,11 @@ function rosette(s, o, axis, opening, size, seed) {
       const span =
         (0.56 + 1.36 * age) * (0.1 + 0.79 * opening * tip + 0.46 * bowl)
       const lip = tip ** 5 * age * opening
-      const r = 0.05 + age * span + 0.14 * x * tip + 0.41 * lip
+      // Ease the spiral of the innermost petals before they cross the axis.
+      const curl = 0.14 * x * tip * (1 - (1 - state) * (1 - age) ** 4)
+      const r = 0.05 + age * span + curl + 0.41 * lip
       const h =
-        tip * (3.1 - 0.84 * age ** 2 * opening) +
+        tip * (3.1 - tuck - 0.84 * age ** 2 * opening) +
         0.075 * sin(9 * x + i) * t * t -
         0.52 * lip +
         0.12 * cos(i * 3.1) * t
@@ -349,7 +356,8 @@ function rosette(s, o, axis, opening, size, seed) {
 }
 // Small cupped hydrangea sepals and the five narrow blades of a blue star
 // share the same radial coordinates. The blue star has a raised white throat.
-function floret(s, o, axis, opening, scale, seed, star) {
+function floret(s, o, axis, state, opening, scale, seed, star) {
+  const petal = petals(s.patch, o, axis, state)
   const f = frame(o, axis)
   const n = star ? 5 : 4
   const centre = star
@@ -359,7 +367,8 @@ function floret(s, o, axis, opening, scale, seed, star) {
   const lift = 1 - Math.min(opening, 1)
   for (let i = 0; i < n; i++) {
     const a = (i * tau) / n + seed
-    s.patch(star ? 7 : 6, 6, (u, t) => {
+    const bulge = scale * (star ? 0.22 : 0.3)
+    petal(star ? 7 : 6, 6, bulge, 0.14 * scale, opening * 0.21, (u, t) => {
       const x = 2 * u - 1,
         wing = sin(PI * t) ** (star ? 0.9 : 0.59)
       const l = t * (1 - abs(x) ** 2.5 * (star ? 0.12 : 0.21))
@@ -415,18 +424,20 @@ function hydrangea(s, base, opening) {
       s,
       pt,
       axis,
-      opening * (0.95 + 0.1 * cos(5 * j)),
+      opening,
+      0.95 + 0.1 * cos(5 * j),
       1.48 + 0.13 * sin(j),
       j * gold,
       false,
     )
   }
 }
-function clematis(s, o, axis, opening, seed) {
+function clematis(s, o, axis, state, opening, seed) {
+  const petal = petals(s.patch, o, axis, state)
   const f = frame(o, axis)
   for (let j = 0; j < 5; j++) {
     const a = seed + (tau * j) / 5 + 0.06 * sin(j)
-    s.patch(11, 14, (u, t) => {
+    petal(11, 14, 0.76 * opening, 0.18, 0.28 * opening, (u, t) => {
       const x = 2 * u - 1,
         side = abs(x),
         arch = sin(PI * t) ** 0.84
@@ -450,11 +461,11 @@ function clematis(s, o, axis, opening, seed) {
   }
   for (let j = 0; j < 28; j++) {
     const a = j * gold
-    const tip = f(
-      a,
-      (0.04 + opening * 0.83) * Math.sqrt(j / 28),
-      1.08 - (0.52 * j) / 28 + 0.072 * cos(3 * j),
-    )
+    const span = (0.04 + opening * 0.83) * Math.sqrt(j / 28)
+    const radius = span * Math.min(1, 0.39 + 0.61 * state)
+    const h = 1.08 - (0.52 * j) / 28 + 0.072 * cos(3 * j)
+    const lift = Math.sqrt(h * h + span * span - radius * radius)
+    const tip = f(a, radius, state < 1 ? lift : h)
     s.tube(new CatmullRomCurve3([o, tip]), [0.04, 0.026], '#fff6cf', 4)
     bead(s, tip, 0.062, c('#f4cd7f'))
   }
@@ -534,7 +545,7 @@ export function mesh23(b) {
           .add(v(0, 0, 0.59))
           .normalize()
         const size = j === 3 ? 0.65 : j ? 0.87 : 1
-        rosette(s, p, axis, state * (j === 3 ? 0.5 : 1), size, a)
+        rosette(s, p, axis, state, size, a, j === 3)
         head(
           p.clone().addScaledVector(axis, 1.56 * size),
           size * (1 + 0.9 * state),
@@ -556,7 +567,7 @@ export function mesh23(b) {
           .add(v(0, 0, 0.41))
           .normalize()
         const size = j === 1 || j === 3 ? 0.69 : 1.26
-        floret(s, p, axis, state * (size < 1 ? 0.32 : 1), size, a, true)
+        floret(s, p, axis, state, size < 1 ? 0.32 : 1, size, a, true)
         head(
           p.clone().addScaledVector(axis, 0.26 * size),
           size * (0.34 + 0.57 * state),
@@ -598,9 +609,9 @@ export function mesh23(b) {
           : stem
         if (i) pedicel(s, at(end - 11.3), p, 0.067)
         const axis = v(0.5 * cos(i * 2.7), 0.41 + 0.28 * sin(i), 1).normalize()
-        const open = state * (i === 2 ? 0.41 : 1)
-        clematis(s, p, axis, open, gold * i + 0.8)
-        head(p.clone().addScaledVector(axis, 0.98), 0.75 + 1.87 * open)
+        const open = i === 2 ? 0.41 : 1
+        clematis(s, p, axis, state, open, gold * i + 0.8)
+        head(p.clone().addScaledVector(axis, 0.98), 0.75 + 1.87 * open * state)
       }
       break
   }

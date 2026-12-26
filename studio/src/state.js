@@ -1,4 +1,5 @@
 import { additions, variety } from './varieties.js'
+import { vases } from './vessels.js'
 import { cut, cuts, layout, leafIds, lenses } from './arrangements.js'
 export const flowers = [
   ['粉荔枝玫瑰', 'Garden rose', 34, 5.1, '#f399a8'],
@@ -118,7 +119,7 @@ export function check(p) {
   p.vessel ??= 'vase'
   p.spread ??= 1
   obj(p, base)
-  ok(['vase', 'large', 'small', 'mini'].includes(p.vessel))
+  ok([...Object.keys(vases), 'large', 'small', 'mini'].includes(p.vessel))
   ok(p.vessel === 'mini' ? p.hand : p.vessel === 'vase' || !p.hand)
   num(p.spread, 0.74, 1.72)
   ok(['fold', 'roll'].includes(p.wrapShape))
@@ -250,10 +251,11 @@ export function history(p) {
       Object.assign(doc.camera, { yaw, pitch, zoom })
       last = JSON.stringify(doc)
     },
-    record(next) {
+    record(next, refine = false) {
       const s = JSON.stringify(next)
       if (s === last) return
-      undo.push(last)
+      // A size picked immediately after its category refines the same edit.
+      if (!refine || !undo.length) undo.push(last)
       if (undo.length > 60) undo.shift()
       redo.length = 0
       last = s

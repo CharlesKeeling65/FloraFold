@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { fitOriginal } from './rest-pose.js'
 import { unzlibSync } from 'three/addons/libs/fflate.module.js'
 import { cut, stemScale } from './arrangements.js'
 
@@ -210,11 +211,10 @@ function material(doc, slot) {
   }
   return m
 }
-export function portraitMesh(doc, slot, removed = []) {
-  const mesh = new T.Mesh(
-    geometry(doc.chunks[slot], removed),
-    material(doc, slot),
-  )
+export function portraitMesh(doc, slot, removed = [], mounted = true) {
+  const g = geometry(doc.chunks[slot], removed)
+  if (mounted) fitOriginal(g, doc, slot)
+  const mesh = new T.Mesh(g, material(doc, slot))
   mesh.castShadow = mesh.receiveShadow = true
   return mesh
 }
@@ -365,7 +365,7 @@ export function cutSheet(doc, indices, color, mat, ribbon) {
     indices.includes(i) ? -1 : 0,
   ])
   if (!templates.has(indices))
-    templates.set(indices, geometry({ ...src, slices }, [0]))
+    templates.set(indices, fitOriginal(geometry({ ...src, slices }, [0]), doc, 0, indices))
   const g = templates.get(indices).clone()
   const pigment = new T.Color(color)
   const a = g.attributes.color.array

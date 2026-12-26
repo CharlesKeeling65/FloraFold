@@ -1,6 +1,8 @@
 import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
 import { preset, seasonal } from './collection.js'
+import { vesselPicker } from './vessel-picker.js'
+import { vesselCategory } from './vessels.js'
 import { family, variety } from './varieties.js'
 import { reposition, groups, changeForm, canBloom } from './custom.js'
 import { giftDraft, openGift } from './gift-ui.js'
@@ -350,8 +352,8 @@ function render(fast = false) {
     $('#meter').textContent =
       '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
 }
-function commit() {
-  H.record(p)
+function commit(refine = false) {
+  H.record(p, refine)
   changed()
   refresh()
 }
@@ -739,7 +741,8 @@ function inspector() {
   }
   if (mode === 'wrap' && p.hand && p.scene && p.originalWrap) {
     el.innerHTML =
-      '<h2>原作包装</h2><p class="intro">保留这束花原有的折纸和缎带。切换到自选包装后，可以重新搭配纸张与丝带。</p>' +
+      row('<h2>原作包装</h2>', btn('containers', '更换花器', '', 'outline')) +
+      '<p class="intro">保留这束花原有的折纸和缎带。切换到自选包装后，可以重新搭配纸张与丝带。</p>' +
       btn('custom', '自选包装', 'wrap', 'wide outline')
     return
   }
@@ -751,7 +754,7 @@ function inspector() {
         : '') +
       (!p.hand
         ? '<p class="empty">包装仅在手捧花中显示</p>' +
-          btn('bouquet', '切到手捧花', 'wrap', 'primary wide')
+          btn('toBouquet', '切到手捧花', 'wrap', 'primary wide')
         : (p.scene
             ? btn('original', '恢复原作包装', 'reset', 'wide outline')
             : '') +
@@ -848,7 +851,7 @@ function inspector() {
     '<div id="liftStem" hidden>' +
     btn(
       'liftStem',
-      p.hand ? '提到握点上方' : p.vessel === 'vase' ? '提回瓶口' : '提回篮口',
+      p.hand ? '提到握点上方' : vesselCategory(p) === 'vase' ? '提回瓶口' : '提回篮口',
       '',
       'wide outline',
     ) +
@@ -899,8 +902,8 @@ function inspector() {
         )
       : '') +
     (canBloom(b.type)
-      ? range('bloom', '开放度', 0, 1.3, ' ×', 0.01) +
-        '<small>花苞　　　　原状 1.0　　　　舒展</small>'
+      ? range('bloom', '开放度', 0, 1.3, '', 0.01) +
+        '<small>收拢　　　　原状 1.0　　　　舒展</small>'
       : '') +
     '<div class="actions">' +
     btn('forward', '移到前侧') +
@@ -967,15 +970,7 @@ function refresh() {
     ['export', p.stems.length],
   ])
     document.querySelector('[data-act="' + key + '"]').disabled = !v
-  for (const k of ['vase', 'bouquet'])
-    $('[data-act="' + k + '"]').classList.toggle(
-      'active',
-      p.vessel === 'vase' && p.hand === (k === 'bouquet'),
-    )
-  const more = $('.switch [data-act=containers]')
-  more.textContent =
-    { mini: '迷你', small: '小花篮', large: '大花篮' }[p.vessel] ?? '花器⌄'
-  more.classList.toggle('active', p.vessel !== 'vase')
+  vessels.sync(p)
   document.body.dataset.pane = pane
   library()
   inspector()
@@ -1030,6 +1025,7 @@ function replace(next, quality = true) {
   keepLetter = false
   initialCamera = structuredClone(next.camera)
   p = next
+  vessels.reset()
   letter = undefined
   grip = 'move'
   filter = 0
@@ -1347,42 +1343,19 @@ function action(code) {
       protectDepth(b)
       break
     case 'containers':
-      return show(
-        '选择花器',
-        '<div class="vessels">' +
-          [
-            ['vase', '瓶插', '陶瓷瓶 · 窄口支撑'],
-            ['large', '大花篮', '白藤编 · 宽口 28 cm'],
-            ['small', '小花篮', '白藤编 · 宽口 18 cm'],
-            ['bouquet', '手捧花', '自选纸张与丝带'],
-            ['mini', '迷你花束', '缩小至原尺寸的 68%'],
-          ]
-            .map(([v, t, d]) =>
-              btn(
-                'vessel:' + v,
-                '<b>' + t + '</b><small>' + d + '</small>',
-                '',
-                'wide outline',
-              ),
-            )
-            .join('') +
-          '</div>',
-      )
+    case 'vase':
+    case 'bouquet':
+    case 'basket':
+      return vessels.toggle(p, a === 'containers' ? vesselCategory(p) : a, commit)
+    case 'toBouquet':
+      vessels.toggle(p, 'bouquet', commit)
+      return vessels.close()
+    case 'vessel':
+      return vessels.select(p, k, commit)
     case 'fitPaper':
       p.spread = view.paperFit(p)
       toast('已按花枝展开，可继续微调')
       break
-    case 'vessel':
-    case 'vase':
-    case 'bouquet': {
-      if (modal.open) modal.close()
-      const name = a === 'vessel' ? k : a
-      p.vessel = ['mini', 'large', 'small'].includes(name) ? name : 'vase'
-      p.hand = name === 'bouquet' || name === 'mini'
-      if (name === 'mini') p.originalWrap = false
-      if (!p.hand && mode === 'wrap') mode = 'adjust'
-      break
-    }
     case 'default':
       if (mode === 'trim') {
         b.cut = 0
@@ -1680,6 +1653,7 @@ all('[data-icon]').forEach((x) => {
   x.insertAdjacentHTML('afterbegin', icon(x.dataset.icon))
   if (x.title) x.setAttribute('aria-label', x.title)
 })
+const vessels = vesselPicker()
 document.onclick = (e) => {
   const t = e.target.closest('[data-act]')
   if (t) action(t.dataset.act)
@@ -1708,7 +1682,7 @@ document.onkeydown = (e) => {
   )
   if (
     e.code === 'Space' &&
-    !e.target.closest('#compass') &&
+    !e.target.closest('#compass,#vesselSwitch') &&
     !modal.open &&
     !typing &&
     e.target.tagName !== 'SELECT'

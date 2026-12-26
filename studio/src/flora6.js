@@ -1,6 +1,7 @@
 // White lace, violet bells and linear foliage. All dimensions are in cm.
 // Keep each stem independent, with a single indexed mesh and its own buds.
 import { CatmullRomCurve3, Color, Quaternion, Vector3 } from 'three'
+import { petals } from './petal-motion.js'
 import { surface } from '../../src/garden.js'
 
 export const catalog6 = [
@@ -224,30 +225,30 @@ function blade(s, o, d, w, kind = 'blade') {
 // The three dark stripes run with the creases on the back of each sepal.
 function clematis(s, o, axis, bell, opening, heads, radii) {
   const map = frame(o, axis)
+  const petal = petals(s.patch, o, axis, opening)
   const n = bell ? 4 : 5,
-    open = opening / 1.3,
+    open = 1 / 1.3,
     length = bell ? 4 : 4.25
   const spread = open * (bell ? 1.16 : 1.69)
-  const sealed = Math.max(0, 1 - opening * 2)
   for (let i = 0; i < n; i++) {
     const phase = i * golden,
       a = (i * turn) / n + (bell ? 0.27 : 0.83)
-    const L = length * (1 + 0.043 * cos(phase) * (1 - sealed))
-    s.patch(16, 17, (u, v) => {
+    const L = length * (1 + 0.043 * cos(phase))
+    petal(16, 17, bell ? 0.74 : 0.89, 0.18, bell ? 0.27 : 0.21, (u, v) => {
       const x = 2 * u - 1,
         edge = abs(x),
         arc = sin(PI * v)
-      const t = v * (1 - 0.13 * x * x * (1 - sealed)),
-        skew = 0.04 * sin(phase + 1.3 * v) * (1 - sealed)
+      const t = v * (1 - 0.13 * x * x),
+        skew = 0.04 * sin(phase + 1.3 * v)
       const stripe = exp(-96 * x * x) + 0.68 * exp(-155 * (edge - 0.43) ** 2)
       const theta =
         a +
         x *
           (PI / n + 0.078) *
           (1 - open) ** 2 *
-          (1 - 0.49 * v ** 5 * (1 - sealed)) +
+          (1 - 0.49 * v ** 5) +
         skew
-      const folded = 0.06 * (1 - 0.98 * v * sealed) + 1.04 * arc ** 0.72
+      const folded = 0.06 + 1.04 * arc ** 0.72
       const unfurled = 0.17 + L * t * sin(spread) + 0.38 * arc
       const r =
         folded * (1 - open) + unfurled * open + 0.19 * open * sin(phase) * v
@@ -274,17 +275,26 @@ function clematis(s, o, axis, bell, opening, heads, radii) {
       t = Math.sqrt(i / 37)
     const r = t * (0.53 + 0.63 * open),
       h = 1.93 - 0.74 * t + 0.13 * cos(16 * i)
-    const p = map(r, a, h)
+    // As the corolla closes the filaments gather around the pistil.
+    // Keep each filament's base and length, including its anther.
+    const span = r - 0.25 * t
+    const gathered = span * Math.min(1, 0.16 + 0.84 * opening)
+    const p = map(
+      0.25 * t + gathered,
+      a,
+      Math.sqrt(h * h + span * span - gathered * gathered),
+    )
     thread(s, map(0.25 * t, a, 0), p, 0.035, 0.021, '#fff0da', 0, 4)
     seed(s, p, p.clone().sub(o), 0.046, 0.39, '#b57254', '#ffe1ad', 4, 4)
   }
   heads.push(map(0, 0, 1.6 - 0.6 * open))
-  radii.push(1.52 + 2.4 * sin(spread) * open)
+  radii.push(1.52 + 2.4 * sin(spread) * open * Math.min(1.1, opening))
 }
 
 function lace(s, o, axis, fruit, opening, heads, radii) {
   const map = frame(o, axis)
-  const t = fruit ? 0 : opening / 1.3
+  // Flowering does not lengthen or retract the compound umbel's rays.
+  const t = fruit ? 0 : 1 / 1.3
   const rad = 0.65 + 2.52 * t
   const florets = []
   // A compound umbel. Stagger the floral rays in rings, arch each separately.
@@ -316,16 +326,20 @@ function lace(s, o, axis, fruit, opening, heads, radii) {
   }
   // Group the white florets as one coherent contact surface, without
   // counting the long, delicate supports among the petals.
+  const tilt = (1 - opening) * 0.72
   for (const q of florets) {
     const bloom = frame(q, axis)
     const w = 0.095 + 0.25 * t
     s.patch(10, 2, (u, v) => {
       const scallop = 0.87 + 0.13 * cos(5 * turn * u)
+      const root = w * scallop * 0.03
+      const span = w * scallop * 0.97 * v
+      const lift = 0.22 * v ** 2 * (1.6 - t)
       return [
         bloom(
-          w * scallop * (0.03 + 0.97 * v),
+          root + span * cos(tilt) - lift * sin(tilt),
           -u * turn,
-          0.22 * v ** 2 * (1.6 - t),
+          lift * cos(tilt) + span * sin(tilt),
         ),
         mix('#e3d99a', '#fffefb', Math.min(1, 1.8 * v)),
       ]
@@ -423,7 +437,10 @@ function sprayTulip(s, o, axis, k, opening, heads, radii) {
   for (let i = 0; i < 6; i++) {
     const outer = i % 2,
       a = (turn * i) / 6 + k
+    // Tilt the tip of each tepal without stretching the entire cup.
+    const rest = (1 - 0.24 * k) / 1.3
     const openness = b * (1 - 0.24 * k)
+    const bend = 0.265 * rest ** 2 + 0.035 * openness ** 2
     s.patch(12, 12, (u, v) => {
       const x = u * 2 - 1,
         t = v * (1 - 0.23 * x * x)
@@ -431,7 +448,7 @@ function sprayTulip(s, o, axis, k, opening, heads, radii) {
         0.065 +
         (1.08 + 0.17 * outer) * sin(PI * t) ** 0.65 +
         openness ** 2 * (1.14 + 0.88 * outer) * t ** 2
-      const y = (3.47 + 0.12 * outer) * t * (1 - 0.3 * openness ** 2 * t)
+      const y = (3.47 + 0.12 * outer) * t * (1 - bend * t)
       return [
         map(
           r,
@@ -585,7 +602,7 @@ export function mesh6(b) {
         blade(
           s,
           stem.getPointAt(0.4 + 0.123 * i),
-          polar(4.78, i * golden, 16.5 - 2.3 * i),
+          polar(4.78, i * golden + (i === 3 ? 0.2 : 0), 16.5 - 2.3 * i),
           1.4,
           'spear',
         )

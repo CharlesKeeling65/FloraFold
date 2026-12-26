@@ -1,6 +1,7 @@
 // Pink and ivory collection. Local units are cm, with the cut at y=0.
 // The receptacle is the origin for the petals, their pigment and the AF target.
 import * as T from 'three'
+import { petals } from './petal-motion.js'
 
 export const catalog7 = [
   {
@@ -177,7 +178,8 @@ function surfaces() {
     mesh.castShadow = mesh.receiveShadow = true
     return mesh
   }
-  return { patch, tube, corolla, finish }
+  const petal = (u, v, fn) => patch(u, v, 1, fn)
+  return { patch, petal, tube, corolla, finish }
 }
 
 function leaf(s, o, a, l, w, spread, serrated = false) {
@@ -209,7 +211,9 @@ function leaf(s, o, a, l, w, spread, serrated = false) {
 // Three layers of ligules and a disk of shorter florets spiral into a
 // slightly sunken olive centre. Inner rows open after the outer ones.
 function gerbera(s, tip, op) {
-  const { ray } = frame(tip, V(0.03, 0.76, 0.83))
+  const axis = V(0.03, 0.76, 0.83)
+  const { ray } = frame(tip, axis)
+  const petal = petals(s.petal, tip, axis, op)
   const cream = C('#ffdfce'),
     rose = C('#c7758d'),
     warm = C('#f9c8c3'),
@@ -219,10 +223,11 @@ function gerbera(s, tip, op) {
       const count = [23, 20, 17][row]
       for (let i = 0; i < count; i++) {
         const a = (tau * i) / count + row * 0.64 + 0.026 * sin(i * 11)
-        const spread = unit((op - 0.062 * row) * 0.91)
+        const spread = (1 - 0.062 * row) * 0.91
         const reach = (2.85 - row * 0.31) * (1 + 0.054 * sin(i * 13 - row))
         const curl = sin(17 * a) * 0.14
-        s.patch(8, 12, 1, (u, t) => {
+        const lip = 0.43 - 0.11 * row
+        petal(8, 12, 0.57 - 0.04 * row, lip, 0.28 - row * 0.04, (u, t) => {
           const x = 2 * u - 1,
             edge = arch(t, 0.3)
           const w = (0.41 + 0.14 * t) * x * edge * (0.42 + 0.58 * spread)
@@ -252,7 +257,7 @@ function gerbera(s, tip, op) {
     }
     for (let i = 0; i < 19; i++) {
       s.patch(3, 5, 5, (u, v) => {
-        const r = 0.16 + v * (0.88 + 0.73 * unit(op)),
+        const r = 0.16 + v * 1.61,
           h = -0.62 + 0.72 * v * v
         return [
           ray(golden * i, r, 0.19 * (2 * u - 1) * arch(v, 0.7), h),
@@ -264,7 +269,7 @@ function gerbera(s, tip, op) {
     for (let i = 0; i < 206; i++) {
       const f = sqrt((i + 0.5) / 206),
         a = i * golden,
-        r = 1.46 * f * (0.66 + 0.34 * unit(op))
+        r = 1.46 * f
       const h = 0.34 + 0.32 * sin(PI * f * 0.8) + 0.085 * sin(i * 12)
       const c = f < 0.34 ? C('#98803e') : f < 0.51 ? C('#db9074') : C('#b9738a')
       s.patch(5, 3, 4, (u, t) => {
@@ -291,7 +296,9 @@ function anthurium(s, tip, op) {
   const ivory = C('#fffde8'),
     lime = C('#dada9a'),
     bone = C('#f4edc8')
-  const open = unit(op / 1.15)
+  const open = 1 / 1.15
+  // Roll the sides around the midrib. Leave the spadix and base intact.
+  const angle = (1 - op) * 0.83
   s.corolla(plane(1.4, 0, 0.45), 5.1, () => {
     s.patch(72, 24, 1, (u, t) => {
       t = 0.002 + 0.998 * t
@@ -309,8 +316,15 @@ function anthurium(s, tip, op) {
         0.07 * t * cos(a * 2) +
         0.28 * sin(3 * a) * t * t +
         0.18 * x * t
+      const across = abs(y) * (0.22 + 0.78 * open)
+      const rise = fold + 0.025 * y * y + 0.28 * sin(3 * a) * t * t
+      const roll = angle * Math.min(1, abs(y) / 0.64, (t - 0.002) * 25)
       return [
-        plane(x, y * (0.22 + 0.78 * open), z),
+        plane(
+          x,
+          Math.sign(y) * (across * cos(roll) - rise * sin(roll)),
+          z + across * sin(roll) + rise * (cos(roll) - 1),
+        ),
         shade(lime, ivory, 0.53 + 0.48 * t, 0.97 + 0.034 * ridges),
       ]
     })
@@ -350,7 +364,9 @@ function gladiolus(s, point, op) {
     sepal = C('#8dae39')
   for (let j = 0; j < 6; j++) {
     const base = point(11.2 - 1.96 * j)
-    const opening = unit(op * 1.37 - j * 0.34 - 0.08)
+    // Each flower keeps its own place and maturity on the spike. Changing
+    // the angle of the whole flower used to swing it into the next bud.
+    const opening = unit(1.37 - j * 0.34 - 0.08)
     const sign = j % 2 === 0 ? -1 : 1
     const axis = V(
       sign * (0.28 + 0.29 * opening),
@@ -358,12 +374,14 @@ function gladiolus(s, point, op) {
       0.32 + 0.66 * opening,
     ).normalize()
     const { ray } = frame(base, axis)
+    const petal = petals(s.petal, base, axis, op)
     const size = 1 - 0.087 * j
     const aim = base.clone().addScaledVector(axis, 3.4 * size)
     s.corolla(aim, size * (0.8 + 2.84 * opening), () => {
       for (let i = 0; i < 6; i++) {
         const a = (tau * i) / 6 + 0.28 * j
-        s.patch(10, 12, 1, (u, t) => {
+        const flare = 0.11 + 0.14 * opening
+        petal(10, 12, size * 1.08, size * 0.25, flare, (u, t) => {
           const x = 2 * u - 1,
             edge = arch(t, 0.52)
           const r =
@@ -461,12 +479,13 @@ function hydrangea(s, tip, op) {
         .clone()
         .add(V(0.29 * sin(5 * i), 0.27 * cos(i * 3), 0.24 * sin(i * 7)))
       const { ray } = frame(o, normal)
-      const opening = unit(op * (0.89 + 0.15 * cos(i * 42)))
+      const opening = unit(0.89 + 0.15 * cos(i * 42))
+      const petal = petals(s.petal, o, normal, op)
       const color = shade(blush, champagne, 0.45 + 0.48 * sin(7 * i))
       for (let k = 0; k < 4; k++) {
         const a = 0.57 * i + PI * 0.5 * k
         const len = 1.76 + 0.22 * sin(i + k * 2.33)
-        s.patch(6, 6, 1, (u, t) => {
+        petal(6, 6, 0.28 * len, 0.19, 0.18 * opening, (u, t) => {
           const x = 2 * u - 1
           const w =
             x * (0.8 + 0.32 * t) * arch(t, 0.55) * (0.56 + 0.44 * opening)
@@ -513,13 +532,14 @@ function stars(s, point, op) {
     s.corolla(tip, 2.06, () => {
       flowers.forEach(([o, n], k) => {
         const { ray } = frame(o, n)
-        const opening = unit(op * (0.76 + 0.28 * cos(32 * j + k)))
+        const opening = unit(0.76 + 0.28 * cos(32 * j + k))
+        const petal = petals(s.petal, o, n, op)
         s.patch(5, 2, 4, (u, v) => [
           ray(tau * u, 0.089 - 0.062 * v, 0, 0.17 * v),
           shade(pink, C('#ffebb3'), v),
         ])
         for (let i = 0; i < 5; i++) {
-          s.patch(4, 5, 1, (u, t) => {
+          petal(4, 5, 0.17, 0.07, opening * 0.23, (u, t) => {
             const r = 0.77 * t * (0.18 + 0.82 * opening)
             const d = t * (0.85 - 0.63 * opening) + 0.08 * sin(PI * t)
             return [
@@ -562,7 +582,13 @@ export function mesh7(b) {
   for (let j = 0; j < def.leaves; j++) {
     if (b.removed?.includes(j)) continue
     const a = golden * j + 1.9
-    if (b.type === 72) leaf(s, point(21 - 3 * j), a, 11.4 - j, 0.94, 0.35)
+    if (b.type === 72) {
+      // Aim the upper blade behind the first funnel. The lower tip needs
+      // another centimetre of clearance when the bottom flower opens.
+      const root = point(21 - 3 * j)
+      const length = j === 0 ? 10.2 : 11.4 - j
+      leaf(s, root, a + [0.1, 0, -0.65][j], length, 0.94, 0.35)
+    }
     if (b.type === 73) leaf(s, point(8 + j * 0.46), a, 9.4, 3.73, 0.94, true)
     if (b.type === 74) leaf(s, point(16 - 2 * j), a, 6.79, 1.43, 0.67)
   }

@@ -134,6 +134,44 @@ async function check() {
       await shot('photo-' + width)
     }
     await tap('endPhoto')
+    await tap('mobile:wrap')
+    await tap('basket')
+    assert.equal(await action('basket').getAttribute('aria-expanded'), 'true')
+    assert.equal(await action('vessel:large').getAttribute('aria-pressed'), 'true')
+    await tap('vessel:small')
+    await ready()
+    await tap('vase')
+    await ready()
+    for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+      await p.setViewportSize({ width, height })
+      await bounds()
+      const picker = await p.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        const bar = box('#vesselSwitch')
+        const menu = box('#vesselList')
+        const list = document.querySelector('#vesselList')
+        const theme = box('#appearance')
+        return (
+          menu.height > 0 &&
+          bar.bottom < menu.top &&
+          menu.bottom <= box('#stage').bottom &&
+          list.scrollWidth <= list.clientWidth &&
+          list.scrollHeight <= list.clientHeight &&
+          (theme.bottom < bar.top || theme.right < bar.left) &&
+          bar.right < box('.float').left
+        )
+      })
+      assert.ok(picker, 'vessel picker must fit ' + width)
+      await shot('vessels-' + width)
+    }
+    await tap('vessel:slim')
+    await ready()
+    await tap('undo')
+    await ready()
+    await tap('basket')
+    assert.equal(await action('vessel:small').getAttribute('aria-pressed'), 'true')
+    await tap('basket')
+    assert.equal(await action('basket').getAttribute('aria-expanded'), 'false')
     assert.deepEqual(errors, [])
     console.log(
       'PASS mobile emulation: rename/save, photo mode, card taps, 320/390/844/932 layouts',

@@ -212,16 +212,14 @@
 .species .quick{position:absolute;right:6px;top:6px;background:var(--paper);color:var(--accent);height:25px;width:25px;min-height:0;padding:4px;border-radius:50%}
 .species .quick svg{width:14px;height:14px}
 .forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;margin-top:14px}
-.forms button,.vessels button{height:auto;flex-direction:column;white-space:normal;line-height:1.45;padding:12px 6px;border:1px solid var(--line);font-size:13px;border-radius:13px}
+.forms button{height:auto;flex-direction:column;white-space:normal;line-height:1.45;padding:12px 6px;border:1px solid var(--line);font-size:13px;border-radius:13px}
 #modal .forms img{width:100%;height:90px;object-fit:contain;margin:0}
 .forms .currentForm,.forms button:hover{background:var(--tint);color:var(--accent);border-color:var(--accent)}
-.forms small,.vessels small{display:block;font-size:11px;color:var(--secondary)}
+.forms small{display:block;font-size:11px;color:var(--secondary)}
 #modal .gallery{margin-top:12px;grid-template-columns:1fr 1fr}
 #modal .gallery .sample{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px}
 #modal .sample img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;margin:0;border-radius:10px;background:var(--surface)}
 #modal .sample span{padding-left:3px}
-#modal .vessels{margin-top:16px}
-.vessels button{gap:4px}
 @media (max-width: 900px), (pointer: coarse) and (max-height: 520px){
  #library .shelfFilters{grid-template-columns:1fr 1.08fr}
  #left #sourceFilter{width:70px;max-width:50%;padding-inline:2px}
@@ -238,6 +236,4 @@
  #library .shelfFilters .search{grid-column:2}
  .catalogBar{margin:0}
  .catalogBar small{font-size:11px}
- .switch button{padding:8px 7px}
 }
-@media(max-width:390px){.switch button svg{display:none}.switch button{padding:8px 6px}}

@@ -242,7 +242,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (!m || b.type >= 53) return meshFor(b, p, true)
     const g = m.geometry
     if (!m.userData.unfurled) {
-      const fresh = sprig({ ...b, bloom: 1 })
+      const fresh = sprig({ ...b, bloom: 1 }, false, !!p.scene && b.seat === undefined)
       const { position, normal } = fresh.geometry.attributes
       m.userData.unfurled = [position.array, normal.array]
       fresh.geometry.dispose()
@@ -275,7 +275,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (m?.userData.hash !== hash) {
       if (m) dispose(m)
       origin.delete(b.id)
-      m = (b.seat === undefined && seed[cut(b.type)?.slot]) || sprig(b)
+      const mounted = !!p.scene && b.seat === undefined
+      const pristine = !b.removed.length && (b.bloom ?? 1) === 1
+      m = (mounted && pristine && seed[cut(b.type)?.slot]) || sprig(b, false, mounted)
       preview.prime(m)
       m.userData = { id: b.id, hash }
       meshMap.set(b.id, m)
@@ -445,7 +447,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
             b.cut ||
             b.depth !== 10 ||
             b.seat !== undefined ||
-            b.bloom !== undefined ||
+            (b.bloom ?? 1) !== 1 ||
             b.removed.length ||
             b.x ||
             b.z,
@@ -457,7 +459,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     } else
       holder.traverse((m) => {
         if (!m.isMesh) return
-        const part = p.hand ? (m.material.roughness < 0.4 ? 4 : 3) : 5
+        const part = p.hand ? (m.userData.ribbon || m.material.roughness <= 0.4 ? 4 : 3) : 5
         const source = prepare(m, doc, undefined, null, part)
         if (continuous) live.attach(m)
         standardLight(m, quality, c.light)

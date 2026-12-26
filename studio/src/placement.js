@@ -6,6 +6,7 @@ import { hits, petalField } from './petal-guard.js'
 import { Object3D, Vector3, Matrix4 } from 'three'
 import { collar, cut } from './arrangements.js'
 import { pose, sprig } from './garden.js'
+import { vaseScale } from './vessels.js'
 import { flowers, tenths } from './state.js'
 import { contactShape } from './contact-shapes.js'
 
@@ -16,8 +17,12 @@ function localHead(b, obj) {
   if (!pts?.length) return new Vector3(0, flowers[b.type][2] - b.cut, 0)
   return pts.reduce((v, h) => v.add(h), new Vector3()).divideScalar(pts.length)
 }
-export const mouth = (p) =>
-  p.hand ? 1.5 : p.vessel === 'large' ? 11.8 : p.vessel === 'small' ? 7.2 : 4
+export function mouth(p) {
+  if (p.hand) return 1.5
+  if (p.vessel === 'large') return 11.8
+  if (p.vessel === 'small') return 7.2
+  return 4 * vaseScale(p.vessel)
+}
 export function arrangeStem(b, obj, p) {
   // A saved slot uses the source bouquet's coordinate system. Free additions
   // borrow only its collar. A changed variety inherits the original axis.
@@ -61,6 +66,15 @@ export function arrangeStem(b, obj, p) {
     } else {
       obj.position.y += neck
       pivot.y += neck
+    }
+  }
+  if (mounted && ['slim', 'wide'].includes(p.vessel)) {
+    // Authored stems keep their own base instead of using the free pose.
+    // Limit that base to the new mouth without changing the stored pose.
+    const factor = Math.max(1, Math.hypot(pivot.x, pivot.z) / mouth(p))
+    for (const axis of ['x', 'z']) {
+      obj.position[axis] += pivot[axis] / factor - pivot[axis]
+      pivot[axis] /= factor
     }
   }
   if (p.vessel === 'mini') {

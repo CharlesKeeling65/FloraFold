@@ -6,7 +6,9 @@ import { unzlibSync } from 'three/addons/libs/fflate.module.js'
 import { cut, layout, collar } from './arrangements.js'
 import { specimen } from './models.js'
 import { portraitMesh, cutSheet, relight } from './portrait.js'
-import { wrapper } from './garden.js'
+import { wrapper, tieRibbon } from './garden.js'
+import { paperSleeve, tieRadius } from './sleeve.js'
+import { fitTies } from './rest-pose.js'
 import { compression } from './elastic-field.js'
 import { makeTransport } from './transport.js'
 
@@ -64,7 +66,7 @@ function write(g, values) {
 }
 // The original bytes remain immutable. An undo back to the exact starting
 // composition must restore an identical picture, even after dozens of edits.
-export function prepare(m, doc, slot, b, part = 1) {
+export function prepare(m, doc, slot, b, part = 1, fitted = true) {
   const g = m.geometry
   if (g.userData.neutral) return g.userData.neutral
   const a = g.attributes
@@ -75,8 +77,19 @@ export function prepare(m, doc, slot, b, part = 1) {
     const source = doc || cut(b.type).doc
     const slices = source.chunks[slot].slices.map(([, n, , leaf]) => [n, leaf])
     solo = soloBytes(packets[source.num][slot], slices, removed)
-    if (doc) baked = merge(a.frontLight.array, a.rearLight.array)
-    else write(g, solo)
+    if (doc) {
+      baked = merge(a.frontLight.array, a.rearLight.array)
+      // The fitted wrapper occupies different voxels. Use its reprojected
+      // plate as the baseline for both the first photo and later edits.
+      if (slot === 0 && fitted && sheets[doc.num]?.single.fit) {
+        const bytes = Uint8Array.from(atob(sheets[doc.num].single.fit), c => c.charCodeAt(0))
+        const delta = new Int8Array(unzlibSync(bytes).buffer)
+        if (3 * delta.length !== baked.length) throw Error('纸面光照数据未对齐')
+        for (let j = 0; j < baked.length; j++)
+          baked[j] = Math.min(255, Math.max(0, baked[j] + 2 * delta[Math.floor(j / 3)]))
+        write(g, baked)
+      }
+    } else write(g, solo)
     key =
       (doc ? 'studio-' : 'free-' + source.num + '-') +
       slot +
@@ -607,7 +620,11 @@ export function standardLight(mesh, quality, kelvin) {
 }
 
 export function fittedWrap(p, doc) {
-  if (p.wrapShape === 'roll') return wrapper(p)
+  // An original sleeve has only an inner and an outer pattern. Additional
+  // layers must be cut at their own radii, not duplicated and rotated through
+  // one another. The cotton tie also uses this continuous, fitted cuff.
+  if (!p.layers.length || p.wrapShape === 'roll' || (doc && (p.layers.length > 2 || p.ribbon === 2)))
+    return wrapper(p)
   const free = !doc
   doc ??= layout(1)
   const set = sheets[doc.num],
@@ -629,19 +646,22 @@ export function fittedWrap(p, doc) {
   }
   const n = p.layers.length
   p.layers.forEach(({ color, mat }, i) => {
+    if (free) return group.add(paperSleeve(p, i))
     const outer = i === n - 1
     const m = sheet(n === 1 ? 'single' : outer ? 'outer' : 'inner', color, mat)
-    if (i > 0 && !outer) {
-      m.rotation.y = i * 0.135
-      m.position.y = 1.15 * i
-      m.position.z = -0.22 * i
-    }
     m.renderOrder = i
   })
-  if (p.ribbon === 1) sheet('ribbon', p.silk, 0)
-  if (p.ribbon === 2) {
-    const cotton = wrapper({ ...p, layers: [] })
-    group.add(cotton)
+  if (p.ribbon === 1) {
+    const bow = sheet('ribbon', p.silk, 0)
+    bow.userData.ribbon = true
+    if (!free) {
+      fitTies(bow.geometry, doc, set.ribbon.indices)
+      bow.userData.followsPaper = true
+    } else if (n) {
+      bow.geometry.translate(0, -1.65, tieRadius(n) - 2.29)
+      bow.add(tieRibbon(p, true))
+    }
   }
+  if (p.ribbon === 2) group.add(tieRibbon(p))
   return group
 }

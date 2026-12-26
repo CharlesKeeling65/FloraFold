@@ -1,5 +1,6 @@
 import { furl } from './custom.js'
 import { variety, grow } from './varieties.js'
+import { paperSleeve, sleeveWidth, tieRadius } from './sleeve.js'
 import { sprig as botanical, gripPoint as stemGrip } from '../../src/garden.js'
 import { cut, collar } from './arrangements.js'
 import { portraitMesh, place, placeFree, stemPoint } from './portrait.js'
@@ -64,7 +65,7 @@ function surface() {
     o.castShadow = o.receiveShadow = true
     return o
   }
-  return { mesh, patch, tube }
+  return { mesh, patch, tube, vertexCount: () => pos.length / 3 }
 }
 function polar(r, a, y) {
   return V(r * cos(a), y, r * sin(a))
@@ -167,13 +168,13 @@ function bloom(s, o, axis, type, scale, seed, petals) {
     }
   }
 }
-export function sprig(b, thumb = false) {
-  return furl(rawSprig(b, thumb), b)
+export function sprig(b, thumb = false, mounted = false) {
+  return furl(rawSprig(b, thumb, mounted), b, thumb)
 }
-function rawSprig(b, thumb = false) {
+function rawSprig(b, thumb, mounted) {
   if (variety(b.type)) return grow(b)
   const authored = cut(b.type)
-  if (authored) return portraitMesh(authored.doc, authored.slot, b.removed)
+  if (authored) return portraitMesh(authored.doc, authored.slot, b.removed, mounted)
   if (specimen(b.type)) return modelMesh(b)
   // Older tinted projects have a custom petal radius and pigment.
   if (!b.petals && detailed(b.type)) return botanical(b, thumb)
@@ -215,6 +216,7 @@ function rawSprig(b, thumb = false) {
       return [p, tint]
     })
   }
+  const petalStart = s.vertexCount()
   const focusHeads = t < 3 ? [point(H)] : []
   if (t < 3)
     bloom(
@@ -248,6 +250,7 @@ function rawSprig(b, thumb = false) {
   const mesh = s.mesh()
   // Use the very same receptacles when metering a procedural branch.
   mesh.geometry.userData.focusHeads = focusHeads
+  mesh.geometry.userData.petalStart = petalStart
   return mesh
 }
 const detailed = (t) => t === 0 || t === 2 || t === 5
@@ -322,62 +325,22 @@ export function vase() {
 }
 export function wrapper(p) {
   const g = new T.Group()
-  const neck = collar(p.scene)
-  const width = { 1: 1.03, 4: 1.42, 5: 1.28 }[p.scene] || 1
-  const height = { 1: 1.02, 4: 1.04, 5: 1.24 }[p.scene] || 0.74
-  p.layers.forEach(({ mat, color }, j) => {
-    const s = surface(),
-      a0 = j * 1.32
-    // Each sheet is rolled from the tie to a raised, asymmetric back.
-    // Keep the colour independent of folds, which receive their own light.
-    s.patch(148, 33, (u, v) => {
-      const a = turn * u + a0
-      const q = (v - 0.31) / 0.69
-      const h = Math.max(0, q),
-        skirt = Math.max(0, -q)
-      const flute = sin(10 * a + j * 0.6 + 0.58 * v)
-      const crease = 1 - Math.abs(sin(2 * a + j * 0.4))
-      const ridge = 1.6 * Math.pow(crease, 3) + 0.43 * cos(5 * a + 0.3 * j)
-      const back = 0.5 - 0.5 * sin(a)
-      const rise =
-        9 +
-        26 * back +
-        4.9 * cos(3 * (a - a0) + 0.45 * j) +
-        2.6 * sin(2 * a + j)
-      const radius =
-        width *
-        (2.95 +
-          0.51 * j +
-          skirt * 8.3 +
-          Math.pow(h, 1.22) * (16.6 + 0.38 * j + 1.3 * cos(2 * a + j)) +
-          flute * (0.12 + 0.56 * skirt + 0.29 * h) +
-          ridge * h * h)
-      const y =
-        neck +
-        height * (h * rise - 19.4 * skirt) +
-        h * (1.6 * j * cos(a * 2.0 + j) - 1.15 * j)
-      const point = polar(radius, a, y)
-      point.z *= 0.81 + 0.08 * sin(a + 0.9 * j)
-      point.x += h * h * (j % 2 ? 2.2 : -2.3)
-      return [
-        point,
-        C(color).multiplyScalar(
-          (0.96 + 0.032 * flute + 0.035 * h) * (mat === 2 ? 0.78 : 1),
-        ),
-      ]
-    })
-    const paper = s.mesh({
-      transparent: mat === 1,
-      opacity: mat === 1 ? 0.6 : 1,
-      roughness: mat === 2 ? 1 : 0.71,
-    })
-    paper.renderOrder = j
-    g.add(paper)
-  })
-  if (p.ribbon) {
-    const s = surface(),
-      r = 3.25 + 0.45 * p.layers.length
-    s.patch(60, 3, (u, v) => [polar(r, turn * u, v * 2.6 - 2), C(p.silk)])
+  p.layers.forEach((_, i) => g.add(paperSleeve(p, i)))
+  if (p.ribbon) g.add(tieRibbon(p))
+  return g
+}
+
+// The band circles the narrow, unflared tie, below the moving paper.
+// Use the same band with the sculpted satin bow or the cotton tails.
+export function tieRibbon(p, bandOnly = false) {
+  const width = sleeveWidth(p.scene)
+  const s = surface(),
+    r = p.layers.length ? tieRadius(p.layers.length) + 0.14 : 2.15
+  s.patch(90, 5, (u, v) => [
+    polar(r + 0.03 * sin(pi * v), turn * u, v * 1.47 - 1.58),
+    C(p.silk),
+  ])
+  if (!bandOnly) {
     for (const k of [-1, 1]) {
       if (p.ribbon === 1)
         s.patch(9, 32, (u, v) => [
@@ -385,33 +348,32 @@ export function wrapper(p) {
             k * (6 * sin(v * pi) + 0.4),
             1.45 * sin(v * turn) +
               (2 * u - 1) * (0.63 + sin(v * pi)) +
-              0.95 * sin(v * pi),
-            r + 1.5 * sin(v * pi) + sin(u * pi) + cos(v * pi) * u,
+              0.95 * sin(v * pi) - 0.8,
+            r + 1.22 + 1.5 * sin(v * pi) + sin(u * pi) + cos(v * pi) * u,
           ),
           C(p.silk),
         ])
       s.patch(5, 25, (u, v) => [
         V(
-          k * (1 + v * 3 + u * 1.7 + sin(v * 5)),
-          -v * (12 + k * 2) + u - 0.8,
-          r + v * 4 + sin(v * 6),
+          k * (0.22 + v * 3 + u * 1.35 + sin(v * 5)),
+          -v * (12 + k * 2) + u - 1.3,
+          r + 0.22 + v * 4 + sin(v * 6),
         ),
         C(p.silk),
       ])
     }
-    if (p.ribbon === 1)
-      s.patch(24, 16, (u, v) => [
-        V(
-          1.28 * cos(turn * u) * sin(pi * v),
-          1.15 * cos(pi * v),
-          r + 0.68 + 0.88 * sin(turn * u) * sin(pi * v),
-        ),
-        C(p.silk).multiplyScalar(0.9 + 0.1 * cos(turn * u * 6)),
-      ])
-    const ribbon = s.mesh({ roughness: p.ribbon === 1 ? 0.35 : 0.62 })
-    ribbon.geometry.scale(width * 1.08, width, width)
-    ribbon.geometry.translate(0, neck, 0)
-    g.add(ribbon)
+    s.patch(24, 16, (u, v) => [
+      V(
+        1.28 * cos(turn * u) * sin(pi * v),
+        0.91 * cos(pi * v) - 0.84,
+        r + 0.86 + 0.87 * sin(turn * u) * sin(pi * v),
+      ),
+      C(p.silk).multiplyScalar(0.9 + 0.1 * cos(turn * u * 6)),
+    ])
   }
-  return g
+  const ribbon = s.mesh({ roughness: p.ribbon === 1 ? 0.35 : 0.62 })
+  ribbon.userData.ribbon = true
+  ribbon.geometry.scale(width, width, width)
+  ribbon.geometry.translate(0, collar(p.scene), 0)
+  return ribbon
 }

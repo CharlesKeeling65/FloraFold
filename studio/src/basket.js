@@ -104,10 +104,11 @@ export function basket(big, silk) {
         const a = turn * v,
           angle = turn * u
         const twist = count * a + PI * k
-        const r = radius(+upper) + size * (0.88 * cos(twist) + cos(angle))
+        const r =
+          radius(+upper) + size * (1.04 * cos(twist) + 0.94 * cos(angle))
         const y =
           (upper ? top : bottom) +
-          scale * size * (0.88 * sin(twist) + sin(angle))
+          scale * size * (1.04 * sin(twist) + 0.94 * sin(angle))
         polar(a, r, y, porcelain, 0.915 + 0.06 * cos(angle - twist) - 0.035 * k)
       })
   }
@@ -168,9 +169,26 @@ export function basket(big, silk) {
 
   // A rounded arch with straight shanks. Use arclength so the twist rate
   // stays constant around the crown and down the two sides.
-  const archR = 13.6,
-    shoulder = 18.62,
+  // Seat both feet on the same rim but rake the arch towards the rear.
+  // The slight turn clears the two overhanging hydrangeas and tall iris.
+  // All four cords and both bindings follow the same bent section.
+  const rake = -4.47,
+    yaw = -0.25,
+    foot = Math.sqrt(13.6 ** 2 - rake ** 2),
+    archR = 13.6,
+    shoulder = 18.17,
     leg = shoulder + 1.8
+  function arch(x, y, z, tone, shade) {
+    const lift = Math.max(0, y) / (shoulder + archR)
+    const lean = rake + z - lift * (12.4 - x * 0.1)
+    add(
+      x * cos(yaw) - lean * sin(yaw),
+      scale * y,
+      x * sin(yaw) + lean * cos(yaw),
+      tone,
+      shade,
+    )
+  }
   const length = 2 * leg + PI * archR
   for (let k = 0; k < 4; k++)
     patch(7, 112, true, false, (u, t) => {
@@ -179,11 +197,12 @@ export function basket(big, silk) {
       const y = Math.min(leg, distance, length - distance) - 1.8
       const twist = turn * (3.65 * t + k / 4),
         angle = turn * u
-      const r = archR + 0.444 * cos(twist) + 0.379 * cos(angle)
-      const z = 0.444 * sin(twist) + 0.379 * sin(angle)
-      add(
-        -r * cos(a),
-        scale * (y + r * sin(a)),
+      const r = 0.49 * cos(twist) + 0.3 * cos(angle)
+      const z = 0.49 * sin(twist) + 0.3 * sin(angle)
+      const lift = (y + archR * sin(a)) / (shoulder + archR)
+      arch(
+        -(foot + 0.62 * lift + r) * cos(a),
+        y + (archR + r) * sin(a),
         z,
         porcelain,
         0.87 + 0.1 * cos(angle - twist) + 0.021 * sin(k * 3.4),
@@ -195,9 +214,9 @@ export function basket(big, silk) {
       const a = 5 * turn * t,
         angle = turn * u
       const r = 0.815 + 0.19 * cos(angle)
-      add(
-        sign * archR + r * cos(a),
-        scale * (0.47 + 1.87 * t + 0.195 * sin(angle)),
+      arch(
+        sign * foot + r * cos(a),
+        0.47 + 1.87 * t + 0.195 * sin(angle),
         r * sin(a),
         willow,
         0.9 + 0.08 * cos(angle),
