@@ -334,6 +334,11 @@ output {
 #busy button {
   color: var(--accent);
 }
+#busy img {
+  max-width: 86%;
+  max-height: 68%;
+  border-radius: 12px;
+}
 .fg-layout.preview {
   grid-template-columns: 1fr;
   grid-template-rows: minmax(0, 1fr);

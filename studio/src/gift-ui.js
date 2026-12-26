@@ -108,6 +108,7 @@ export function giftDraft(p, demo) {
   return initialLetter(p.scene, p.title, demo)
 }
 export function openGift(dialog, view, draft, autosave) {
+  const proof = dialog.open ? dialog.querySelector('#modal img') : null
   const box = document.createElement('div')
   dialog.querySelector('#modal').replaceChildren(box)
   const root = box.attachShadow({ mode: 'open' })
@@ -121,6 +122,7 @@ export function openGift(dialog, view, draft, autosave) {
     '</style>' +
     template()
   const layout = $('.fg-layout')
+  if (view.validPreview(proof)) $('#busy').prepend(proof)
   const player = globalThis.flowerLetter(layout)
   let card = {},
     macro,
@@ -470,16 +472,14 @@ export function openGift(dialog, view, draft, autosave) {
     lock()
     await pause()
     if (closed) return
-    points = view.giftPoints()
-    const pt =
-      points
-        .filter((q) => q.id === draft.focus?.id && q.type === draft.focus?.type)
-        .sort(
-          (a, b) =>
-            Math.hypot(a.u - draft.focus.u, a.v - draft.focus.v) -
-            Math.hypot(b.u - draft.focus.u, b.v - draft.focus.v),
-        )[0] || choose(points, draft)
-    if (!pt) throw Error('画面内没有可对焦的花枝，请拉远或调整机位。')
+    const frames = view.giftFrames(proof, draft.zoom, (visible) => {
+      const f = draft.focus
+      const same =
+        f && visible.filter((q) => q.id === f.id && q.type === f.type)
+      return same?.length ? nearest(same, f.u, f.v, 1) : choose(visible, draft)
+    })
+    points = frames.points
+    const { pt, url } = frames
     targetIndex = points.indexOf(pt)
     lastGood = { index: targetIndex, zoom: draft.zoom }
     for (const [i, q] of points.entries()) {
@@ -496,13 +496,13 @@ export function openGift(dialog, view, draft, autosave) {
         ),
       )
     }
-    const url = view.snapshot()
     ;[shot, subject, macro] = await Promise.all([
       photo(url),
-      photo(view.giftSubject()),
-      photo(view.giftMacro(pt, draft.zoom)),
+      photo(frames.subject),
+      photo(frames.macro),
     ])
     if (closed) return
+    proof?.remove()
     $('.picker img').src = url
     $('.picker').style.aspectRatio = String(shot.width / shot.height)
     mark()

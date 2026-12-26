@@ -100,10 +100,18 @@ export function plate() {
   c.height = 1800
   return c
 }
-export function photo(src) {
+export async function photo(source) {
+  const src = await source
+  if (!src) throw Error('无法生成照片')
   const im = new Image()
-  im.src = src
-  return im.decode().then(() => im)
+  const url = src instanceof Blob ? URL.createObjectURL(src) : null
+  try {
+    im.src = url || src
+    await im.decode()
+    return im
+  } finally {
+    if (url) URL.revokeObjectURL(url)
+  }
 }
 export function nearest(points, x, y, aspect) {
   return points.reduce((a, p) => {

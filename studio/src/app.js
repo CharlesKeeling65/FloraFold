@@ -1,3 +1,4 @@
+import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
 import { preset, seasonal } from './collection.js'
 import { family, variety } from './varieties.js'
@@ -45,7 +46,9 @@ const { covers } = assets
 const $ = (s) => document.querySelector(s),
   all = (s) => document.querySelectorAll(s),
   canvas = $('canvas'),
-  mobile = () => matchMedia('(max-width:900px), (pointer:coarse) and (max-height:520px)').matches
+  mobile = () =>
+    matchMedia('(max-width:900px), (pointer:coarse) and (max-height:520px)')
+      .matches
 // Match the three gallery prints without altering the calibrated camera
 // model or an author's saved project.
 function galleryProject(number = 1) {
@@ -199,7 +202,7 @@ const row = (a, b) => `<div class="row">${a}${b}</div>`
 const options = (names, v, action) =>
   `<div class="actions">${names.map((n, i) => btn(action + ':' + i, n, '', v === i ? 'choice active' : 'choice')).join('')}</div>`
 const thumbnail = (t) =>
-  `<img draggable="false" alt="" src="${plates?.thumbs[t] || portraits[t] || view.thumbs[t]}">`
+  `<img draggable="false" alt="" src="${plates?.thumbs[t] || portraits[t]}">`
 const gallery = (compact = false) =>
   '<div class="gallery">' +
   (compact ? demos : galleryEntries)
@@ -351,9 +354,42 @@ function commit() {
   changed()
   refresh()
 }
+// Load before mutating the active document or its undo stack. Keep the
+// previous view intact on failure. A retry uses the same pose and intent.
+let loading = false
+function deferParts(next, run) {
+  const names = missing(next)
+  if (!names.length) return false
+  const stage = $('#stage')
+  const locks = [...all('header,main,footer,dialog')].filter((el) => !el.inert)
+  const lock = (enabled) => {
+    loading = enabled
+    stage.setAttribute('aria-busy', String(enabled))
+    for (const el of locks) el.inert = enabled
+  }
+  const go = () => {
+    lock(true)
+    const wait = setTimeout(() => toast('正在载入所选花材…'), 180)
+    fetchParts(names).then(
+      () => {
+        clearTimeout(wait)
+        lock(false)
+        run()
+      },
+      () => {
+        clearTimeout(wait)
+        lock(false)
+        if (confirm('花材未能载入，当前作品已保留。要重试吗？')) go()
+      },
+    )
+  }
+  go()
+  return true
+}
 function add(t, copy = false, drop) {
   if (!flowers[t]) return
   if (p.stems.length >= 32) return toast('已放入 32 枝，请先移除一枝')
+  if (deferParts({ stems: [{ type: t }] }, () => add(t, copy, drop))) return
   const ids = new Set(p.stems.map((b) => b.id))
   let next = Math.max(0, ...ids) + 1
   if (next > 1e9) {
@@ -590,8 +626,14 @@ const grips = {
   move: ['移动', '左右摆动，上下提插。俯视时沿瓶口向外摆。'],
   anchor: ['落点', '在瓶口或握点内平移整枝，保持倾角和插深。'],
   tilt: ['倾斜', '绕握点摆动，保持插深。俯视更方便调前后。'],
-  depth: ['提插', '上下拖动，只改变插入深度。<span class="shortcut">快捷键 Shift。</span>'],
-  spin: ['转枝', '左右拖动，让整枝花沿茎轴旋转。<span class="shortcut">快捷键 Alt。</span>'],
+  depth: [
+    '提插',
+    '上下拖动，只改变插入深度。<span class="shortcut">快捷键 Shift。</span>',
+  ],
+  spin: [
+    '转枝',
+    '左右拖动，让整枝花沿茎轴旋转。<span class="shortcut">快捷键 Alt。</span>',
+  ],
 }
 let compass
 function inspector() {
@@ -611,16 +653,14 @@ function inspector() {
     ...modes,
   ]
     .map(([key, ic, name]) =>
-      btn(
-        'mobile:' + key,
-        name,
-        ic,
-        active === key ? 'active' : '',
-      ),
+      btn('mobile:' + key, name, ic, active === key ? 'active' : ''),
     )
     .join('')
   for (const button of $('#mobile').children)
-    button.setAttribute('aria-expanded', button.dataset.act === 'mobile:' + shown)
+    button.setAttribute(
+      'aria-expanded',
+      button.dataset.act === 'mobile:' + shown,
+    )
   $('[data-act="mobile:photo"]').setAttribute('aria-pressed', mode === 'photo')
   canvas.classList.toggle('shooting', mode === 'photo')
   canvas.setAttribute(
@@ -1019,10 +1059,14 @@ $('#file').onchange = async (e) => {
       )
       return repaired
     })
-    if (next && replace(next) && repaired) {
-      changed()
-      toast('已打开修复副本，请另存作品')
+    if (!next) return
+    const open = () => {
+      if (replace(next) && repaired) {
+        changed()
+        toast('已打开修复副本，请另存作品')
+      }
     }
+    if (!deferParts(next, open)) open()
   } catch {
     toast('请检查作品或花材配方的版本、编号和参数')
   }
@@ -1054,7 +1098,7 @@ function setTarget(pt, mode) {
   return true
 }
 function action(code) {
-  if (drag || compass?.active) return
+  if (loading || !view || drag || compass?.active) return
   stopGlide()
   clearContact()
   const [a, k] = code.split(':'),
@@ -1151,10 +1195,13 @@ function action(code) {
       )
       cards()
       return
-    case 'sample':
+    case 'sample': {
+      const next = openDemo(n)
+      if (deferParts(next, () => action(code))) return
       if (modal.open) modal.close()
-      replace(openDemo(n))
+      replace(next)
       return
+    }
     case 'quality':
       enhanced = !!n
       inspector()
@@ -1215,8 +1262,9 @@ function action(code) {
     case 'variant':
       return show('更换花型', formChoices(related(b), b.type))
     case 'change': {
-      modal.close()
       if (!b || b.type === n || !related(b).includes(n)) return
+      if (deferParts({ stems: [{ type: n }] }, () => action(code))) return
+      modal.close()
       const tracked = c.target?.id === b.id ? c.focusMode : null
       const distance = view.focus.info.camera.focus
       const oldLeafCount = b.removed.length
@@ -1496,6 +1544,7 @@ function action(code) {
       const entry = archive[n]
       if (!entry) return
       const doc = a === 'resume' ? entry.project : entry.previous
+      if (deferParts(doc || entry.previous, () => action(code))) return
       if (!replace(structuredClone(doc || entry.previous))) return
       modal.close()
       if (doc && doc === entry.project) draftKey = entry.key
@@ -1605,7 +1654,7 @@ function action(code) {
           btn('png', '下载图片', 'down', 'primary wide') +
           btn('gift', '制作花礼', 'flower', 'outline wide'),
       )
-      $('#modal img').src = view.snapshot()
+      view.previewPhoto($('#modal img'))
       return
     case 'png':
       download($('#modal img').src, '.png')
@@ -1672,7 +1721,8 @@ document.onkeydown = (e) => {
     }
     return
   }
-  if (e.target.id === 'rename' && e.key === 'Enter' && !e.isComposing) action('rename')
+  if (e.target.id === 'rename' && e.key === 'Enter' && !e.isComposing)
+    action('rename')
   if (modal.open || typing) return
   if (e.ctrlKey || e.metaKey) {
     const key = e.key.toLowerCase()
@@ -1747,6 +1797,7 @@ $('#right').oninput = (e) => {
     if (key === 'ribbon') p.ribbon = +v
   }
   if (['tilt', 'spin', 'az', 'depth'].includes(k)) return
+  else if (k === 'bloom' || k === 'spread') preview(k)
   else if (k === 'pitch' || k === 'lift') preview('camera')
   else render()
 }
@@ -1771,8 +1822,11 @@ function recordAdjustment() {
 }
 $('#right').onchange = (e) => {
   if (e.target.type === 'range') {
-    if (e.target.dataset.range === 'bloom' && p.camera.target?.id === id)
-      retarget(p.camera.focusMode, view.focus.info.camera.focus)
+    if (e.target.dataset.range === 'bloom') {
+      protectDepth(current())
+      if (p.camera.target?.id === id)
+        retarget(p.camera.focusMode, view.focus.info.camera.focus)
+    }
     if (e.target.dataset.range === 'cut') checkTrim(current(), false)
     if (mode === 'trim') inspector()
     if (glide) releaseGlide()
@@ -2038,6 +2092,24 @@ canvas.onwheel = (e) => {
 async function startStudio() {
   document.getElementById('boot')?.setAttribute('aria-busy', 'true')
   try {
+    const names = missing(p)
+    if (names.length) {
+      try {
+        await fetchParts(names)
+      } catch {
+        const error = document.getElementById('bootMessage')
+        error.textContent = '未能载入全部花材，作品未被替换。'
+        const retry = document.createElement('button')
+        retry.className = 'primary'
+        retry.textContent = '重试'
+        retry.onclick = () => {
+          error.textContent = '正在重新载入…'
+          startStudio()
+        }
+        error.append(retry)
+        return
+      }
+    }
     view = await studio(
       canvas,
       (status) => {

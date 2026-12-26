@@ -6,6 +6,10 @@ const files = new Map(
     readFileSync('docs/' + name),
   ]),
 )
+for (const name of readdirSync('docs/stems')) {
+  if (/^[145]-\d+\.js$/.test(name))
+    files.set('/stems/' + name, readFileSync('docs/stems/' + name))
+}
 for (const name of readdirSync('docs/gifts')) {
   if (/^(?:index\.html|[145]\.(?:html|png|mp4))$/.test(name))
     files.set('/gifts/' + name, readFileSync('docs/gifts/' + name))

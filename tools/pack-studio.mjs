@@ -1,6 +1,7 @@
 // Optional asset preparation for the three authored arrangements. Normal
 // builds use the reviewed pack in docs; no source scenes are needed.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writePack } from './flower-parts.mjs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
 import assert from 'node:assert/strict'
@@ -96,4 +97,8 @@ for (const [id, name] of [
 const payload = JSON.stringify(data)
 if (/file:\/\/|https?:\/\/|\/home\/|\.blend\b|[A-Z]:\\\\/i.test(payload))
   throw Error('Review embedded references')
-writeFileSync('docs/flowers.js', 'globalThis.FloraFoldPack=' + payload + ';\n')
+const basic = JSON.parse(
+  readFileSync(join(models, 'basic-thumbs.json'), 'utf8'),
+)
+assert.equal(basic.length, 9)
+writePack(data, basic)

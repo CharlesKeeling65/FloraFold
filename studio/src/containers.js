@@ -9,6 +9,9 @@ export function holderFor(p) {
       ? basket(p.vessel === 'large', p.silk)
       : vase()
   const group = fittedWrap(p, layout(p.scene))
+  return shapeWrap(group, p)
+}
+export function shapeWrap(group, p) {
   const scale = p.vessel === 'mini' ? 0.68 : 1
   const neck = collar(p.scene)
   // Pivot the paper around the tie. Leave the ribbon and lower skirt in place.
@@ -16,6 +19,21 @@ export function holderFor(p) {
     if (!m.isMesh) return
     const g = m.geometry,
       a = g.attributes.position
+    // Preview against the same undeformed paper every frame. On release
+    // the normal build path recreates the final light and contact sources.
+    if (m.material.roughness > 0.4 && scale === 1) {
+      const n = g.attributes.normal
+      if (!g.userData.flat) g.userData.flat = [a.array.slice(), n.array.slice()]
+      else {
+        a.array.set(g.userData.flat[0])
+        n.array.set(g.userData.flat[1])
+        a.needsUpdate = n.needsUpdate = true
+        if (p.spread === 1) {
+          g.computeBoundingBox()
+          g.computeBoundingSphere()
+        }
+      }
+    }
     if (p.spread && p.spread !== 1 && m.material.roughness > 0.4) {
       for (let i = 0; i < a.count; i++) {
         const s = Math.min(1, Math.max(0, (a.getY(i) - neck) / 12))

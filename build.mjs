@@ -1,3 +1,5 @@
+import { splitPack } from './tools/flower-parts.mjs'
+import assets from './studio/src/assets.js'
 import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
@@ -27,7 +29,18 @@ const demos = new Set([
   ),
 ])
 for (const f of await readdir('docs', { withFileTypes: true })) {
-  if (f.name === 'gifts' && f.isDirectory()) {
+  if (f.name === 'stems' && f.isDirectory()) {
+    const names = new Set(Object.keys(assets.parts))
+    for (const part of await readdir('docs/stems', { withFileTypes: true })) {
+      if (
+        !part.isFile() ||
+        !names.delete(part.name) ||
+        !/^[145]-\d+\.js$/.test(part.name)
+      )
+        throw Error('Unexpected stem file: ' + part.name)
+    }
+    if (names.size) throw Error('Missing stem files')
+  } else if (f.name === 'gifts' && f.isDirectory()) {
     for (const page of await readdir('docs/gifts', { withFileTypes: true })) {
       if (!page.isFile() || !demos.delete(page.name))
         throw Error('Review unexpected gift file: ' + page.name)
@@ -55,9 +68,12 @@ async function compile(entry) {
       {
         name: 'separate-studio-pack',
         setup(builder) {
-          builder.onLoad({ filter: /\/docs\/flowers\.js$/ }, () => ({
-            contents: '',
-          }))
+          builder.onLoad(
+            { filter: /\/(?:docs\/flowers|studio\/src\/all-parts)\.js$/ },
+            () => ({
+              contents: '',
+            }),
+          )
         },
       },
     ],
@@ -80,8 +96,16 @@ const classic = (await read('src/page.html')).replace(
 )
 const script = await compile('src/app.js')
 const light = classic.replace('/*bundle*/', () => script) + license
-const pack = await read('docs/flowers.js')
-const hash = createHash('sha256').update(pack).digest('hex').slice(0, 16)
+const { parts: hashes, ...complete } = assets
+const pack = 'globalThis.FloraFoldPack=' + JSON.stringify(complete) + ';\n'
+const { catalog, parts } = splitPack(complete)
+if (catalog !== (await read('docs/flowers.js')))
+  throw Error('Review flower catalog')
+for (const [name, code] of Object.entries(parts)) {
+  if (code !== (await read('docs/stems/' + name)))
+    throw Error('Invalid flower part: ' + name)
+}
+const hash = createHash('sha256').update(catalog).digest('hex').slice(0, 16)
 if (
   Buffer.byteLength(pack) > 42_000_000 ||
   !pack.startsWith('globalThis.FloraFoldPack=') ||
@@ -91,7 +115,9 @@ if (
 const app = await compile('studio/src/app.js')
 const css = (
   await Promise.all(
-    ['style', 'compass', 'shelf', 'drafts'].map((n) => read('studio/src/' + n + '.css')),
+    ['style', 'compass', 'shelf', 'drafts'].map((n) =>
+      read('studio/src/' + n + '.css'),
+    ),
   )
 ).join('\n')
 const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')
@@ -158,7 +184,7 @@ if (/^#(spring|meadow|peach)$/.test(location.hash)) {
 } else {
   const bundle = document.createElement('script')
   const failure = () => document.getElementById('bootMessage').textContent =
-    '花材未能加载。请刷新重试，离线使用请保留同目录的 flowers.js。'
+    '花材未能加载。请刷新重试，离线使用请保留 flowers.js 与 stems 文件夹。'
   bundle.src = './flowers.js?v=${hash}'
   bundle.onerror = failure
   bundle.onload = () => {
@@ -223,5 +249,5 @@ const offline = shell
   .replace('/*startup*/', () => pack + personal + app)
 await writeFile('dist/FloraFold.html', offline + studioLicense)
 console.log(
-  'FloraFold · docs/index.html + flowers.js · docs/classic.html · dist/FloraFold.html',
+  'FloraFold · docs/index.html + flowers.js + stems/ · docs/classic.html · dist/FloraFold.html',
 )

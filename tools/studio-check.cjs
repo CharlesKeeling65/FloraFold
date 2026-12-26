@@ -46,17 +46,22 @@ fs.mkdirSync(folder, { recursive: true })
     })
     p.on('dialog', (d) => d.accept())
     await p.route(/^https?:/, (r) => r.abort())
-    const click = (a) =>
-      p
+    const click = async (a) => {
+      await p
         .locator('[data-act="' + a + '"]:visible')
         .first()
         .click()
+      await p.waitForFunction(
+        () => !document.querySelector('#stage[aria-busy=true]'),
+      )
+    }
     const count = async (n) =>
       assert.equal(await p.locator('#tabs b').textContent(), String(n))
     const settle = async () => {
       await p.waitForFunction(
         () =>
           !document.querySelector('#boot') &&
+          !document.querySelector('#stage[aria-busy=true]') &&
           document.querySelector('#lighting')?.dataset.state === 'ready',
       )
       await p.waitForTimeout(250)

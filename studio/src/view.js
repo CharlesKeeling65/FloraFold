@@ -19,7 +19,8 @@ import { specimen } from './models.js'
 import * as T from 'three'
 import { optics } from './optics.js'
 import { inspectLeaves } from './trim-contact.js'
-import { holderFor } from './containers.js'
+import { furl } from './custom.js'
+import { holderFor, shapeWrap } from './containers.js'
 import { mouth } from './placement.js'
 import { sprig } from './garden.js'
 import { arrangeStem, createPlacement } from './placement.js'
@@ -95,25 +96,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     })
     await lighting.preload({ scene: initialDoc.num }, targets)
   }
-  const thumbs = flowers.slice(0, 9).map((_, type) => {
-    const m = sprig(branch(2, type), true)
-    scene.add(m)
-    const height = flowers[type][2] - [0, 0, -2, -2, 6, 7, 1, 0.8, 6][type]
-    cam.position.set(0, height + 8, 38)
-    cam.lookAt(
-      type === 5 ? 1 : type === 6 ? -1 : 0,
-      height,
-      [0, 0, 0, 0, 0, 0, -7, -3, -4][type],
-    )
-    cam.aspect = 1.24
-    cam.fov = [20, 19, 18, 21, 27, 27, 17, 17, 29][type]
-    cam.updateProjectionMatrix()
-    renderer.setSize(210, 170, false)
-    renderer.render(scene, cam)
-    const src = canvas.toDataURL('image/png')
-    dispose(m)
-    return src
-  })
   const paint = optics(renderer, selector.texture)
   const bottle = [new T.Plane(new T.Vector3(0, 1, 0), 0.08)]
   const neckClip = [new T.Plane(new T.Vector3(0, 1, 0), 1.5)]
@@ -227,7 +209,32 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     if (hydrangea(b.type)) springs.prepare(b, m, input.field)
     return input
   }
-  function meshFor(b, p) {
+  function previewBloom(b, p) {
+    const m = meshMap.get(b.id)
+    // Procedural cultivars can change topology. Let their own generators
+    // handle each coalesced frame. Captured stems share the same vertex order.
+    if (!m || b.type >= 53) return meshFor(b, p, true)
+    const g = m.geometry
+    if (!m.userData.unfurled) {
+      const fresh = sprig({ ...b, bloom: 1 })
+      const { position, normal } = fresh.geometry.attributes
+      m.userData.unfurled = [position.array, normal.array]
+      fresh.geometry.dispose()
+      fresh.material.dispose()
+    }
+    const { position, normal } = g.attributes
+    position.array.set(m.userData.unfurled[0])
+    normal.array.set(m.userData.unfurled[1])
+    furl(m, b)
+    if (b.bloom === 1) {
+      g.computeBoundingBox()
+      g.computeBoundingSphere()
+    }
+    position.needsUpdate = normal.needsUpdate = true
+    m.userData.hash = 'preview'
+    return m
+  }
+  function meshFor(b, p, transient = false) {
     let m = meshMap.get(b.id)
     const hash = [
       p.scene,
@@ -250,6 +257,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       const warm = () => {
         if (meshMap.get(b.id) === m) warmContact(b, m)
       }
+      if (transient) return m
       if (window.requestIdleCallback)
         window.requestIdleCallback(warm, { timeout: 1300 })
       else setTimeout(warm, 0)
@@ -261,6 +269,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     active = fast
     enhanced = quality
     const doc = layout(p.scene)
+    const shaping = fast === 'bloom' || fast === 'spread'
     const continuous = !doc && hardware
     const moving = continuous && fast === 'branch' && id != null
     const original = doc && p.hand && p.originalWrap
@@ -363,7 +372,16 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
             p.silk,
           ])
         : p.vessel + p.silk
-    if (tag !== stamp) {
+    if (
+      fast === 'spread' &&
+      holder &&
+      !original &&
+      p.hand &&
+      p.vessel !== 'mini'
+    ) {
+      shapeWrap(holder, p)
+      stamp = 'preview'
+    } else if (tag !== stamp) {
       if (holder) dispose(holder)
       holder = original ? seed[0] || portraitMesh(doc, 0) : holderFor(p)
       // Stable draw order also when undo recreates the holder after the stems.
@@ -383,6 +401,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const dragging = fast === 'branch' && id != null && meshMap.has(id)
     const previewing =
       !continuous &&
+      !shaping &&
       fast &&
       (dragging || !moved) &&
       !(framing && c.focus && fast === 'camera')
@@ -418,7 +437,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       })
 
     for (const [order, b] of p.stems.entries()) {
-      const m = meshFor(b, p)
+      const m =
+        fast === 'bloom' && id === b.id ? previewBloom(b, p) : meshFor(b, p)
       m.renderOrder = order + 2
       const authored = cut(b.type)
       const mounted = authored && doc && b.seat === undefined
@@ -504,7 +524,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     seed.length = 0
     // Pose all stems before solving contacts. All passes consume the same
     // buffers, including the ID/depth pick pass and full-resolution export.
-    if (!square) {
+    if (!square && !shaping) {
       const now = performance.now()
       if (elastic && p.stems.some((b) => hydrangea(b.type))) {
         for (const b of p.stems) {
@@ -562,7 +582,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     active = false
     if (!square) {
       if (doc) live?.present(1)
-      lighting.update(exposure, p, targets, !!doc && !edited, moving)
+      lighting.update(exposure, p, targets, !!doc && !edited, moving || shaping)
       if (!continuous) {
         origin.clear()
         for (const [id, m] of meshMap) origin.set(id, m.matrixWorld.clone())
@@ -662,6 +682,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       quality,
       doc,
     )
+    if (shaping) lastContent = lastGeometry = ''
     if (!square && framing) showFocus?.(af.info)
     relit = false
   }
@@ -688,8 +709,49 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       draw(last, selected)
     }
   }
-  function giftPoints() {
-    if (!last?.stems.length) return []
+  function snapshot(size = formats(last)[1]) {
+    try {
+      draw(last, selected, size)
+      return canvas.toDataURL('image/png')
+    } finally {
+      draw(last, selected)
+    }
+  }
+  // Bind the existing PNG to its own dialog image only. A new preview, an
+  // edit, or a change in effective group focus must never reuse old pixels.
+  const proofs = new WeakMap()
+  const proofKey = () =>
+    JSON.stringify([last, enhanced, elastic, springVersion, af.info.camera])
+  function previewPhoto(image) {
+    const key = proofKey()
+    const url = snapshot()
+    proofs.set(image, { key, url })
+    image.src = url
+  }
+  function validPreview(image) {
+    const proof = proofs.get(image)
+    if (!proof || !image.complete || image.src !== proof.url) return false
+    const [w, h] = formats(last)
+    return (
+      image.naturalWidth === w &&
+      image.naturalHeight === h &&
+      proof.key === proofKey()
+    )
+  }
+  // toBlob snapshots synchronously. Encoding can then overlap the following
+  // pass without keeping the working canvas resized while waiting for I/O.
+  function encode(type, quality) {
+    if (!canvas.toBlob) return canvas.toDataURL(type, quality)
+    return new Promise((resolve) => canvas.toBlob(resolve, type, quality))
+  }
+  function macroPlate(shot, point, zoom) {
+    const detail = macroCamera(shot, point, zoom)
+    const settings = { ...af.info.camera, focus: point.depth, nativeDOF: false }
+    renderer.setClearColor(0, 0)
+    paint(scene, detail, settings, 0, 1, true, enhanced, layout(last.scene))
+    return encode('image/jpeg', 0.96)
+  }
+  function giftFrames(preview, zoom, pick) {
     const [w, h] = formats(last)
     return capture(w, h, () => {
       const shot = photoCamera()
@@ -704,35 +766,29 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         false,
         true,
       )
-      return giftSubjects(meter.samples, meter.info.target)
-    })
-  }
-  function giftSubject() {
-    const [w, h] = formats(last)
-    return capture(w, h, () => {
+      const points = giftSubjects(meter.samples, meter.info.target)
+      const pt = pick(points)
+      if (!pt) throw Error('画面内没有可对焦的花枝，请拉远或调整机位。')
+      const doc = layout(last.scene)
       renderer.setClearColor(0, 0)
-      paint(
-        scene,
-        photoCamera(),
-        af.info.camera,
-        0,
-        1,
-        true,
-        enhanced,
-        layout(last.scene),
-        true,
-      )
-      return canvas.toDataURL('image/png')
+      const reuse = validPreview(preview)
+      let url
+      if (reuse) url = preview.src
+      else {
+        paint(scene, shot, af.info.camera, 0, 1, true, enhanced, doc)
+        url = canvas.toDataURL('image/png')
+      }
+      // Both backgrounds share the full-resolution linear colour/depth pass.
+      // Only the final optical composition needs to change for transparency.
+      paint(scene, shot, af.info.camera, 0, 1, reuse, enhanced, doc, true)
+      const subject = encode('image/png')
+      renderer.setSize(1400, 1400, false)
+      const macro = macroPlate(shot, pt, zoom)
+      return { points, pt, url, subject, macro }
     })
   }
   function giftMacro(point, zoom = 3) {
-    const shot = macroCamera(photoCamera(), point, zoom)
-    const settings = { ...af.info.camera, focus: point.depth, nativeDOF: false }
-    return capture(1400, 1400, () => {
-      renderer.setClearColor(0, 0)
-      paint(scene, shot, settings, 0, 1, true, enhanced, layout(last.scene))
-      return canvas.toDataURL('image/jpeg', 0.96)
-    })
+    return capture(1400, 1400, () => macroPlate(photoCamera(), point, zoom))
   }
   const observer = new ResizeObserver(() => last && draw(last, selected))
   observer.observe(canvas)
@@ -745,8 +801,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       return springActive
     },
     focus: af,
-    giftPoints,
-    giftSubject,
+    previewPhoto,
+    validPreview,
+    giftFrames,
     giftMacro,
     inspectLeaves(p, b) {
       return inspectLeaves(p, b, meshMap, placement.prepare)
@@ -861,7 +918,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       }
       return selector.pick(e, focus)
     },
-    thumbs,
     async settle() {
       do {
         await lighting.settle()
@@ -876,13 +932,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     get computeTime() {
       return lighting.milliseconds
     },
-    snapshot: (size = formats(last)[1]) => {
-      try {
-        draw(last, selected, size)
-        return canvas.toDataURL('image/png')
-      } finally {
-        draw(last, selected)
-      }
-    },
+    snapshot,
   }
 }
