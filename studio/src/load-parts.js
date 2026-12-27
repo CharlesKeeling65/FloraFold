@@ -2,6 +2,7 @@ import assets from './assets.js'
 import { cut, layout } from './arrangements.js'
 
 const active = new Map()
+const extras = { 6: assets.tulip, 7: assets.rose, 8: assets.orchid }
 const key = (scene, i) => scene + '-' + i + '.js'
 
 // Original studio lighting needs every reference branch, including removed
@@ -13,6 +14,7 @@ export function missing(project) {
   }
   layout(project.scene)?.chunks.forEach((_, i) => collect(project.scene, i))
   for (const b of project.stems) {
+    if (extras[b.type] && !extras[b.type].parts) names.add(key(0, b.type))
     const stem = cut(b.type)
     if (stem) collect(stem.doc.num, stem.slot)
   }
@@ -36,6 +38,7 @@ function request(name) {
     tag.onerror = () => done(false)
     tag.onload = () => {
       const [n, i] = name.slice(0, -3).split('-')
+      if (n === '0') return done(extras[i]?.parts?.length)
       done(
         layout(n).chunks[i].bytes &&
           assets.isolated[n][i] &&

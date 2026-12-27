@@ -28,7 +28,7 @@ for (const page of ['index.html', 'classic.html', 'flowers.js']) add(page)
 for (const part of readdirSync(new URL('stems/', folder), {
   withFileTypes: true,
 }))
-  if (part.isFile() && /^[145]-\d+\.js$/.test(part.name))
+  if (part.isFile() && /^(?:[145]-\d+|0-[678])\.js$/.test(part.name))
     add('stems/' + part.name)
 const prefix = '/' + randomBytes(16).toString('hex') + '/'
 const server = createServer((req, res) => {

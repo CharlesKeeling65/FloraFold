@@ -12,7 +12,7 @@ import { missing } from '../src/load-parts.js'
 
 test('all original slots are retained, independently ordered and complete', () => {
   const { parts, catalog } = splitPack(assets)
-  assert.ok(Buffer.byteLength(catalog) < 8000000)
+  assert.ok(Buffer.byteLength(catalog) < 3300000)
   const context = {}
   runInNewContext(catalog, context)
   for (const [key, code] of Object.entries(parts).reverse()) {
@@ -60,5 +60,19 @@ test('successive sleeve previews have exactly the resting paper positions and cr
     p.spread = spread
     shapeWrap(reused, p)
     assert.deepEqual(extract(reused), extract(holderFor(p)))
+  }
+})
+
+test('catalogue alone keeps preview metadata, fetches detailed flowers once and retries safely', () => {
+  const plant = assets.rose,
+    old = plant.parts
+  try {
+    delete plant.parts
+    assert.equal(plant.spine.length, 25)
+    assert.ok(plant.heads.length)
+    assert.deepEqual(missing({ stems: [{ type: 7 }, { type: 7 }] }), ['0-7.js'])
+    assert.deepEqual(missing(initial(true)), [])
+  } finally {
+    plant.parts = old
   }
 })

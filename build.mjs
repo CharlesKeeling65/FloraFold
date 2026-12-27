@@ -35,7 +35,7 @@ for (const f of await readdir('docs', { withFileTypes: true })) {
       if (
         !part.isFile() ||
         !names.delete(part.name) ||
-        !/^[145]-\d+\.js$/.test(part.name)
+        !/^(?:[145]-\d+|0-[678])\.js$/.test(part.name)
       )
         throw Error('Unexpected stem file: ' + part.name)
     }
@@ -166,8 +166,19 @@ if (
 )
   throw Error('Use an HTTPS gift service origin without a path')
 const postageStart = await compile('studio/src/postage-start.js')
+// Overlap the catalogue request with parsing the editor. Keep file URLs
+// and the three redirects independent of HTTP preloading.
+const preload = `<script>
+if(location.protocol !== 'file:' && !/^#(spring|meadow|peach)$/.test(location.hash)){
+  const hint = document.createElement('link')
+  hint.rel = 'preload'
+  hint.as = 'script'
+  hint.href = './flowers.js?v=${hash}'
+  document.head.append(hint)
+}
+</script>`
 const web =
-  shell
+  shell.replace('<title>', preload + '<title>')
     .replace(
       '</head>',
       '<meta name="gift-server" content="' +

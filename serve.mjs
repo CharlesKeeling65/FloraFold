@@ -7,7 +7,7 @@ const files = new Map(
   ]),
 )
 for (const name of readdirSync('docs/stems')) {
-  if (/^[145]-\d+\.js$/.test(name))
+  if (/^(?:[145]-\d+|0-[678])\.js$/.test(name))
     files.set('/stems/' + name, readFileSync('docs/stems/' + name))
 }
 for (const name of readdirSync('docs/gifts')) {

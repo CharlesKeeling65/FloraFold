@@ -64,9 +64,9 @@ test('the data file contains a single JSON payload', () => {
   assert.ok(js.startsWith(prefix) && js.endsWith(';\n'))
   const data = JSON.parse(js.slice(prefix.length, -2))
   assert.equal(Object.keys(data['branch-thumbs']).length, 53)
-  assert.equal(Object.keys(data.parts).length, 44)
+  assert.equal(Object.keys(data.parts).length, 48)
   for (const [name, hash] of Object.entries(data.parts)) {
-    assert.match(name, /^[145]-[0-9]+[.]js$/)
+    assert.match(name, /^(?:[145]-[0-9]+|0-[678])[.]js$/)
     assert.match(hash, /^[a-f0-9]{16}$/)
   }
   assert.deepEqual(Object.keys(data.covers), ['1', '4', '5'])

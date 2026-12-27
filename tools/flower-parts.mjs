@@ -32,11 +32,23 @@ export function splitPack(data, basic) {
   const pack = structuredClone(data)
   const parts = {}
   Object.assign(pack['branch-thumbs'], basic)
-  // A blank vase already uses the free paper for shader warmup and the
-  // two cut flowers in the starter trio. Keep these ready for the first tap.
+  // Keep the grip, head and spine data in the catalogue. Only acquire the
+  // independent specimen's vertex channels when an editor actually needs it.
+  for (const [index, key] of ['tulip', 'rose', 'orchid'].entries()) {
+    const item = pack[key]
+    if (!item.parts?.length) throw Error('Missing specimen ' + key)
+    parts[nameFor(0, index + 6)] =
+      'globalThis.FloraFoldPack.' +
+      key +
+      '.parts=' +
+      JSON.stringify(item.parts) +
+      ';\n'
+    delete item.parts
+  }
+  // The blank editor uses this paper and branch for shader warmup.
   for (const [scene, doc] of Object.entries(pack.scenes)) {
     for (const [i, chunk] of doc.chunks.entries()) {
-      if (scene === '1' && [0, 4, 13].includes(i)) continue
+      if (scene === '1' && [0, 4].includes(i)) continue
       const name = nameFor(scene, i)
       const code = partCode(
         scene,
