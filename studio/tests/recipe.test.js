@@ -8,7 +8,7 @@ const sample = JSON.parse(
   readFileSync(new URL('../../recipes/first-three.json', import.meta.url)),
 )
 test('source-qualified codes unambiguously select each cutting', () => {
-  assert.equal(new Set(catalogue.map((x) => x.asset)).size, 81)
+  assert.equal(new Set(catalogue.map((x) => x.asset)).size, 83)
   for (const { asset, type } of catalogue) {
     const doc = compose({ ...sample, stems: [{ asset }] })
     assert.equal(doc.stems[0].type, type)

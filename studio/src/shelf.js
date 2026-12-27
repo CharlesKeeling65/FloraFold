@@ -31,7 +31,7 @@ const rolesFor = (name) => {
 }
 const normalize = (s) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
 const index = flowers.map(([name, code], t) => ({
-  roles: variety(t) ? [variety(t).role] : rolesFor(name),
+  roles: variety(t)?.roles ?? (variety(t) ? [variety(t).role] : rolesFor(name)),
   text: normalize(
     name +
       '·' +

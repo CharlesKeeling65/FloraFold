@@ -3,18 +3,24 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
+const b2 = process.argv.includes('--b2')
 const b1 = process.argv.includes('--b1')
-const out = b1 ? 'dist/b1-mixed/' : 'dist/a1-flow/'
-const source = b1 ? '12' : '10'
-const branches = b1
+const out = b2 ? 'dist/b2-mixed/' : b1 ? 'dist/b1-mixed/' : 'dist/a1-flow/'
+const source = b2 ? '13' : b1 ? '12' : '10'
+const branches = b2
   ? [
-      [79, 'main', '向日葵', 28.5, 3],
-      [80, 'filler', '风铃草', 19.5, 4],
+      [81, 'main', '康乃馨', 28.5, 4],
+      [82, 'filler', '洋桔梗', 19.5, 6],
     ]
-  : [
-      [75, 'leaf', '常春藤', 28.5, 12],
-      [76, 'filler', '满天星', 19.5, 3],
-    ]
+  : b1
+    ? [
+        [79, 'main', '向日葵', 28.5, 3],
+        [80, 'filler', '风铃草', 19.5, 4],
+      ]
+    : [
+        [75, 'leaf', '常春藤', 28.5, 12],
+        [76, 'filler', '满天星', 19.5, 3],
+      ]
 const types = branches.map(([type]) => type)
 fs.mkdirSync(out, { recursive: true })
 
@@ -93,7 +99,7 @@ async function run() {
     assert.equal(await page.locator('#cards .card').count(), 2)
     for (const [type, role, name, tilt, leaves] of branches) {
       await click('role:' + role)
-      const card = page.locator('#cards .card')
+      const card = action('add:' + type)
       assert.match(await card.textContent(), new RegExp(name))
       await card.locator('img').evaluate((i) => i.decode())
       await card.click()

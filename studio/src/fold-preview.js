@@ -7,8 +7,11 @@ import { meshGypsophila } from './gypsophila.js'
 import { meshSunflower } from './sunflower.js'
 import { meshBellflower } from './bellflower.js'
 
+import { meshCarnation } from './carnation.js'
+import { meshLisianthus } from './lisianthus.js'
+
 export const folded = (type) =>
-  [53, 56, 57, 70, 72, 73, 74, 76, 79, 80].includes(type)
+  [53, 56, 57, 70, 72, 73, 74, 76, 79, 80, 81, 82].includes(type)
 
 export function traceFolds(b) {
   const parts = []
@@ -35,6 +38,8 @@ export function traceFolds(b) {
   else if (b.type === 76) meshGypsophila(b, blade)
   else if (b.type === 79) meshSunflower(b, blade)
   else if (b.type === 80) meshBellflower(b, blade)
+  else if (b.type === 81) meshCarnation(b, blade)
+  else if (b.type === 82) meshLisianthus(b, blade)
   else
     mesh7(b, {
       tube() {},

@@ -1,6 +1,21 @@
 const assert = require('node:assert/strict')
+const b2 = process.argv.includes('--b2')
+const names = b2
+  ? ['carnation-trio', 'lisianthus-trio']
+  : ['sun-trio', 'bell-trio']
+const combos = b2
+  ? [
+      [81, 55, 69],
+      [82, 59, 67],
+    ]
+  : [
+      [79, 76, 77],
+      [80, 7, 75],
+    ]
+const additions = combos.map(([type]) => type)
+const batch = b2 ? 'b2' : 'b1'
 require('./botanical-flow.cjs')(
-  'b1',
+  batch,
   async ({
     page,
     action,
@@ -14,10 +29,18 @@ require('./botanical-flow.cjs')(
     slide,
   }) => {
     await open('blank')
-    for (const type of [79, 80]) {
+    for (const type of additions) {
       await tap('mobile:lib')
-      if (type === 79) await page.selectOption('#sourceFilter', '12')
+      if (type === additions[0])
+        await page.selectOption('#sourceFilter', b2 ? '13' : '12')
       assert.equal(await page.locator('#cards .card').count(), 2)
+      if (b2 && type === 82) {
+        await tap('role:main')
+        assert.equal(await page.locator('#cards .card').count(), 2)
+        await action('add:82').waitFor()
+        await tap('role:filler')
+        assert.equal(await page.locator('#cards .card').count(), 1)
+      }
       await action('add:' + type)
         .locator('img')
         .evaluate((i) => i.decode())
@@ -27,17 +50,15 @@ require('./botanical-flow.cjs')(
     const work = await save()
     assert.deepEqual(
       work.stems.map((b) => b.type),
-      [79, 80],
+      additions,
     )
     const original = await photo()
     await reopen('blank-reopen', work)
     assert.deepEqual(await save(), work)
     assert(original.equals(await photo()), 'Reopened blank vase differs')
-    console.log('PASS B1 from blank, JSON and PNG roundtrip')
-    for (const [key, types] of [
-      ['sun-trio', [79, 76, 77]],
-      ['bell-trio', [80, 7, 75]],
-    ]) {
+    console.log('PASS', batch, 'from blank, JSON and PNG roundtrip')
+    for (const [i, key] of names.entries()) {
+      const types = combos[i]
       await open(key)
       await shot(key)
       const before = await save()

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gallery, featuredSlots, shelfSlots } from '../src/gallery.js'
+import { b2Design } from '../src/b2-designs.js'
 import { b1Design } from '../src/b1-designs.js'
 import { a1Design } from '../src/a1-designs.js'
 import { a2Design } from '../src/a2-designs.js'
@@ -18,6 +19,7 @@ test('home cards and featured photos map to the same editable projects', () => {
     assert.equal(new Set(gallery.map((g) => g[field])).size, gallery.length)
   for (const { key, stems, kind } of gallery) {
     const p =
+      b2Design(key) ??
       b1Design(key) ??
       a1Design(key) ??
       a2Design(key) ??

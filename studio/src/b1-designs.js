@@ -1,4 +1,4 @@
-import { initial, branch, check } from './state.js'
+import { vaseDesign } from './vase-design.js'
 
 // Angles in degrees, distances in studio cm. The shared vase stays full size.
 const scenes = {
@@ -38,16 +38,4 @@ const scenes = {
     stems: [[80, 0, 0, 0, 9, 0, 0, []]],
   },
 }
-export function b1Design(key) {
-  if (!Object.hasOwn(scenes, key)) return
-  const { title, camera, stems } = scenes[key]
-  const p = initial(true)
-  p.title = title
-  p.vessel = 'slim'
-  Object.assign(p.camera, camera)
-  p.stems = stems.map(([type, tilt, az, spin, depth, x, z, removed], i) => ({
-    ...branch(i + 1, type, tilt, az, spin, depth, x, z),
-    removed: [...removed],
-  }))
-  return check(p)
-}
+export const b1Design = (key) => vaseDesign(scenes, key)
