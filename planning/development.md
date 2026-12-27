@@ -76,7 +76,7 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 
 ## 发布及回退
 
-从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、classic.html、flowers.js、sent.html、card.html，stems 内的 44 个花材分片，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
+从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、studio.html、classic.html、flowers.js、sent.html、card.html，gallery 内编号 1–7 的自有成片，stems 内的 48 个花材分片，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
 
 ## D23 个人花礼链接
 
@@ -144,3 +144,9 @@ Web 继续独立构建和发布，保留无需安装即可创作、打开花信�
 - `tools/flower-parts.mjs` 生成独立花材 0-6、0-7、0-8 和起手枝 1-13。目录中保留姿态数据和预热所需的纸及 1-4。工程按编号请求资源，按内容摘要缓存。离线单文件仍带完整数据。
 - 保留光学目标的 4 倍几何抗锯齿。最终全屏绘制不再重复分配抗锯齿和深度。回收闲置动作缓冲，稳定画面转入后台时归还拾取与光学目标，前台再绘制。光照线程压紧体素与探针索引。
 - `instrument.js` 只在显式请求时启用。最多保留最近 240 个数值，不存储作品或用户信息。显示的几何属性字节数不含纹理、线程或系统内存。
+
+### D37　首页与作品库
+
+- `entry.js` 只挂载轻量首页、主题和本机作品库。网页将明确指定编辑器的片段连同查询参数转到同目录 `studio.html`，邮票仍由原入口在加载模型前处理。构建只复制七张已公开成片，靠近屏幕时请求画廊图片。单文件版内嵌全部内容，按片段切换入口，不能享受网络分片节省。
+- `works.js` 在 IndexedDB 的同一笔事务内读写封面索引和工程。按 128 位随机标识和版本号更新，写入后回读，事务完成才确认。首页只读一份最新摘要。编辑器通过原有序列化、校验和按需加载逻辑恢复。自动草稿在 localStorage 中，自愿保留的寄语不进入作品库。
+- 作品封面是稳定画面生成的 JPEG 预览，正式照片继续通过原摄影管线输出。恢复失败提供返回入口。维护文件出入口与旧工程格式。新增资产参考[建模批次](botanical-roadmap.md)。

@@ -10,6 +10,16 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 </div>
 
+## 0.9.0 · 首页和我的作品（本地试用）
+
+打开本机构建的首页，先浏览七束花，再选喜欢的一束开始。也可以轻点「新建」，从瓶插、手捧花、花篮或三枝起手开始。首页和作品库都可以在加载三维花材前使用。
+
+1. 在工作室点磁盘图标保存，给作品命名。点「查看我的作品」看封面，重新打开就能接着调整。
+2. 想留两种构图，可以在保存时选「另存副本」。封面上的爱心用来收藏，更多菜单里可以重命名、复制、下载备份或删除。
+3. 再打开作品，点相机拍摄并制作花礼。作品库保留花枝和机位，寄语与花信另行保存。
+
+作品库和最近三份自动草稿分开保存。**更换设备、浏览器或网站地址时，请先备份。** 清除浏览器数据也可能丢失作品。详见[使用指南](docs/design.md)与[花材补充计划](planning/botanical-roadmap.md)。
+
 ## 0.8.7 · 本地移动端试用
 
 公开链接仍指向 0.8.6。构建后打开空瓶，独立花材选中后才加载网格。要查看本机性能，在工作室地址末尾加 `?diagnose=1#blank`，点「性能」。稳定画面切换后台时释放临时绘制缓冲，返回后恢复成片视角。请用同一浏览器打开作品并备份重要工程。
@@ -166,7 +176,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
    回弹只改变接触区域的花形，原有作品不自动重排。开关不会写入工程。要保留某一次的确切观感，请同时导出照片。
 
-4. 切到手捧花，给内外纸层换色，系上丝带。点「保存作品」留下一份可继续编辑的文件，点「导出图片」得到适合分享的 PNG。
+4. 切到手捧花，给内外纸层换色，系上丝带。点「备份」下载可继续编辑的文件，点「导出图片」得到适合分享的 PNG。
 
 [![三枝瓶插，选中奶油黄玫瑰后用方向盘调整整枝方向](media/compass.png)](https://charleskeeling65.github.io/FloraFold/?v=086#blank)
 
@@ -190,7 +200,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ## 保存和打开
 
-作品在浏览器中处理，关闭前请保存到自己的设备。用「打开」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
+作品在浏览器中处理，关闭前请保存到自己的设备。在「我的作品 → 导入」或工作室的「新建 → 打开作品文件或花材配方」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
 
 工作室需要 WebGL 2，按需加载花材，本地试用版空瓶的初始页面与目录共约 4.54 MB，其他花材按作品请求，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
 
@@ -206,7 +216,7 @@ npm test
 npm start
 ```
 
-浏览器打开 [localhost:4173](http://127.0.0.1:4173)。执行 `npm run build` 可生成独立离线文件 `dist/FloraFold.html`。GitHub Pages 从 `main` 的 `docs/` 发布，网页入口 `index.html`、`flowers.js` 与 `stems/` 要成套保留。运行 `npm run preview:phone` 可临时在同一可信 Wi-Fi 用手机扫码试插。轻量版 `classic.html` 可以单独使用。
+浏览器打开 [localhost:4173](http://127.0.0.1:4173)。执行 `npm run build` 可生成独立离线文件 `dist/FloraFold.html`。GitHub Pages 从 `main` 的 `docs/` 发布，0.9.0 的网页入口 `index.html`、`gallery/`、`studio.html`、`flowers.js` 与 `stems/` 要成套保留。运行 `npm run preview:phone` 可临时在同一可信 Wi-Fi 用手机扫码试插。轻量版 `classic.html` 可以单独使用。
 
 浏览器可读取并保存已发布的轻量网格。原始工程与参考照片不随网页分发。新增素材前请阅读[开发约定](AGENTS.md)及[素材流程](planning/development.md)。
 

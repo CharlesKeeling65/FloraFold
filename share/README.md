@@ -52,7 +52,7 @@ zip -qr ../gift-service.zip scf_bootstrap index.mjs reader.html package.json pac
 
 **腾讯云。** 建立 Web 函数，选择具备 Node 20.19+ 的环境，核对入口能执行 `node`。不满足时可使用[自定义镜像](https://cloud.tencent.com/document/product/583/56051)或已有主机。可执行的 `scf_bootstrap` 位于 ZIP 根目录，它启用 SCF_WEB，绑定 0.0.0.0 的 9000 端口。仅在可信 Web 函数环境中使用此入口，依赖平台按请求注入的运行角色临时凭据。设置[函数 URL](https://cloud.tencent.com/document/product/583/96099)，将 HTTPS 自定义域名根路径转发至函数，确保允许 GET、POST、OPTIONS、DELETE。浏览器收信走匿名读取，发信由接口额外验证。实测二进制请求与响应，避免代理重复编码。从同地域内网访问 COS。
 
-**连接工作室。** 服务端就绪后，在仓库根目录用真实域名替换下方占位。检查 `docs/index.html` 的 `gift-server` 元数据，只应出现公开地址。验证后按发布范围同步工作室。不要上传云端目录或成品。去掉环境变量重新构建即可回到纯离线导出。要停发又保留旧信读取，可清空服务端邀请码并关闭匿名提交。
+**连接工作室。** 服务端就绪后，在仓库根目录用真实域名替换下方占位。检查 `docs/studio.html` 的 `gift-server` 元数据，只应出现公开地址。验证后按发布范围同步工作室。不要上传云端目录或成品。去掉环境变量重新构建即可回到纯离线导出。要停发又保留旧信读取，可清空服务端邀请码并关闭匿名提交。
 
 ```sh
 GIFT_ORIGIN=https://gift.example.org npm run build
