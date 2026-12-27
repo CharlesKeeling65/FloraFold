@@ -10,6 +10,10 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 </div>
 
+## 0.8.7 · 本地移动端试用
+
+公开链接仍指向 0.8.6。构建后打开空瓶，独立花材选中后才加载网格。要查看本机性能，在工作室地址末尾加 `?diagnose=1#blank`，点「性能」。稳定画面切换后台时释放临时绘制缓冲，返回后恢复成片视角。请用同一浏览器打开作品并备份重要工程。
+
 ## 0.8.6 · 给绑带旁的枝叶留点空间
 
 **[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#2)**　·　[给绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#4)　·　[从空瓶自由插花](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#blank)
@@ -188,7 +192,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 作品在浏览器中处理，关闭前请保存到自己的设备。用「打开」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
 
-工作室需要 WebGL 2，按需加载花材，空瓶初始页面和目录约 7.81 MB，七束预设各需约 8.22–23.02 MB 原始文件，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
+工作室需要 WebGL 2，按需加载花材，本地试用版空瓶的初始页面与目录共约 4.54 MB，其他花材按作品请求，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
 
 ## 本地运行与离线使用
 
