@@ -71,6 +71,12 @@ fs.mkdirSync(out, { recursive: true })
     await p.goto(input)
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
+    for (const slug of ['ivy-basket', 'star-bouquet']) {
+      const image = loc(`.sample[data-start="${slug}"] img`)
+      await image.scrollIntoViewIfNeeded()
+      await image.evaluate((i) => i.decode())
+    }
+    await p.evaluate(() => scrollTo(0, 0))
     assert.equal(await p.locator('canvas').count(), 0)
     assert(
       !requests.some((url) => /\/(flowers\.js|stems\/|studio\.html)/.test(url)),

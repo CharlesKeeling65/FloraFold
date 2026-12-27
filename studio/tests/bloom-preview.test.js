@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { branch, initial } from '../src/state.js'
+import { branch, flowers, initial } from '../src/state.js'
 import { sprig } from '../src/garden.js'
 import { canBloom } from '../src/custom.js'
 import { leafIds } from '../src/arrangements.js'
@@ -39,7 +39,7 @@ function same(actual, expected) {
 
 test('petal previews keep full mesh normals, pigment, picking and pressure samples', () => {
   const p = initial(true)
-  for (let type = 0; type < 75; type++) {
+  for (let type = 0; type < flowers.length; type++) {
     if (!canBloom(type)) continue
     const b = branch(8, type, 24, -17)
     b.removed = leafIds(type, 0).slice(-1)

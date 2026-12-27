@@ -130,9 +130,9 @@ async function test() {
     assert.equal(await count(), 0)
     assert.equal(
       await page.locator('#shelfCount').textContent(),
-      '27 组 · 75 款',
+      '29 组 · 77 款',
     )
-    assert.equal(await page.locator('#cards .species').count(), 27)
+    assert.equal(await page.locator('#cards .species').count(), 29)
     await shot('blank')
     await click('forms:12')
     await shot('forms')

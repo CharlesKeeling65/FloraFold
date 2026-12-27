@@ -3,8 +3,9 @@
 import { Vector3 } from 'three'
 import { mesh23 } from './flora23.js'
 import { mesh7 } from './flora7.js'
+import { meshGypsophila } from './gypsophila.js'
 
-export const folded = (type) => [53, 56, 57, 70, 72, 73, 74].includes(type)
+export const folded = (type) => [53, 56, 57, 70, 72, 73, 74, 76].includes(type)
 
 export function traceFolds(b) {
   const parts = []
@@ -28,6 +29,7 @@ export function traceFolds(b) {
   }
   blade.trace = trace
   if (b.type < 60) mesh23(b, { tube() {}, patch: blade })
+  else if (b.type === 76) meshGypsophila(b, blade)
   else
     mesh7(b, {
       tube() {},

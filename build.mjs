@@ -32,7 +32,7 @@ const demos = new Set([
 for (const f of await readdir('docs', { withFileTypes: true })) {
   if (f.name === 'gallery' && f.isDirectory()) {
     for (const photo of await readdir('docs/gallery', { withFileTypes: true }))
-      if (!photo.isFile() || !/^[1-7]\.jpg$/.test(photo.name))
+      if (!photo.isFile() || !/^[1-9]\.jpg$/.test(photo.name))
         throw Error('Unexpected gallery file: ' + photo.name)
   } else if (f.name === 'stems' && f.isDirectory()) {
     const names = new Set(Object.keys(assets.parts))
@@ -139,7 +139,7 @@ const collection = {
 if (
   Object.keys(collection.covers).join(',') !== '2,3,6,7' ||
   Object.keys(collection.thumbs).join(',') !==
-    Array.from({ length: 22 }, (_, i) => 53 + i).join(',') ||
+    Array.from({ length: 24 }, (_, i) => 53 + i).join(',') ||
   !Object.values({ ...collection.thumbs, ...collection.covers }).every((s) =>
     /^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+\/=]+$/.test(s),
   )
@@ -225,6 +225,8 @@ for (const [index, name] of [
   'ranunculus',
   'clematis',
   'gerbera',
+  'ivy-basket',
+  'star-bouquet',
 ].entries()) {
   const bytes = await readFile('media/studio-' + name + '.jpg')
   await writeFile('docs/gallery/' + (index + 1) + '.jpg', bytes)

@@ -5,9 +5,8 @@ const source = buildSync({
   stdin: {
     contents: `
 import * as T from 'three'
-import {mesh23} from './studio/src/flora23.js'
-import {mesh6} from './studio/src/flora6.js'
-import {mesh7} from './studio/src/flora7.js'
+import {grow, additions} from './studio/src/varieties.js'
+window.types=additions.map(a=>a.type)
 const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
 r.setSize(250,280)
 const scene=new T.Scene()
@@ -17,18 +16,19 @@ const rim=new T.DirectionalLight(0xfff5ec,1.3)
 rim.position.set(2,5,-3)
 scene.add(key,rim,new T.HemisphereLight(0xfffaff,0xf4e6de,1.67))
 window.draw=t=>{
- const m=(t<60?mesh23:t<70?mesh6:mesh7)({type:t,cut:0,removed:[],id:1})
+ const m=grow({type:t,cut:0,removed:[],id:1})
  scene.add(m)
  const {position:p,organ:a}=m.geometry.attributes,box=new T.Box3()
  const v=new T.Vector3()
  for(let i=0;i<p.count;i++)if([1,4].includes(a.getX(i)))box.expandByPoint(v.fromBufferAttribute(p,i))
  m.geometry.computeBoundingBox()
  if(box.isEmpty()||!m.geometry.userData.focusHeads.length)box.copy(m.geometry.boundingBox)
+ if(t===75)box.min.y=10
  const size=box.getSize(new T.Vector3()), center=box.getCenter(new T.Vector3())
  const w=Math.max(11,size.x*1.18,size.z*1.14,size.y*1.02)
  const cam=new T.OrthographicCamera(-w/2,w/2,w*.56,-w*.56,.1,300)
  if(m.geometry.userData.focusHeads.length)center.y-=w*.075
- cam.position.copy(center).add(new T.Vector3(18,54,88))
+ cam.position.copy(center).add(t===75?new T.Vector3(14,16,94):new T.Vector3(18,54,88))
  cam.lookAt(center)
  r.render(scene,cam)
  scene.remove(m)
@@ -61,9 +61,10 @@ window.draw=t=>{
     const page = await browser.newPage()
     await page.route('**/*', (r) => r.abort())
     await page.addScriptTag({ content: source })
-    const out = {}
+    const out = process.argv.includes('--a1') ? JSON.parse(fs.readFileSync('media/specimens.json')) : {}
     fs.mkdirSync('dist/thumbs', { recursive: true })
-    for (let t = 53; t <= 74; t++) {
+    for (const t of await page.evaluate(()=>window.types)) {
+      if(process.argv.includes('--a1') && t<75) continue
       const [png, src] = await page.evaluate((t) => window.draw(t), t)
       fs.writeFileSync(
         'dist/thumbs/' + t + '.png',

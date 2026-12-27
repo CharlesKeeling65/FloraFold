@@ -6,7 +6,7 @@ const files = new Map(
     readFileSync('docs/' + name),
   ]),
 )
-for (let i = 1; i <= 7; i++) {
+for (let i = 1; i <= 9; i++) {
   const path = '/gallery/' + i + '.jpg'
   files.set(path, readFileSync('docs' + path))
 }

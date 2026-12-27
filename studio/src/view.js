@@ -1,3 +1,4 @@
+import { ivy, clipIvyRoot } from './ivy.js'
 import {
   lightController,
   prepare,
@@ -589,6 +590,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         m.material.clippingPlanes = [
           new T.Plane(new T.Vector3(0, 1, 0), -neck + 1),
         ]
+      }
+      if (b.type === ivy.type && m.material.clippingPlanes) {
+        m.material.clippingPlanes = [clipIvyRoot(b, m, new T.Plane())]
       }
       if (b.cut && authored && !mounted)
         m.material.clippingPlanes = [

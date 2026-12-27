@@ -17,6 +17,8 @@ const titles = [
   '洋牡丹与雪柳',
   '紫铃与蕾丝花',
   '霞粉非洲菊与白剑兰',
+  '常春藤与奶油黄玫瑰',
+  '满天星与奶油黄玫瑰',
 ]
 const tones = [
   '#a29e95',
@@ -26,9 +28,13 @@ const tones = [
   '#90968c',
   '#a8a197',
   '#c5c2bb',
+  '#9ca59a',
+  '#a39b93',
 ]
-const stems = [22, 25, 10, 7, 15, 25, 17]
-const lineup = [5, 1, 4, 2, 7, 3, 6]
+const stems = [22, 25, 10, 7, 15, 25, 17, 13, 13]
+// Photo slots are independent of project IDs, including the local guest slot.
+const startKey = (n) => ({ 8: 'ivy-basket', 9: 'star-bouquet' })[n] ?? n
+const lineup = [5, 1, 4, 2, 7, 3, 6, 8, 9]
 const $ = (s) => document.querySelector(s)
 const img = (n) =>
   globalThis.FloraFoldPhotos?.[n - 1] || './gallery/' + n + '.jpg'
@@ -107,9 +113,9 @@ function hero() {
   const host = $('#feature')
   host.style.backgroundColor = tones[n - 1]
   host.innerHTML = `<img src="${img(n)}" fetchpriority="high" alt="${titles[n - 1]}"><div class="caption">
- <span>本期精选　/　${n === 2 ? '花篮' : '手捧花'}</span><h1>${titles[n - 1]}</h1>
- <button data-start="${n}">用这束花创作 ${arrow}</button></div>
- <div class="turn"><button data-turn="-1" aria-label="上一束">${chevron}</button><span>${feature + 1} / 7</span><button data-turn="1" aria-label="下一束">${chevron}</button></div>`
+ <span>本期精选　/　${n === 2 || n === 8 ? '花篮' : '手捧花'}</span><h1>${titles[n - 1]}</h1>
+ <button data-start="${startKey(n)}">用这束花创作 ${arrow}</button></div>
+ <div class="turn"><button data-turn="-1" aria-label="上一束">${chevron}</button><span>${feature + 1} / ${lineup.length}</span><button data-turn="1" aria-label="下一束">${chevron}</button></div>`
 }
 function cover(w) {
   return /^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(w.cover)
@@ -137,7 +143,7 @@ const photos =
 function landing() {
   main.innerHTML = `<section id="feature" aria-label="精选作品" aria-live="polite"></section><div id="recent"></div>
  <div class="section"><h2>灵感花廊</h2><button class="link" data-start="blank">从空瓶开始 ${chevron}</button></div>
- <section class="grid">${[1, 4, 7, 2, 3, 6, 5].map((n) => `<button class="sample" data-start="${n}"><span class="tile" style="background:${tones[n - 1]}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span><b>${titles[n - 1]}</b><small>${n === 2 ? '花篮' : '手捧花'} · ${stems[n - 1]} 枝</small></button>`).join('')}
+ <section class="grid">${[8, 9, 1, 4, 7, 2, 3, 6, 5].map((n) => `<button class="sample" data-start="${startKey(n)}"><span class="tile" style="background:${tones[n - 1]}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span><b>${titles[n - 1]}</b><small>${n === 2 || n === 8 ? '花篮' : '手捧花'} · ${stems[n - 1]} 枝</small></button>`).join('')}
  <button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button></section>`
   hero()
   for (const image of main.querySelectorAll('[data-photo]')) {

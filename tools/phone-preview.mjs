@@ -26,7 +26,7 @@ function add(name) {
 }
 for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js'])
   add(page)
-for (let i = 1; i <= 7; i++) add('gallery/' + i + '.jpg')
+for (let i = 1; i <= 9; i++) add('gallery/' + i + '.jpg')
 for (const part of readdirSync(new URL('stems/', folder), {
   withFileTypes: true,
 }))

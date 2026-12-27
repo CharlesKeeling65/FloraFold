@@ -26,7 +26,7 @@ if (!files['studio.js'] || !html.includes('id="fg-player"'))
   throw new Error('Unexpected Web build, inspect the entry first')
 files['studio.html'] = strToU8(html)
 files['index.html'] = new Uint8Array(await readFile('docs/index.html'))
-for (let i = 1; i <= 7; i++) {
+for (let i = 1; i <= 9; i++) {
   const path = 'gallery/' + i + '.jpg'
   files[path] = new Uint8Array(await readFile('docs/' + path))
 }

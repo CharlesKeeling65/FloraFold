@@ -2,10 +2,24 @@
 import { catalog23, mesh23 } from './flora23.js'
 import { catalog6, mesh6 } from './flora6.js'
 import { catalog7, mesh7 } from './flora7.js'
-export const additions = [...catalog23, ...catalog6, ...catalog7]
+import { ivy, meshIvy } from './ivy.js'
+import { gypsophila, meshGypsophila } from './gypsophila.js'
+export const additions = [
+  ...catalog23,
+  ...catalog6,
+  ...catalog7,
+  ivy,
+  gypsophila,
+]
 export const variety = (t) => additions[t - 53]
-export const sourceNumber = (t) =>
-  t < 53 ? 9 : t < 56 || t === 59 ? 2 : t < 60 ? 3 : t < 70 ? 6 : 7
+export function sourceNumber(t) {
+  if (t < 53) return 9
+  if (t < 56 || t === 59) return 2
+  if (t < 60) return 3
+  if (t < 70) return 6
+  if (t < 75) return 7
+  if (t === ivy.type || t === gypsophila.type) return 10
+}
 const flowers = [
   '洋牡丹',
   '郁金香',
@@ -31,6 +45,9 @@ export function family(name, t) {
 // The spring solver binds a contiguous prefix of corolla vertices.
 // Remap all attributes and the indices together, preserving winding and UVs.
 export function grow(b) {
+  if (b.type === ivy.type) return meshIvy(b)
+  if (b.type === gypsophila.type) return meshGypsophila(b)
+  if (b.type > 74) throw Error('请先注册花材生成器')
   const m = (b.type < 60 ? mesh23 : b.type < 70 ? mesh6 : mesh7)(b)
   const g = m.geometry
   if (variety(b.type).family === '绣球') {

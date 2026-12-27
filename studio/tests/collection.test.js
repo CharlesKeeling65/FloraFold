@@ -11,7 +11,7 @@ import { branch, check, flowers, history, initial } from '../src/state.js'
 import { inspectLeaves } from '../src/trim-contact.js'
 
 const roundTrip = (p) => check(JSON.parse(JSON.stringify(p)))
-const additions = Array.from({ length: 22 }, (_, i) => i + 53)
+const additions = Array.from({ length: 24 }, (_, i) => i + 53)
 
 test('four florist presets are editable, reproducible and independent', () => {
   assert.deepEqual(
@@ -36,12 +36,12 @@ test('four florist presets are editable, reproducible and independent', () => {
   }
 })
 
-test('a blank work and all original bouquets offer the same 75 forms in 27 families', () => {
+test('a blank work and all original bouquets offer the same 77 forms in 29 families', () => {
   const ids = flowers.map((_, i) => i)
-  assert.equal(ids.length, 75)
+  assert.equal(ids.length, 77)
   for (const scene of [0, 1, 4, 5]) {
     const catalog = groups(shelfTypes(scene, 0, 'all', ''))
-    assert.equal(catalog.size, 27)
+    assert.equal(catalog.size, 29)
     assert.deepEqual(
       [...catalog.values()].flat().sort((a, b) => a - b),
       ids,
@@ -54,7 +54,7 @@ test('a blank work and all original bouquets offer the same 75 forms in 27 famil
       [2, 6, 50, 54, 66],
     )
   }
-  const sources = [2, 3, 6, 7].flatMap((n) => shelfTypes(0, n, 'all', ''))
+  const sources = [2, 3, 6, 7, 10].flatMap((n) => shelfTypes(0, n, 'all', ''))
   assert.deepEqual(
     sources.sort((a, b) => a - b),
     additions,
@@ -105,8 +105,8 @@ test('the extended insertion range moves a vertical stem by 23 cm and rejects ou
   assert.throws(() => place(24.1))
 })
 
-test('all 22 additions have indexed geometry and only the 15 flowering forms respond to opening', () => {
-  assert.equal(additions.filter(canBloom).length, 15)
+test('all 24 additions have indexed geometry and only the 16 flowering forms respond to opening', () => {
+  assert.equal(additions.filter(canBloom).length, 16)
   for (const type of additions) {
     const b = branch(1, type)
     const g = sprig({ ...b, bloom: 0 }).geometry

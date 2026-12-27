@@ -1,3 +1,4 @@
+import { a1Design } from './a1-designs.js'
 import { go, draftPrefix } from './navigation.js'
 import { saveWork, getWork } from './works.js'
 import { instrument } from './instrument.js'
@@ -98,6 +99,7 @@ const draftMatch = /^#draft-([a-z0-9]+-[a-z0-9]+)$/.exec(location.hash)
 const startTrio = location.hash === '#starter'
 let p =
     trial ||
+    a1Design(location.hash.slice(1)) ||
     (location.hash === '#april'
       ? april()
       : location.hash === '#april-original'
@@ -502,6 +504,7 @@ const sources = [
   [3, '花 3'],
   [6, '花 6'],
   [7, '花 7'],
+  [10, '枝叶与配花 · A1'],
 ]
 function choices(key, label, action, items, value) {
   return (
