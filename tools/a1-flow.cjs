@@ -3,7 +3,19 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
-const out = 'dist/a1-flow/'
+const b1 = process.argv.includes('--b1')
+const out = b1 ? 'dist/b1-mixed/' : 'dist/a1-flow/'
+const source = b1 ? '12' : '10'
+const branches = b1
+  ? [
+      [79, 'main', '向日葵', 28.5, 3],
+      [80, 'filler', '风铃草', 19.5, 4],
+    ]
+  : [
+      [75, 'leaf', '常春藤', 28.5, 12],
+      [76, 'filler', '满天星', 19.5, 3],
+    ]
+const types = branches.map(([type]) => type)
 fs.mkdirSync(out, { recursive: true })
 
 async function run() {
@@ -77,12 +89,9 @@ async function run() {
     await page.goto(pathToFileURL('docs/studio.html').href + '#blank')
     await ready()
     assert.equal(await page.textContent('#tabs b'), '0')
-    await page.selectOption('#sourceFilter', '10')
+    await page.selectOption('#sourceFilter', source)
     assert.equal(await page.locator('#cards .card').count(), 2)
-    for (const [type, role, name, tilt, leaves] of [
-      [75, 'leaf', '常春藤', 28.5, 12],
-      [76, 'filler', '满天星', 19.5, 3],
-    ]) {
+    for (const [type, role, name, tilt, leaves] of branches) {
       await click('role:' + role)
       const card = page.locator('#cards .card')
       assert.match(await card.textContent(), new RegExp(name))
@@ -137,14 +146,14 @@ async function run() {
     assert.equal(tracked.wrapShape, 'roll')
     assert.equal(tracked.spread, 1.29)
     assert.equal(tracked.camera.focusMode, 'track')
-    assert.equal(tracked.camera.target.type, 76)
+    assert.equal(tracked.camera.target.type, types[1])
     assert.match(await page.textContent('#afSubject'), /追焦/)
     await click('afMode:group')
     const work = await save()
     assert.equal(work.camera.focusMode, 'group')
     assert.equal(work.camera.target, null)
     assert.match(await page.textContent('#afSubject'), /测距点/)
-    console.log('B76 opening, basket, paper, tracking and whole-bouquet focus')
+    console.log('Opening, basket, paper, tracking and whole-bouquet focus')
     const before = await photo()
     fs.writeFileSync(out + 'portable.png', before)
     await click('new')
@@ -152,7 +161,7 @@ async function run() {
     await ready()
     assert.equal(await page.textContent('#tabs b'), '0')
     await page.locator('#file').setInputFiles({
-      name: 'a1.flower.json',
+      name: 'mixed.flower.json',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(work)),
     })
@@ -163,15 +172,15 @@ async function run() {
     assert.ok(before.equals(await photo()), 'Reopened export differs')
     await page.setViewportSize({ width: 390, height: 844 })
     await action('mobile:lib').tap()
-    await page.selectOption('#sourceFilter', '10')
-    for (const type of [75, 76]) {
+    await page.selectOption('#sourceFilter', source)
+    for (const type of types) {
       await page.locator('#cards .card[data-act="add:' + type + '"]').tap()
       await ready()
       await action('mobile:lib').tap()
     }
     assert.deepEqual(
       (await save()).stems.map((b) => b.type),
-      [75, 76, 75, 76],
+      [...types, ...types],
     )
     assert(
       await page.evaluate(
@@ -186,8 +195,8 @@ async function run() {
       )
       const old = await save()
       assert.equal(old.scene, n)
-      await page.selectOption('#sourceFilter', '10')
-      for (const type of [75, 76]) {
+      await page.selectOption('#sourceFilter', source)
+      for (const type of types) {
         await click('add:' + type)
         await ready()
       }
@@ -195,7 +204,7 @@ async function run() {
       assert.deepEqual(mixed.stems.slice(0, -2), old.stems)
       assert.deepEqual(
         mixed.stems.slice(-2).map((b) => b.type),
-        [75, 76],
+        types,
       )
       assert.deepEqual(mixed.camera, old.camera)
       assert.equal(mixed.originalWrap, old.originalWrap)

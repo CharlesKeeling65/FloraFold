@@ -2,6 +2,7 @@
 // Measures shared line length, not a count of visible defects. Independent
 // stems and panels only. Piping sewn to ribbon, each individual flower's
 // own parts and the intended insertion into foam are not clearance failures.
+import { b1Design } from '../studio/src/b1-designs.js'
 import { a2Design } from '../studio/src/a2-designs.js'
 import { a1Design } from '../studio/src/a1-designs.js'
 import { Vector3 } from 'three'
@@ -153,6 +154,7 @@ function measure(n, wrapped) {
   const doc = layout(n)
   const p =
     wrapped ??
+    b1Design(n) ??
     a2Design(n) ??
     a1Design(n) ??
     (doc ? initial(false, n) : preset(n))
@@ -229,6 +231,7 @@ if (process.argv.includes('--a2'))
     'anthurium-before',
     'anthurium-leaf',
   )
+if (process.argv.includes('--b1')) samples.push('sun-trio', 'bell-trio')
 for (const n of samples) {
   const row = measure(n)
   console.log(JSON.stringify(row))

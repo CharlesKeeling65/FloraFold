@@ -104,7 +104,7 @@ fs.mkdirSync(folder, { recursive: true })
     await click('freeStart')
     await count(0)
     await shot('blank')
-    assert.equal(await p.locator('#cards button.card').count(), 30)
+    assert.equal(await p.locator('#cards button.card').count(), 32)
     const thumbs = await p
       .locator('#cards button.card')
       .evaluateAll((cs) =>

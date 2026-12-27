@@ -11,7 +11,7 @@ import { branch, check, flowers, history, initial } from '../src/state.js'
 import { inspectLeaves } from '../src/trim-contact.js'
 
 const roundTrip = (p) => check(JSON.parse(JSON.stringify(p)))
-const additions = Array.from({ length: 26 }, (_, i) => i + 53)
+const additions = Array.from({ length: 28 }, (_, i) => i + 53)
 
 test('four florist presets are editable, reproducible and independent', () => {
   assert.deepEqual(
@@ -36,12 +36,12 @@ test('four florist presets are editable, reproducible and independent', () => {
   }
 })
 
-test('a blank work and all original bouquets offer the same 79 forms in 30 families', () => {
+test('a blank work and all original bouquets offer the same 81 forms in 32 families', () => {
   const ids = flowers.map((_, i) => i)
-  assert.equal(ids.length, 79)
+  assert.equal(ids.length, 81)
   for (const scene of [0, 1, 4, 5]) {
     const catalog = groups(shelfTypes(scene, 0, 'all', ''))
-    assert.equal(catalog.size, 30)
+    assert.equal(catalog.size, 32)
     assert.deepEqual(
       [...catalog.values()].flat().sort((a, b) => a - b),
       ids,
@@ -54,7 +54,7 @@ test('a blank work and all original bouquets offer the same 79 forms in 30 famil
       [2, 6, 50, 54, 66],
     )
   }
-  const sources = [2, 3, 6, 7, 10, 11].flatMap((n) =>
+  const sources = [2, 3, 6, 7, 10, 11, 12].flatMap((n) =>
     shelfTypes(0, n, 'all', ''),
   )
   assert.deepEqual(
@@ -107,8 +107,8 @@ test('the extended insertion range moves a vertical stem by 23 cm and rejects ou
   assert.throws(() => place(24.1))
 })
 
-test('all 26 additions have indexed geometry and only the 16 flowering forms respond to opening', () => {
-  assert.equal(additions.filter(canBloom).length, 16)
+test('all 28 additions have indexed geometry and only the 18 flowering forms respond to opening', () => {
+  assert.equal(additions.filter(canBloom).length, 18)
   for (const type of additions) {
     const b = branch(1, type)
     const g = sprig({ ...b, bloom: 0 }).geometry

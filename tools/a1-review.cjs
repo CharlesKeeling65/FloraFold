@@ -3,36 +3,45 @@ const { chromium } = require('playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
+const b1 = process.argv.includes('--b1')
 const a2 = process.argv.includes('--a2')
-const out = a2 ? 'dist/a2-review/' : 'dist/a1-review/'
+const out = b1 ? 'dist/b1-review/' : a2 ? 'dist/a2-review/' : 'dist/a1-review/'
 fs.mkdirSync(out, { recursive: true })
-const args = process.argv.slice(2).filter((arg) => arg !== '--a2')
-const scenes = a2
-  ? [
-      'round-trio',
-      'lance-trio',
-      'round-blue',
-      'lance-blue',
-      'white-before',
-      'white-monstera',
-      'anthurium-before',
-      'anthurium-leaf',
-      ...['round', 'lance', 'monstera'].flatMap((k) =>
-        ['study', 'side', 'top'].map((s) => k + '-' + s),
+const args = process.argv
+  .slice(2)
+  .filter((arg) => arg !== '--a2' && arg !== '--b1')
+const scenes = b1
+  ? ['sun', 'bell'].flatMap((k) =>
+      ['trio', 'study', 'side', 'top', 'back', 'bud', 'open'].map(
+        (s) => k + '-' + s,
       ),
-    ]
-  : [
-      'ivy-top',
-      'star-top',
-      'ivy-side',
-      'star-side',
-      'ivy-basket',
-      'star-bouquet',
-      'ivy-study',
-      'star-study',
-      'ivy-before',
-      'star-before',
-    ]
+    )
+  : a2
+    ? [
+        'round-trio',
+        'lance-trio',
+        'round-blue',
+        'lance-blue',
+        'white-before',
+        'white-monstera',
+        'anthurium-before',
+        'anthurium-leaf',
+        ...['round', 'lance', 'monstera'].flatMap((k) =>
+          ['study', 'side', 'top'].map((s) => k + '-' + s),
+        ),
+      ]
+    : [
+        'ivy-top',
+        'star-top',
+        'ivy-side',
+        'star-side',
+        'ivy-basket',
+        'star-bouquet',
+        'ivy-study',
+        'star-study',
+        'ivy-before',
+        'star-before',
+      ]
 ;(async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN,
@@ -51,9 +60,11 @@ const scenes = a2
   })
   try {
     const errors = []
-    const design = a2
-      ? (await import('../studio/src/a2-designs.js')).a2Design
-      : (await import('../studio/src/a1-designs.js')).a1Design
+    const design = b1
+      ? (await import('../studio/src/b1-designs.js')).b1Design
+      : a2
+        ? (await import('../studio/src/a2-designs.js')).a2Design
+        : (await import('../studio/src/a1-designs.js')).a1Design
     for (const key of args.length ? args : scenes) {
       assert(scenes.includes(key))
       const p = await browser.newPage({
@@ -67,7 +78,9 @@ const scenes = a2
         errors.push(e.message)
       })
       await p.route(/^https?:/, (r) => r.abort())
-      const pose = key.match(/^(ivy|star|monstera|round|lance)-(top|side)$/)
+      const pose = key.match(
+        /^(ivy|star|monstera|round|lance|sun|bell)-(top|side|back|bud|open)$/,
+      )
       const doc = design(pose ? pose[1] + '-study' : key)
       await p.goto(
         pathToFileURL('docs/studio.html').href + '#' + (pose ? 'blank' : key),
@@ -76,12 +89,31 @@ const scenes = a2
         await p.waitForSelector('#boot', { state: 'detached' })
         const ivy = pose[1] === 'ivy',
           side = pose[2] === 'side'
-        Object.assign(doc.camera, {
-          pitch: side ? 0 : 89,
-          yaw: side ? (a2 ? 75 : 90) : 0,
-          zoom: a2 ? (side ? 1.25 : 1.45) : ivy ? (side ? 1.22 : 1.2) : 1.9,
-        })
-        doc.title += ' · ' + (side ? '侧面' : '俯视')
+        if (b1) {
+          if (['bud', 'open'].includes(pose[2]))
+            doc.stems[0].bloom = pose[2] === 'bud' ? 0 : 1.3
+          else
+            Object.assign(doc.camera, {
+              pitch: pose[2] === 'top' ? 83 : 8,
+              yaw: side ? 72 : pose[2] === 'back' ? 175 : 0,
+              zoom: pose[1] === 'sun' ? 1.85 : 1.5,
+            })
+          doc.title +=
+            ' · ' +
+            {
+              side: '侧面',
+              top: '俯视',
+              back: '背面',
+              bud: '收拢',
+              open: '舒展',
+            }[pose[2]]
+        } else
+          Object.assign(doc.camera, {
+            pitch: side ? 0 : 89,
+            yaw: side ? (a2 ? 75 : 90) : 0,
+            zoom: a2 ? (side ? 1.25 : 1.45) : ivy ? (side ? 1.22 : 1.2) : 1.9,
+          })
+        if (!b1) doc.title += ' · ' + (side ? '侧面' : '俯视')
         await p.locator('#file').setInputFiles({
           name: key + '.flower.json',
           mimeType: 'application/json',
@@ -168,11 +200,15 @@ const scenes = a2
         await p.locator('.picker img[src]').evaluate((i) => i.decode())
         const prefix = key.split('-')[0]
         await p.locator('[data-tab=macro]').click()
-        const pos = a2
-          ? [0.5, 0.38]
-          : prefix === 'ivy'
-            ? [0.45, 0.25]
-            : [0.535, 0.608]
+        const pos = b1
+          ? prefix === 'sun'
+            ? [0.5, 0.48]
+            : [0.54, 0.63]
+          : a2
+            ? [0.5, 0.38]
+            : prefix === 'ivy'
+              ? [0.45, 0.25]
+              : [0.535, 0.608]
         const box = await p.locator('.picker').boundingBox()
         await p.evaluate(() => {
           window.detail = null
@@ -186,13 +222,17 @@ const scenes = a2
             e.value = z
             e.dispatchEvent(new Event('input', { bubbles: true }))
           },
-          a2
-            ? prefix === 'monstera'
-              ? '2.2'
-              : '2.8'
-            : prefix === 'ivy'
-              ? '3.2'
-              : '4.9',
+          b1
+            ? prefix === 'sun'
+              ? '2.1'
+              : '2.65'
+            : a2
+              ? prefix === 'monstera'
+                ? '2.2'
+                : '2.8'
+              : prefix === 'ivy'
+                ? '3.2'
+                : '4.9',
         )
         await p.waitForFunction(() => window.detail)
         const [photo, thumb] = await p.evaluate(async () => {

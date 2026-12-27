@@ -141,7 +141,7 @@ const collection = {
 if (
   Object.keys(collection.covers).join(',') !== '2,3,6,7' ||
   Object.keys(collection.thumbs).join(',') !==
-    Array.from({ length: 26 }, (_, i) => 53 + i).join(',') ||
+    Array.from({ length: 28 }, (_, i) => 53 + i).join(',') ||
   !Object.values({ ...collection.thumbs, ...collection.covers }).every((s) =>
     /^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+\/=]+$/.test(s),
   )

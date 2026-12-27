@@ -28,7 +28,7 @@ function lengths({ position, uv, organ }) {
 
 test('opening preserves every petal root, support and whorl topology', () => {
   const flowering = additions.filter((a) => a.bloom)
-  assert.equal(flowering.length, 16)
+  assert.equal(flowering.length, 18)
   for (const { type } of flowering) {
     const stem = { type, id: 4, removed: [0], cut: 3 }
     const rest = grow(stem).geometry

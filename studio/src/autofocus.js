@@ -1,3 +1,4 @@
+import { variety } from './varieties.js'
 import { Triangle, Vector3 } from 'three'
 import { worldHit } from './gesture.js'
 import { flowers, stops } from './state.js'
@@ -17,7 +18,7 @@ export function targetPosition(t, mesh, b) {
   const local = new Vector3(...t.point)
   // The procedural branch is rebuilt from its cut end. Specimens are clipped
   // in place instead and their transform already includes the trim.
-  if (b.type < 6) local.y += t.cut - b.cut
+  if (b.type < 6 || variety(b.type)) local.y += t.cut - b.cut
   return mesh.localToWorld(local)
 }
 
@@ -282,7 +283,7 @@ export function autofocus(canvas, cam, meshes, selector) {
       const point = targetPosition(t, mesh, b)
       if (checkLeaf) return onSurface(mesh, mesh.worldToLocal(point))
       if (!b.cut) return true
-      if (b.type < 6) return t.point[1] + t.cut >= b.cut
+      if (b.type < 6 || variety(b.type)) return t.point[1] + t.cut >= b.cut
       // Only the extra cut plane, not the vase or wrapper clip.
       const clip = mesh.material.clippingPlanes?.at(-1)
       return !clip || clip.distanceToPoint(point) >= -0.01

@@ -72,6 +72,8 @@ fs.mkdirSync(out, { recursive: true })
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
     for (const slug of [
+      'sun-trio',
+      'bell-trio',
       'lance-blue',
       'anthurium-leaf',
       'ivy-basket',
@@ -79,6 +81,8 @@ fs.mkdirSync(out, { recursive: true })
     ]) {
       const image = loc(`.sample[data-start="${slug}"] img`)
       await image.scrollIntoViewIfNeeded()
+      // The observer sets src asynchronously after the tile enters view.
+      await loc(`.sample[data-start="${slug}"] img[src]`).waitFor()
       await image.evaluate((i) => i.decode())
     }
     await p.evaluate(() => scrollTo(0, 0))

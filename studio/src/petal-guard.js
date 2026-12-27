@@ -67,11 +67,11 @@ export function petalField(b, g) {
   const smooth = new Uint8Array(cells.length)
   const start = tag || model ? 0 : g.userData.petalStart
   const stride = Math.max(1, Math.ceil((count - start) / 1024))
-  const multi = b.type >= 53 && g.userData.focusRadii?.length
+  const includeCentres = b.type >= 53 && g.userData.focusHeads?.length
   let skip = 0
   for (let i = start; i < count; i++) {
     const kind = tag && tag.getX(i)
-    if (tag && kind !== 1 && !(multi && kind === 4)) continue
+    if (tag && kind !== 1 && !(includeCentres && kind === 4)) continue
     const px = position.getX(i),
       py = position.getY(i),
       pz = position.getZ(i)

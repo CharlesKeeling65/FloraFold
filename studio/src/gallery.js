@@ -19,6 +19,8 @@ export const gallery = [
   ],
   ['lance-blue', 'lance-blue', '尖叶尤加利与蓝星花', '手捧花', 11, '#383534'],
   ['anthurium-leaf', 'anthurium-leaf', '白花烛与龟背芋', '瓶插', 4, '#b4ad9b'],
+  ['sun-trio', 'sun-trio', '向日葵与满天星', '瓶插', 3, '#92a69a'],
+  ['bell-trio', 'bell-trio', '风铃草与奶油黄玫瑰', '瓶插', 3, '#bcb3b6'],
 ].map(([photo, key, title, kind, stems, tone], i) => ({
   slot: i + 1,
   photo,
@@ -29,5 +31,5 @@ export const gallery = [
   tone,
 }))
 
-export const featuredSlots = [5, 1, 4, 2, 7, 3, 6, 8, 9, 10, 11]
-export const shelfSlots = [10, 11, 8, 9, 1, 4, 7, 2, 3, 6, 5]
+export const featuredSlots = [5, 1, 4, 2, 7, 3, 6, 8, 9, 10, 11, 12, 13]
+export const shelfSlots = [12, 13, 10, 11, 8, 9, 1, 4, 7, 2, 3, 6, 5]
