@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="从空瓶或七束花开始，搭配 75 款花材和叶材。保存自己的花艺作品，拍摄成片，制作花礼。">
+<title>花艺工作室 · FloraFold</title>
+<link rel="icon" href="data:,">
+<style>/*homeStyle*/</style>
+</head>
+<body>
+<script>
+if (!['','#home','#works'].includes(location.hash)) {
+ location.replace('./studio.html'+location.search+location.hash)
+} else {
+ try {
+  const mode=localStorage.getItem('florafold.theme')
+  if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode
+ } catch {}
+ /*homeApp*/
+}
+</script></body></html>

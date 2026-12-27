@@ -3,7 +3,7 @@ import { papers } from './gift-print.js'
 
 // Per-document keys keep separate tabs from replacing each other's work.
 // Each atomic write retains the previous *project*, never a second copy of a note.
-const prefix = 'flora.studio.draft.1.'
+import { draftPrefix as prefix } from './navigation.js'
 export const newKey = () =>
   prefix + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 

@@ -24,7 +24,9 @@ const files = new Map()
 function add(name) {
   files.set(name, readFileSync(new URL(name, folder)))
 }
-for (const page of ['index.html', 'classic.html', 'flowers.js']) add(page)
+for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js'])
+  add(page)
+for (let i = 1; i <= 7; i++) add('gallery/' + i + '.jpg')
 for (const part of readdirSync(new URL('stems/', folder), {
   withFileTypes: true,
 }))
@@ -42,9 +44,11 @@ const server = createServer((req, res) => {
   )
     return res.writeHead(404).end()
   res.writeHead(200, {
-    'Content-Type': name.endsWith('.js')
-      ? 'text/javascript; charset=utf-8'
-      : 'text/html; charset=utf-8',
+    'Content-Type': name.endsWith('.jpg')
+      ? 'image/jpeg'
+      : name.endsWith('.js')
+        ? 'text/javascript; charset=utf-8'
+        : 'text/html; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'private, no-store',
@@ -52,7 +56,7 @@ const server = createServer((req, res) => {
   res.end(files.get(name))
 })
 server.listen(4197, host, () => {
-  const url = 'http://' + host + ':4197' + prefix + '#blank'
+  const url = 'http://' + host + ':4197' + prefix
   const qr = new QRCode(0, level.M)
   qr.addData(url)
   qr.make()
@@ -60,7 +64,7 @@ server.listen(4197, host, () => {
   const dot = (x, y) =>
     x >= 0 && x < size && y >= 0 && y < size && qr.isDark(y, x)
   console.log(
-    'FloraFold  ·  在同一可信 Wi-Fi 下，用 iPhone 相机扫码，在 Safari 打开空瓶。',
+    'FloraFold  ·  在同一可信 Wi-Fi 下，用 iPhone 相机扫码，在 Safari 打开首页。',
   )
   for (let y = -4; y < size + 4; y += 2) {
     let row = ''
@@ -70,7 +74,9 @@ server.listen(4197, host, () => {
   }
   console.log(
     url +
-      '\n只提供公开素材与页面。HTTP 测试请勿输入邮票或私人信息。30 分钟后关闭，提前停止请按 Ctrl+C。',
+      '\n直接打开空瓶  ' +
+      url +
+      '#blank\n只提供公开素材与页面。HTTP 测试请勿输入邮票或私人信息。30 分钟后关闭，提前停止请按 Ctrl+C。',
   )
   if (choices.length > 1)
     console.log(

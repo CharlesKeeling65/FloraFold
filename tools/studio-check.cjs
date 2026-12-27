@@ -73,12 +73,13 @@ fs.mkdirSync(folder, { recursive: true })
     const base = pathToFileURL(
       path.resolve(
         process.argv.includes('--split')
-          ? 'dist/platform-size/index.html'
-          : 'docs/index.html',
+          ? 'dist/platform-size/studio.html'
+          : 'docs/studio.html',
       ),
     ).href
     await p.goto(base + '#1')
     await shot('studio')
+    assert(await p.locator('header [data-act=store]').isVisible())
     console.log('renderer', await p.locator('#renderer').textContent())
     for (const [num, n] of [
       [1, 22],
@@ -165,7 +166,11 @@ fs.mkdirSync(folder, { recursive: true })
     assert.equal(JSON.parse(fs.readFileSync(f)).stems.length, 6)
     await click('new')
     await click('blank')
-    await p.locator('#file').setInputFiles(f)
+    await click('new')
+    const chooser = p.waitForEvent('filechooser')
+    await click('open')
+    await (await chooser).setFiles(f)
+    await p.waitForSelector('dialog[open]', { state: 'detached' })
     await p.waitForFunction(
       () => document.querySelector('#tabs b').textContent === '6',
     )

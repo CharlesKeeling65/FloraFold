@@ -71,7 +71,7 @@ async function check() {
       })
       assert.deepEqual(problems, [])
     }
-    await p.goto(pathToFileURL('docs/index.html').href + '#2')
+    await p.goto(pathToFileURL('docs/studio.html').href + '#2')
     await ready()
     await bounds()
     await tap('title')

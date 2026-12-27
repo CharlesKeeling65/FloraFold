@@ -1,3 +1,5 @@
+import { go, draftPrefix } from './navigation.js'
+import { saveWork, getWork } from './works.js'
 import { instrument } from './instrument.js'
 import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
@@ -91,6 +93,8 @@ const start = galleryEntries.find(
 let letter
 const trial = editExample(location.hash.slice(1))
 const cameraEntry = location.hash === '#camera'
+const workMatch = /^#work-([a-f0-9]{32})$/.exec(location.hash)
+const draftMatch = /^#draft-([a-z0-9]+-[a-z0-9]+)$/.exec(location.hash)
 const startTrio = location.hash === '#starter'
 let p =
     trial ||
@@ -100,7 +104,12 @@ let p =
         ? april(true)
         : location.hash === '#free'
           ? freeExample()
-          : startTrio || location.hash === '#blank'
+          : startTrio ||
+              workMatch ||
+              draftMatch ||
+              ['#blank', '#bouquet', '#basket', '#import'].includes(
+                location.hash,
+              )
             ? initial(true)
             : openDemo(start?.num ?? 1)),
   grip = 'move',
@@ -116,6 +125,11 @@ let p =
   timer,
   view,
   dirty = false
+if (location.hash === '#basket' || location.hash === '#bouquet') {
+  p.hand = location.hash === '#bouquet'
+  if (!p.hand) p.vessel = 'small'
+  H = history(p)
+}
 if (trial) H.record(p)
 if (startTrio) {
   p.stems = starter(p)
@@ -1080,6 +1094,156 @@ function save() {
     dirty ? '请确认下载完成，本机草稿保存失败' : '已请求下载，请确认文件已保存',
   )
 }
+
+let savedWork,
+  writing = false,
+  pendingExit
+function enterLibrary(where) {
+  if (!dirty) {
+    modal.close()
+    return go(where, false)
+  }
+  show(
+    '离开工作室？',
+    '<p>这次修改还没存入「我的作品」。</p>' +
+      btn('store:' + where, '保存后离开', 'save', 'primary wide') +
+      btn('discard:' + where, '直接离开', '', 'wide outline') +
+      btn('close', '继续创作', '', 'wide'),
+  )
+}
+async function coverImage() {
+  // Do not store a camera overlay, a transient spring pose or a high-DPR capture.
+  if (!p.stems.length) return ''
+  await view.settle()
+  const source = new Image()
+  source.src = view.snapshot(512)
+  await source.decode()
+  const small = document.createElement('canvas')
+  small.width = source.naturalWidth
+  small.height = source.naturalHeight
+  small.getContext('2d').drawImage(source, 0, 0)
+  return small.toDataURL('image/jpeg', 0.86)
+}
+let coverTask
+function storeDialog(where) {
+  pendingExit = where
+  show(
+    savedWork ? '保存修改' : '存到我的作品',
+    '<div id="storePreview"><span>正在准备封面…</span></div>' +
+      '<label for="storeName">作品名称</label><input id="storeName" maxlength="48" enterkeyhint="done">' +
+      '<small>仅保存在此浏览器。寄语和邮票不会写入作品。</small><p id="storeMessage" role="status"></p>' +
+      btn(
+        'write',
+        savedWork ? '更新作品' : '保存作品',
+        'save',
+        'primary wide',
+      ) +
+      (savedWork ? btn('write:copy', '另存副本', 'copy', 'wide outline') : '') +
+      btn('save', '下载作品备份', 'down', 'wide'),
+  )
+  $('#storeName').value = p.title
+  const dest = $('#storePreview')
+  coverTask = coverImage()
+    .catch(() => '')
+    .then((url) => {
+      if (url) {
+        const photo = new Image()
+        photo.src = url
+        photo.alt = '作品封面'
+        dest.replaceChildren(photo)
+      } else
+        dest.textContent = p.stems.length
+          ? '暂时无法生成封面，仍可保存'
+          : '空白作品'
+      return url
+    })
+}
+modal.addEventListener('cancel', (e) => {
+  if (writing) e.preventDefault()
+})
+async function storeCurrent(copy) {
+  if (writing) return
+  const name = $('#storeName'),
+    message = $('#storeMessage')
+  let title = name.value.trim() || '未命名花束'
+  if (copy && title === savedWork?.title)
+    title = title.slice(0, 45).replace(/[\uD800-\uDBFF]$/, '') + ' 副本'
+  writing = true
+  name.disabled = true
+  const controls = all('#modal button')
+  controls.forEach((t) => (t.disabled = true))
+  message.textContent = '正在保存…'
+  try {
+    flushDraft()
+    const project = serializeProject({ ...p, title })
+    const cover = await coverTask
+    const result = await saveWork({
+      ...(copy ? {} : savedWork),
+      project,
+      cover,
+    })
+    savedWork = { id: result.id, revision: result.revision }
+    if (p.title !== title) {
+      p.title = title
+      H.record(p)
+      refresh()
+    }
+    dirty = false
+    // Refreshes must reload the named work, including after saving a copy.
+    try {
+      window.history.replaceState(null, '', '#work-' + result.id)
+    } catch {}
+    if (pendingExit) {
+      modal.close()
+      return go(pendingExit, false)
+    }
+    show(
+      '已保存到我的作品',
+      '<div id="storePreview"></div>' +
+        btn('close', '继续创作', '', 'primary wide') +
+        btn('works', '查看我的作品', 'folder', 'wide'),
+    )
+    if (cover) {
+      const photo = new Image()
+      photo.src = cover
+      photo.alt = '已保存的作品'
+      $('#storePreview').append(photo)
+    } else $('#storePreview').textContent = title
+  } catch (e) {
+    message.textContent =
+      typeof e.code === 'string'
+        ? e.message
+        : '保存失败，原作未被替换。请先下载作品备份。'
+    name.disabled = false
+    controls.forEach((t) => (t.disabled = false))
+  } finally {
+    writing = false
+  }
+}
+async function restoreEntry() {
+  if (/^#(work|draft)-/.test(location.hash) && !(workMatch || draftMatch))
+    throw Error('作品编号无效')
+  if (workMatch) {
+    const item = await getWork(workMatch[1])
+    p = openProject(JSON.parse(item.project))
+    savedWork = { id: item.id, revision: item.revision }
+  } else if (draftMatch) {
+    const item = recent(localStorage).find(
+      (row) => row.key === draftPrefix + draftMatch[1],
+    )
+    if (!item) throw Error('草稿已失效')
+    p = item.project || item.previous
+    if (item.project) {
+      draftKey = item.key
+      letter = item.letter
+      keepLetter = !!letter
+    }
+    dirty = true
+  } else return
+  initialCamera = structuredClone(p.camera)
+  H = history(p)
+}
+
 function replace(next, quality = true) {
   if (dirty && !confirm('当前作品有改动，确定放弃并继续？')) return
   clearSlider()
@@ -1093,6 +1257,12 @@ function replace(next, quality = true) {
   view.leaveProject()
   initialCamera = structuredClone(next.camera)
   p = next
+  if (savedWork || draftMatch) {
+    savedWork = undefined
+    try {
+      window.history.replaceState(null, '', '#blank')
+    } catch {}
+  }
   vessels.reset()
   letter = undefined
   grip = 'move'
@@ -1168,7 +1338,7 @@ function setTarget(pt, mode) {
   return true
 }
 function action(code) {
-  if (loading || !view || drag || compass?.active) return
+  if (writing || loading || !view || drag || compass?.active) return
   if (view.interrupted && !['save', 'close', 'png'].includes(code))
     return toast('画布已暂停，可先保存作品')
   stopGlide()
@@ -1613,6 +1783,20 @@ function action(code) {
       )
       return
     }
+    case 'home':
+    case 'works':
+      enterLibrary(a)
+      return
+    case 'discard':
+      modal.close()
+      go(k, false)
+      return
+    case 'store':
+      storeDialog(k)
+      return
+    case 'write':
+      storeCurrent(k === 'copy')
+      return
     case 'save':
       save()
       return
@@ -1626,6 +1810,11 @@ function action(code) {
           'plus',
           'wide outline',
         ) +
+          btn('open', '打开作品文件或花材配方', 'folder', 'wide outline') +
+          row(
+            btn('home', '返回首页', 'flower', 'wide'),
+            btn('works', '我的作品', 'list', 'wide'),
+          ) +
           '<div id="recent"></div>' +
           gallery(),
       )
@@ -1637,6 +1826,7 @@ function action(code) {
       replace(initial(true))
       return
     case 'open':
+      modal.close()
       $('#file').click()
       return
     case 'title':
@@ -1775,7 +1965,7 @@ document.onkeydown = (e) => {
   )
   if (
     e.code === 'Space' &&
-    !e.target.closest('#compass,#vesselSwitch') &&
+    !e.target.closest('#compass,#vesselSwitch,[data-act=home]') &&
     !modal.open &&
     !typing &&
     e.target.tagName !== 'SELECT'
@@ -1796,6 +1986,12 @@ document.onkeydown = (e) => {
     }
     return
   }
+  if (e.target.matches('[data-act=home]') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault()
+    return action('home')
+  }
+  if (e.target.id === 'storeName' && e.key === 'Enter' && !e.isComposing)
+    return action('write')
   if (e.target.id === 'rename' && e.key === 'Enter' && !e.isComposing)
     action('rename')
   if (modal.open || typing) return
@@ -2265,9 +2461,26 @@ canvas.onwheel = (e) => {
   clearTimeout(zoomEnd)
   zoomEnd = setTimeout(() => render(), 130)
 }
+let restored = false
 async function startStudio() {
   document.getElementById('boot')?.setAttribute('aria-busy', 'true')
   try {
+    if (!restored) {
+      try {
+        await restoreEntry()
+        restored = true
+      } catch (e) {
+        const message = $('#bootMessage')
+        message.textContent =
+          typeof e.code === 'string' ? e.message : '这份作品或草稿已失效。'
+        const back = document.createElement('button')
+        back.className = 'primary'
+        back.textContent = '返回我的作品'
+        back.onclick = () => go('works', false)
+        message.append(back)
+        return
+      }
+    }
     const names = missing(p)
     if (names.length) {
       try {
@@ -2331,6 +2544,13 @@ async function startStudio() {
         scan === 'true'
           ? '已贴好花信邮票 · 拍摄制卡后即可寄出'
           : '请在寄信时手动输入邮票码',
+      )
+    if (location.hash === '#import')
+      show(
+        '导入作品',
+        '<p>选择本机的花束工程或花材配方文件。</p>' +
+          btn('open', '选择 JSON 文件', 'folder', 'primary wide') +
+          btn('works', '返回我的作品', '', 'wide'),
       )
     if (giftDemo) {
       letter = giftDraft(p, true)

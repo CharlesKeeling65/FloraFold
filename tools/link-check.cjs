@@ -77,7 +77,7 @@ const base = 'http://127.0.0.1:' + Number(process.env.PORT || 4186)
           }
         })
       const before = sent
-      await sender.goto(base + '/#gift-' + n)
+      await sender.goto(base + '/studio.html#gift-' + n)
       await sender.reload()
       await sender.waitForSelector('.fg-layout[data-ready=true]')
       if (plain) await el('#envelope').uncheck()

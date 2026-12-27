@@ -1824,3 +1824,9 @@ dialog.gift #modal {
 #diagnostics summary { padding: 12px 0; cursor:pointer; font-size:14px }
 #diagnostics pre { white-space:pre-wrap; margin:0; font-family:inherit; font-size:13px;line-height:1.65 }
 #diagnostics button { color:var(--accent); min-height:44px }
+header [data-act=home] {cursor:pointer;touch-action:manipulation}
+#storePreview {display:grid;place-items:center;background:var(--surface);border-radius:15px;min-height:88px;margin:16px 0;overflow:hidden;overflow-wrap:anywhere}
+#storePreview img {height:min(28dvh,265px);margin:0;width:auto;max-width:100%}
+#storeName {font-size:16px;min-height:44px}
+#storeMessage {color:var(--danger)}
+#storeMessage:empty {margin:6px 0}

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
 const gpu = process.env.VK_ICD_FILENAMES
-const pageURL = pathToFileURL('docs/index.html').href
+const pageURL = pathToFileURL('docs/studio.html').href
 ;(async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN,

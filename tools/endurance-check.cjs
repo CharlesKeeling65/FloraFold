@@ -7,7 +7,7 @@ const { chromium } = require('playwright'),
 const v = process.argv[3] || 'current'
 assert(/^[a-z0-9_-]+$/i.test(v))
 const folder = 'dist/endurance/' + v + '/',
-  url = pathToFileURL(process.argv[2] || 'docs/index.html').href
+  url = pathToFileURL(process.argv[2] || 'docs/studio.html').href
 fs.mkdirSync(folder, { recursive: true })
 const out = { v, errors: [], snap: [], actions: 0, rounds: [] }
 const save = () =>

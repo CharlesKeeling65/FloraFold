@@ -70,7 +70,7 @@ async function run() {
         return image
       }
       await p.goto(
-        pathToFileURL('docs/index.html').href +
+        pathToFileURL('docs/studio.html').href +
           '?spacing=auto&elastic=1&guard=1#' +
           scene,
       )

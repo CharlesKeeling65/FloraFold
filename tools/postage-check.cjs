@@ -43,7 +43,10 @@ const sample = 'X'.repeat(20)
       if (
         !address.startsWith(root) ||
         address.includes(sample) ||
-        !/^((card|sent|index|gifts\/[145])\.html|flowers\.js)$/.test(file)
+        r.request().headers().referer?.includes(sample) ||
+        !/^((card|sent|index|studio|gifts\/[145])\.html|flowers\.js|stems\/1-13\.js)$/.test(
+          file,
+        )
       ) {
         errors.push('unexpected request')
         return r.abort()
@@ -51,7 +54,8 @@ const sample = 'X'.repeat(20)
       await r.fulfill({ path: path.resolve('docs', file) })
     })
     await p.goto(root + '#stamp-' + sample, { waitUntil: 'domcontentloaded' })
-    assert.equal(p.url(), root + '#blank')
+    await p.waitForURL(root + 'studio.html#blank')
+    assert.equal(p.url(), root + 'studio.html#blank')
     assert.ok(
       await p.evaluate(
         (s) => sessionStorage.getItem('florafold/postage') === s,

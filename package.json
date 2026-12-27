@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.8.7",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,7 +25,9 @@
     "test:mobile": "node tools/mobile-check.cjs",
     "test:recovery": "node tools/recovery-check.cjs",
     "test:parts": "node tools/parts-check.cjs",
-    "test:arrangements": "node tools/arrangement-check.mjs"
+    "test:arrangements": "node tools/arrangement-check.mjs",
+    "test:works": "node tools/works-check.cjs",
+    "test:library": "node tools/library-flow.cjs"
   },
   "dependencies": {
     "three": "0.180.0"

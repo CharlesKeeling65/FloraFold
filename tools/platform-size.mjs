@@ -5,14 +5,14 @@ import { zipSync, strToU8, unzipSync } from 'three/addons/libs/fflate.module.js'
 
 const folder = new URL('../dist/platform-size/', import.meta.url)
 const source = await readFile(
-  new URL('../docs/index.html', import.meta.url),
+  new URL('../docs/studio.html', import.meta.url),
   'utf8',
 )
 const flowers = await readFile(new URL('../docs/flowers.js', import.meta.url))
 const classic = await readFile(new URL('../docs/classic.html', import.meta.url))
 const files = {}
 // Preserve the gift player, styles and the order of every startup hook.
-// Only the main Web entry moves into an external, blocking classic script.
+// Only the editor's entry moves into an external, blocking classic script.
 const html = source.replace(
   /<script>([\s\S]*?)<\/script\s*>/gi,
   (whole, body) => {
@@ -24,12 +24,18 @@ const html = source.replace(
 )
 if (!files['studio.js'] || !html.includes('id="fg-player"'))
   throw new Error('Unexpected Web build, inspect the entry first')
-files['index.html'] = strToU8(html)
+files['studio.html'] = strToU8(html)
+files['index.html'] = new Uint8Array(await readFile('docs/index.html'))
+for (let i = 1; i <= 7; i++) {
+  const path = 'gallery/' + i + '.jpg'
+  files[path] = new Uint8Array(await readFile('docs/' + path))
+}
 files['flowers.js'] = new Uint8Array(flowers)
 files['classic.html'] = new Uint8Array(classic)
 for (const part of await readdir('docs/stems'))
   files['stems/' + part] = new Uint8Array(await readFile('docs/stems/' + part))
 await mkdir(new URL('stems/', folder), { recursive: true })
+await mkdir(new URL('gallery/', folder), { recursive: true })
 const bytes = zipSync(files, { level: 6 })
 const unpacked = unzipSync(bytes)
 await mkdir(folder, { recursive: true })
@@ -43,7 +49,7 @@ const report = {
   purpose: '仅供本地浏览器和体积预检，未经平台适配和审核，禁止提交。',
   sourceHtmlBytes: Buffer.byteLength(source),
   sourceFlowerBytes: flowers.byteLength,
-  extractedHtmlBytes: files['index.html'].byteLength,
+  extractedHtmlBytes: files['studio.html'].byteLength,
   zipBytes: bytes.byteLength,
   files: Object.fromEntries(
     Object.entries(files).map(([name, value]) => [name, value.byteLength]),

@@ -1,11 +1,15 @@
 import http from 'node:http'
 import { readFileSync, readdirSync } from 'node:fs'
 const files = new Map(
-  ['index.html', 'classic.html', 'flowers.js'].map((name) => [
+  ['index.html', 'studio.html', 'classic.html', 'flowers.js'].map((name) => [
     '/' + name,
     readFileSync('docs/' + name),
   ]),
 )
+for (let i = 1; i <= 7; i++) {
+  const path = '/gallery/' + i + '.jpg'
+  files.set(path, readFileSync('docs' + path))
+}
 for (const name of readdirSync('docs/stems')) {
   if (/^(?:[145]-\d+|0-[678])\.js$/.test(name))
     files.set('/stems/' + name, readFileSync('docs/stems/' + name))
@@ -58,7 +62,7 @@ if (share) {
     })
   }
   if (cloud) files.set('/sent', readFileSync('dist/sent.html'))
-  for (const path of cloud ? ['/index.html', '/sent'] : ['/index.html']) {
+  for (const path of cloud ? ['/studio.html', '/sent'] : ['/studio.html']) {
     const html = files.get(path).toString()
     files.set(
       path,
@@ -94,8 +98,10 @@ http
           ? 'video/mp4'
           : path.endsWith('.png')
             ? 'image/png'
-            : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
-              '; charset=utf-8',
+            : path.endsWith('.jpg')
+              ? 'image/jpeg'
+              : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
+                '; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': page.length,
       })

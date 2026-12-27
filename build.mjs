@@ -17,6 +17,7 @@ const allowed = new Set([
   '.nojekyll',
   'design.md',
   'index.html',
+  'studio.html',
   'classic.html',
   'sent.html',
   'card.html',
@@ -29,7 +30,11 @@ const demos = new Set([
   ),
 ])
 for (const f of await readdir('docs', { withFileTypes: true })) {
-  if (f.name === 'stems' && f.isDirectory()) {
+  if (f.name === 'gallery' && f.isDirectory()) {
+    for (const photo of await readdir('docs/gallery', { withFileTypes: true }))
+      if (!photo.isFile() || !/^[1-7]\.jpg$/.test(photo.name))
+        throw Error('Unexpected gallery file: ' + photo.name)
+  } else if (f.name === 'stems' && f.isDirectory()) {
     const names = new Set(Object.keys(assets.parts))
     for (const part of await readdir('docs/stems', { withFileTypes: true })) {
       if (
@@ -178,7 +183,8 @@ if(location.protocol !== 'file:' && !/^#(spring|meadow|peach)$/.test(location.ha
 }
 </script>`
 const web =
-  shell.replace('<title>', preload + '<title>')
+  shell
+    .replace('<title>', preload + '<title>')
     .replace(
       '</head>',
       '<meta name="gift-server" content="' +
@@ -208,7 +214,34 @@ if (/^#(spring|meadow|peach)$/.test(location.hash)) {
 if (Math.max(Buffer.byteLength(light), Buffer.byteLength(web)) > 1_500_000)
   throw Error('Review shell size')
 await writeFile('docs/classic.html', light)
-await writeFile('docs/index.html', web)
+await writeFile('docs/studio.html', web)
+const photos = []
+await mkdir('docs/gallery', { recursive: true })
+for (const [index, name] of [
+  'delphinium',
+  'iris',
+  'bluestar',
+  'hydrangea',
+  'ranunculus',
+  'clematis',
+  'gerbera',
+].entries()) {
+  const bytes = await readFile('media/studio-' + name + '.jpg')
+  await writeFile('docs/gallery/' + (index + 1) + '.jpg', bytes)
+  photos.push('data:image/jpeg;base64,' + bytes.toString('base64'))
+}
+const brand = shell.match(/<h1[^>]*>(<svg.*?<\/svg>)/)[1]
+const homeStyle = await read('studio/src/home.css')
+const homeApp = (await compile('studio/src/entry.js')).replace(
+  '/*brand*/',
+  () => brand,
+)
+if (!homeApp.includes(brand) || Buffer.byteLength(homeApp) > 65000)
+  throw Error('Review landing page dependencies')
+const home = (await read('studio/src/home.html'))
+  .replace('/*homeStyle*/', () => homeStyle)
+  .replace('/*homeApp*/', () => homeApp)
+await writeFile('docs/index.html', home)
 await mkdir('dist', { recursive: true })
 const sentPage = (await read('studio/src/gift-sent.html')).replace(
   '/*mail-styles*/',
@@ -257,8 +290,20 @@ if (process.argv.includes('--local')) {
 }
 const offline = shell
   .replace('<a href="./classic.html">打开轻量版</a>', '')
-  .replace('/*startup*/', () => pack + personal + app)
+  .replace(
+    '/*startup*/',
+    () => `
+globalThis.FloraFoldOffline=true
+if (['','#home','#works'].includes(location.hash)){
+ document.querySelector('style').textContent=${JSON.stringify(homeStyle)}
+ document.body.replaceChildren()
+ globalThis.FloraFoldPhotos=${JSON.stringify(photos)};
+ ${homeApp}
+}else{
+ ${pack + personal + app}
+}`,
+  )
 await writeFile('dist/FloraFold.html', offline + studioLicense)
 console.log(
-  'FloraFold · docs/index.html + flowers.js + stems/ · docs/classic.html · dist/FloraFold.html',
+  'FloraFold · docs/index.html + gallery/ · docs/studio.html + flowers.js + stems/ · docs/classic.html · dist/FloraFold.html',
 )

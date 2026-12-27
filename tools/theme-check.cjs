@@ -1,10 +1,11 @@
-// Browser smoke test for the shipped single-file UI. No server or sample files needed.
+// Test the full editor or the legacy classic.html without a server.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const input = process.argv[2] || 'docs/index.html'
+const input = process.argv[2] || 'docs/studio.html'
+const classic = path.basename(input) === 'classic.html'
 const destination = process.argv[3]
 if (destination) fs.mkdirSync(destination, { recursive: true })
 async function run(browser) {
@@ -31,11 +32,15 @@ async function run(browser) {
     await page.waitForFunction(
       () =>
         document.querySelector('#lighting').dataset.state === 'ready' &&
+        !document.querySelector('#boot,#stage[aria-busy=true]') &&
         !document.body.inert,
     )
     await page.waitForTimeout(280)
   }
-  await page.goto(pathToFileURL(path.resolve(input)).href)
+  // A free arrangement keeps the square crop exercised in both editors.
+  const url = pathToFileURL(path.resolve(input))
+  if (!classic) url.hash = '3'
+  await page.goto(url.href)
   await wait()
   console.log(await page.locator('#renderer').getAttribute('title'))
   const theme = page.locator('#theme')
@@ -162,7 +167,7 @@ async function run(browser) {
   await page.mouse.move(1, 1)
   await snapshot('camera')
   const frame = await page.locator('#crop').boundingBox()
-  const top = await page.locator('.switch').boundingBox()
+  const top = await page.locator('.switch:visible').boundingBox()
   const bottom = await page.locator('.toolbar').boundingBox()
   assert.equal(frame.width, frame.height)
   assert.ok(frame.y >= top.y + top.height && frame.y + frame.height <= bottom.y)
@@ -170,10 +175,13 @@ async function run(browser) {
   await theme.selectOption('light')
   values.push(await mode(false))
   await act('new')
-  assert.equal(await page.locator('.sample').count(), 3)
+  assert.equal(await page.locator('#modal .sample').count(), classic ? 3 : 7)
   await act('sample:2')
   await wait()
-  assert.equal(await page.locator('#tabs b').textContent(), '12')
+  assert.equal(
+    await page.locator('#tabs b').textContent(),
+    classic ? '12' : '25',
+  )
   await act('wrap')
   await wait()
   await page.mouse.move(1, 1)

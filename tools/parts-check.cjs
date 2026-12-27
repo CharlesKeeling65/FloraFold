@@ -24,7 +24,7 @@ const assert = require('node:assert/strict')
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     p.setDefaultTimeout(12000)
-    await p.goto(pathToFileURL('docs/index.html').href + '#blank')
+    await p.goto(pathToFileURL('docs/studio.html').href + '#blank')
     const ready = () =>
       p.waitForFunction(
         () =>
