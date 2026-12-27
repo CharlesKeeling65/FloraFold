@@ -3,24 +3,28 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const { pathToFileURL } = require('node:url')
-const b2 = process.argv.includes('--b2')
-const b1 = process.argv.includes('--b1')
-const out = b2 ? 'dist/b2-mixed/' : b1 ? 'dist/b1-mixed/' : 'dist/a1-flow/'
-const source = b2 ? '13' : b1 ? '12' : '10'
-const branches = b2
-  ? [
-      [81, 'main', '康乃馨', 28.5, 4],
-      [82, 'filler', '洋桔梗', 19.5, 6],
-    ]
-  : b1
-    ? [
-        [79, 'main', '向日葵', 28.5, 3],
-        [80, 'filler', '风铃草', 19.5, 4],
-      ]
-    : [
-        [75, 'leaf', '常春藤', 28.5, 12],
-        [76, 'filler', '满天星', 19.5, 3],
-      ]
+const batch =
+  ['c1', 'b2', 'b1'].find((k) => process.argv.includes('--' + k)) || 'a1'
+const out = batch === 'a1' ? 'dist/a1-flow/' : 'dist/' + batch + '-mixed/'
+const source = { c1: '14', b2: '13', b1: '12', a1: '10' }[batch]
+const branches = {
+  c1: [
+    [83, 'main', '海芋', 28.5, 0],
+    [84, 'main', '天堂鸟', 19.5, 0],
+  ],
+  b2: [
+    [81, 'main', '康乃馨', 28.5, 4],
+    [82, 'filler', '洋桔梗', 19.5, 6],
+  ],
+  b1: [
+    [79, 'main', '向日葵', 28.5, 3],
+    [80, 'filler', '风铃草', 19.5, 4],
+  ],
+  a1: [
+    [75, 'leaf', '常春藤', 28.5, 12],
+    [76, 'filler', '满天星', 19.5, 3],
+  ],
+}[batch]
 const types = branches.map(([type]) => type)
 fs.mkdirSync(out, { recursive: true })
 
@@ -107,15 +111,17 @@ async function run() {
       await click('trim')
       assert.equal(await page.locator('[data-act^="leaf:"]').count(), leaves)
       await slide('cut', 1.5)
-      await click('leaf:0')
+      if (leaves) await click('leaf:0')
       const trimmed = await save()
       const stem = trimmed.stems.at(-1)
       assert.equal(stem.type, type)
       assert.equal(stem.tilt, tilt)
       assert.equal(stem.cut, 1.5)
-      assert.deepEqual(stem.removed, [0])
+      assert.deepEqual(stem.removed, leaves ? [0] : [])
       await click('undo')
-      assert.deepEqual((await save()).stems.at(-1).removed, [])
+      const restored = (await save()).stems.at(-1)
+      assert.deepEqual(restored.removed, [])
+      if (!leaves) assert.equal(restored.cut, 0)
       await click('redo')
       assert.deepEqual(await save(), trimmed)
       await click('adjust')
@@ -133,10 +139,13 @@ async function run() {
     }
     await click('list')
     await click('pick:2')
-    for (const amount of [0, 1.3, 0.73]) {
-      await slide('bloom', amount)
-      assert.equal((await save()).stems[1].bloom, amount)
-    }
+    if (batch === 'c1') {
+      assert.equal(await page.locator('[data-range="bloom"]').count(), 0)
+    } else
+      for (const amount of [0, 1.3, 0.73]) {
+        await slide('bloom', amount)
+        assert.equal((await save()).stems[1].bloom, amount)
+      }
     await click('basket')
     await click('vessel:small')
     assert.equal((await save()).vessel, 'small')
@@ -159,7 +168,7 @@ async function run() {
     assert.equal(work.camera.focusMode, 'group')
     assert.equal(work.camera.target, null)
     assert.match(await page.textContent('#afSubject'), /测距点/)
-    console.log('Opening, basket, paper, tracking and whole-bouquet focus')
+    console.log('Basket, paper, tracking and whole-bouquet focus')
     const before = await photo()
     fs.writeFileSync(out + 'portable.png', before)
     await click('new')

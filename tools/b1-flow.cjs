@@ -1,19 +1,34 @@
 const assert = require('node:assert/strict')
-const b2 = process.argv.includes('--b2')
-const names = b2
-  ? ['carnation-trio', 'lisianthus-trio']
-  : ['sun-trio', 'bell-trio']
-const combos = b2
-  ? [
-      [81, 55, 69],
-      [82, 59, 67],
-    ]
-  : [
-      [79, 76, 77],
-      [80, 7, 75],
-    ]
-const additions = combos.map(([type]) => type)
-const batch = b2 ? 'b2' : 'b1'
+const batch = process.argv.includes('--c1')
+  ? 'c1'
+  : process.argv.includes('--b2')
+    ? 'b2'
+    : 'b1'
+const presets = {
+  b1: {
+    source: '12',
+    vases: [
+      ['sun-trio', [79, 76, 77]],
+      ['bell-trio', [80, 7, 75]],
+    ],
+  },
+  b2: {
+    source: '13',
+    vases: [
+      ['carnation-trio', [81, 55, 69]],
+      ['lisianthus-trio', [82, 59, 67]],
+    ],
+  },
+  c1: {
+    source: '14',
+    vases: [
+      ['calla-vase', [83, 83, 78, 83]],
+      ['bird-vase', [84, 78, 64, 71]],
+    ],
+  },
+}
+const { source, vases } = presets[batch]
+const additions = vases.map(([, types]) => types[0])
 require('./botanical-flow.cjs')(
   batch,
   async ({
@@ -32,9 +47,9 @@ require('./botanical-flow.cjs')(
     for (const type of additions) {
       await tap('mobile:lib')
       if (type === additions[0])
-        await page.selectOption('#sourceFilter', b2 ? '13' : '12')
+        await page.selectOption('#sourceFilter', source)
       assert.equal(await page.locator('#cards .card').count(), 2)
-      if (b2 && type === 82) {
+      if (batch === 'b2' && type === 82) {
         await tap('role:main')
         assert.equal(await page.locator('#cards .card').count(), 2)
         await action('add:82').waitFor()
@@ -57,8 +72,7 @@ require('./botanical-flow.cjs')(
     assert.deepEqual(await save(), work)
     assert(original.equals(await photo()), 'Reopened blank vase differs')
     console.log('PASS', batch, 'from blank, JSON and PNG roundtrip')
-    for (const [i, key] of names.entries()) {
-      const types = combos[i]
+    for (const [key, types] of vases) {
       await open(key)
       await shot(key)
       const before = await save()
@@ -86,8 +100,14 @@ require('./botanical-flow.cjs')(
         await tap('undo')
         assert.deepEqual(await save(), before)
       }
-      await slide('bloom', 0.73)
-      assert.equal((await save()).stems[0].bloom, 0.73)
+      if (batch === 'c1') {
+        assert.equal(await page.locator('[data-range="bloom"]').count(), 0)
+        await slide('spin', start.spin + 23)
+        assert.equal((await save()).stems[0].spin, start.spin + 23)
+      } else {
+        await slide('bloom', 0.73)
+        assert.equal((await save()).stems[0].bloom, 0.73)
+      }
       await tap('undo')
       assert.deepEqual(await save(), before)
       await tap('redo')
@@ -101,7 +121,8 @@ require('./botanical-flow.cjs')(
       assert.equal(after.camera.target.id, 1)
       assert.equal(after.camera.focusMode, 'track')
       assert.equal(after.stems[0].cut, 1.5)
-      assert.equal(after.stems[0].bloom, 0.73)
+      if (batch === 'c1') assert.equal(after.stems[0].spin, start.spin + 23)
+      else assert.equal(after.stems[0].bloom, 0.73)
       const image = await photo()
       await reopen(key + '-reopen', after)
       assert.deepEqual(await save(), after)
@@ -109,7 +130,8 @@ require('./botanical-flow.cjs')(
       console.log(
         'PASS',
         key,
-        'bloom, undo/redo, tracking, trim, JSON and PNG roundtrip',
+        batch === 'c1' ? 'rotate' : 'bloom',
+        'undo/redo, tracking, trim, JSON and PNG roundtrip',
       )
     }
   },

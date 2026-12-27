@@ -10,6 +10,8 @@ import { sunflower, meshSunflower } from './sunflower.js'
 import { bellflower, meshBellflower } from './bellflower.js'
 import { carnation, meshCarnation } from './carnation.js'
 import { lisianthus, meshLisianthus } from './lisianthus.js'
+import { calla, meshCalla } from './calla.js'
+import { strelitzia, meshStrelitzia } from './strelitzia.js'
 export const additions = [
   ...catalog23,
   ...catalog6,
@@ -22,6 +24,8 @@ export const additions = [
   bellflower,
   carnation,
   lisianthus,
+  calla,
+  strelitzia,
 ]
 export const variety = (t) => additions[t - 53]
 export function sourceNumber(t) {
@@ -34,6 +38,7 @@ export function sourceNumber(t) {
   if (t === lanceolate.type || t === monstera.type) return 11
   if (t === sunflower.type || t === bellflower.type) return 12
   if (t === carnation.type || t === lisianthus.type) return 13
+  if (t === calla.type || t === strelitzia.type) return 14
 }
 const flowers = [
   '洋牡丹',
@@ -68,6 +73,8 @@ export function grow(b) {
   if (b.type === bellflower.type) return meshBellflower(b)
   if (b.type === carnation.type) return meshCarnation(b)
   if (b.type === lisianthus.type) return meshLisianthus(b)
+  if (b.type === calla.type) return meshCalla(b)
+  if (b.type === strelitzia.type) return meshStrelitzia(b)
   if (b.type > 74) throw Error('请先注册花材生成器')
   const m = (b.type < 60 ? mesh23 : b.type < 70 ? mesh6 : mesh7)(b)
   const g = m.geometry
