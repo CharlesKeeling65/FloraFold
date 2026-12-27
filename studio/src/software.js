@@ -229,5 +229,11 @@ export function softwareLayer(canvas) {
     hide() {
       layer.remove()
     },
+    release() {
+      layer.remove()
+      if (!frame) return
+      layer.width = layer.height = 1
+      frame = rgba = z = depth = mask = screen = world = null
+    },
   }
 }

@@ -127,3 +127,86 @@ test('lighting partition keeps face order on both sides of the 16-bit index boun
     }
   }
 })
+
+test('probe IDs compact only when all occupied cells fit, independently of face indices', () => {
+  const rig = { num: 0, world: [1, 1, 1], ev: 0, lights: [] }
+  for (const count of [65536, 65537]) {
+    const position = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      position[i * 3] = (i & 255) - 128
+      position[i * 3 + 1] = (i >> 8) - 128
+    }
+    const source = {
+      position,
+      color: new Float32Array(position.length),
+      normal: new Int8Array(position.length),
+      index: new Uint32Array(),
+    }
+    const [[piece]] = makeTransport()({ rig, sources: [source], split: 1 })
+    assert.equal(piece.ids.BYTES_PER_ELEMENT, count === 65536 ? 2 : 4)
+    assert.equal(piece.ids.at(-1), count - 1)
+    assert.equal(piece.probes.length / 7, count)
+    assert.equal(source.position, position)
+  }
+})
+
+test('parking releases working targets and forces a complete repaint at the original size', async () => {
+  const { motion } = await import('../src/motion.js')
+  const { optics } = await import('../src/optics.js')
+  const canvas = { width: 390, height: 844 }
+  const targets = []
+  const renderer = {
+    extensions: { has: () => true },
+    domElement: canvas,
+    shadowMap: {},
+    getDrawingBufferSize: (v) => v.set(canvas.width, canvas.height),
+    setRenderTarget(t) {
+      if (t) targets.push(t)
+    },
+    render() {},
+    setScissorTest() {},
+    setClearColor() {},
+    readRenderTargetPixels() {},
+  }
+  const pick = selection(renderer, canvas)
+  const preview = motion(renderer, false)
+  const paint = optics(renderer, pick.texture)
+  const camera = { fov: 30 }
+  const c = {
+    aperture: 5.6,
+    lens: 50,
+    focus: 0,
+    iso: 100,
+    ev: 0,
+    light: 5500,
+    bg: '#ffffff',
+  }
+  const scene = { traverse() {} }
+  function render() {
+    pick.draw(scene, camera, new Map(), { visible: true })
+    pick.map()
+    preview.render(scene, camera, c, null, null, true)
+    paint(scene, camera, c, 0, 1, false, true, null)
+  }
+  render()
+  assert.equal(preview.pixels, 2 * canvas.width * canvas.height)
+  assert.equal(pick.bytes, 4 * canvas.width * canvas.height)
+  assert.equal(targets.length, 3)
+  const first = targets.splice(0)
+  assert.equal(first[2].samples, 4)
+  assert.ok(first[2].depthTexture)
+  preview.reset()
+  preview.release()
+  pick.release()
+  paint.release()
+  assert.equal(preview.pixels, 0)
+  assert.equal(pick.bytes, 0)
+  for (const target of first) assert.equal(target.width * target.height, 1)
+  render()
+  assert.equal(targets.length, 3)
+  for (const [i, target] of targets.entries()) {
+    assert.equal(target, first[i])
+    assert.equal(target.width, canvas.width)
+    assert.equal(target.height, canvas.height)
+  }
+})

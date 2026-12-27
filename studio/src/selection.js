@@ -22,9 +22,10 @@ export function selection(renderer, canvas) {
     ++epoch
     // Reuse only a finished buffer at the current viewport size. Never
     // recycle a read still owned by an outstanding GPU fence.
+    const completed = pixels || spare
     spare =
-      recycle && pixels?.length === canvas.width * canvas.height * 4
-        ? pixels
+      recycle && completed?.length === canvas.width * canvas.height * 4
+        ? completed
         : null
     pixels = null
     sample = null
@@ -150,6 +151,13 @@ export function selection(renderer, canvas) {
   return {
     draw,
     invalidate,
+    release() {
+      invalidate()
+      target.setSize(1, 1)
+    },
+    get bytes() {
+      return pixels?.byteLength || spare?.byteLength || 0
+    },
     pick,
     cache,
     map,

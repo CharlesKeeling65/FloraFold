@@ -1,3 +1,4 @@
+import { instrument } from './instrument.js'
 import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
 import { preset, seasonal } from './collection.js'
@@ -1089,6 +1090,7 @@ function replace(next, quality = true) {
   pendingDraft = null
   draftKey = newKey()
   keepLetter = false
+  view.leaveProject()
   initialCamera = structuredClone(next.camera)
   p = next
   vessels.reset()
@@ -1237,6 +1239,7 @@ function action(code) {
     case 'starter': {
       const trio = starter(p)
       if (!trio.length) return
+      if (deferParts({ stems: trio }, () => action(code))) return
       p.stems.push(...trio)
       id = trio[0].id
       mode = 'adjust'
@@ -2319,6 +2322,8 @@ async function startStudio() {
     })
     refresh()
     document.getElementById('boot')?.remove()
+    if (new URLSearchParams(location.search).get('diagnose') === '1')
+      instrument(view, canvas)
     const scan = document.querySelector('meta[name="gift-stamps"]')?.dataset
       .scanned
     if (scan)

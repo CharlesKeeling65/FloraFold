@@ -127,7 +127,7 @@ export function optics(renderer, mask) {
   post.add(new T.Mesh(new T.PlaneGeometry(2, 2), shader))
   uniforms.toneMappingExposure = { value: 1 }
   let lastLight
-  return function paint(
+  function paint(
     scene,
     cam,
     c,
@@ -176,4 +176,9 @@ export function optics(renderer, mask) {
     }
     renderer.render(post, camera)
   }
+  paint.release = () => {
+    buffer.setSize(1, 1)
+    lastLight = undefined
+  }
+  return paint
 }

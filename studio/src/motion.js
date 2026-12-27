@@ -196,9 +196,25 @@ export function motion(renderer, software) {
     heads.set(g, head)
     return head
   }
+  let expiry
+  function release() {
+    clearTimeout(expiry)
+    expiry = undefined
+    cached = null
+    // Resize through Three so it also releases the attached depth texture
+    // and framebuffer, keeping the same sampler objects for the next drag.
+    still.setSize(1, 1)
+    moving.setSize(1, 1)
+    readback?.setSize(1, 1)
+    raster?.release()
+  }
   function reset() {
     cached = null
     raster?.hide()
+    // Reuse warmed attachments across adjacent gestures. A long editing
+    // session need not retain the drag layers of the previous composition.
+    if (expiry === undefined && still.width > 1)
+      expiry = setTimeout(release, 1800)
   }
   function render(
     world,
@@ -211,6 +227,8 @@ export function motion(renderer, software) {
     prepare = false,
     spring = false,
   ) {
+    clearTimeout(expiry)
+    expiry = undefined
     const reactive =
       spring && mesh && !raster
         ? world.children.filter(
@@ -365,7 +383,15 @@ export function motion(renderer, software) {
       renderer.setScissorTest(false)
     }
   }
-  return { render, reset, prime }
+  return {
+    render,
+    reset,
+    prime,
+    release,
+    get pixels() {
+      return still.width > 1 ? still.width * still.height * 2 : 0
+    },
+  }
 }
 
 // Adjust only the working preview. Cap at the existing quality and keep a

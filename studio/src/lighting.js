@@ -533,6 +533,24 @@ export function lightController(refresh, notify, live) {
       })
     },
     update,
+    // Partitioners and solvers retain their largest working sets. A new
+    // document can have completely different references. Retire the idle
+    // pool at that boundary, never while a gesture or a transfer is pending.
+    retire(replacing = false) {
+      if (busy || pending || staged || status !== 'ready') return
+      clearTimeout(idle)
+      for (const peer of workers) peer.terminate()
+      splitter?.terminate()
+      workers = []
+      splitter = fallback = null
+      sources.clear()
+      activeScene = null
+      reference = []
+      if (replacing) previous = null
+    },
+    get workerCount() {
+      return workers.length + Number(!!splitter)
+    },
     get milliseconds() {
       return milliseconds
     },

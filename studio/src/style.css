@@ -1809,3 +1809,18 @@ dialog.gift #modal {
 :is(#spacingGuard, #elasticToggle)[aria-pressed='true'] .brakeSwitch::after {
   transform: translateX(12px);
 }
+
+#diagnostics {
+  position: fixed;
+  inset: auto 12px calc(env(safe-area-inset-bottom, 0px) + 98px) auto;
+  z-index: 24;
+  border-radius: 14px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: var(--glass);
+  box-shadow: 0 2px 16px var(--shadow);
+  font-variant-numeric: tabular-nums;
+}
+#diagnostics summary { padding: 12px 0; cursor:pointer; font-size:14px }
+#diagnostics pre { white-space:pre-wrap; margin:0; font-family:inherit; font-size:13px;line-height:1.65 }
+#diagnostics button { color:var(--accent); min-height:44px }

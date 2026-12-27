@@ -33,7 +33,11 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   const renderer = new T.WebGLRenderer({
     canvas,
     powerPreference: 'high-performance',
-    antialias: true,
+    // Geometry, depth and 4× MSAA belong to the linear optics target.
+    // Only a full-screen quad reaches the canvas. Avoid allocating another
+    // multisampled colour/depth buffer there, especially at export size.
+    antialias: false,
+    depth: false,
     preserveDrawingBuffer: true,
     alpha: true,
   })
@@ -955,11 +959,61 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     lastGeometry = ''
     renderer.shadowMap.needsUpdate = true
   })
+  // Keep the finished canvas and the editable meshes. Recreate disposable
+  // working attachments when returning from another app, without a new
+  // camera pose or any change to the project/undo history.
+  let parked = false
+  document.addEventListener('visibilitychange', () => {
+    if (interrupted || !last) return
+    if (document.hidden) {
+      if (active || springActive || lighting.status === 'pending') return
+      lighting.retire()
+      preview.release()
+      selector.release()
+      paint.release()
+      lastGeometry = ''
+      parked = true
+    } else if (parked) {
+      parked = false
+      draw(last, selected)
+    }
+  })
+
+  // On demand only. Count unique buffers backing the active scene's
+  // geometry attributes. This excludes materials, textures, worker heaps
+  // and platform overhead and is not a measure of total GPU memory.
+  function diagnostics() {
+    const buffers = new Set()
+    scene.traverse((obj) => {
+      if (!obj.isMesh) return
+      const g = obj.geometry
+      if (g.index) buffers.add(g.index.array.buffer)
+      for (const a of Object.values(g.attributes)) buffers.add(a.array.buffer)
+    })
+    let geometryBytes = 0
+    for (const b of buffers) geometryBytes += b.byteLength
+    return {
+      path: software ? 'software' : hardware ? 'live' : 'webgl',
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs.length,
+      workers: lighting.workerCount,
+      geometryBytes,
+      pickBytes: selector.bytes,
+      motionPixels: preview.pixels,
+    }
+  }
   const observer = new ResizeObserver(() => last && draw(last, selected))
   observer.observe(canvas)
   return {
     draw,
     peekStem,
+    diagnostics,
+    leaveProject() {
+      clearTimeout(pressureTimer)
+      heldPose = null
+      if (last?.scene || last?.stems.length >= 7) lighting.retire(true)
+    },
     finishBloom,
     get interrupted() {
       return interrupted

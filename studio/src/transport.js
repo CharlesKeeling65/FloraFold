@@ -113,7 +113,16 @@ export function makeTransport(lane, warp = compression) {
       data[j + 6] *= k
       data[j + 3] = min(4, data[j + 3])
     }
-    return { ...g, cloud: Float32Array.from(data), ids }
+    // The blockers now contain all vertex positions and pigments needed
+    // by the solver. In particular, a single-lane worker must not retain
+    // another full set of these arrays for the duration of the project.
+    // Keep the caller's source untouched for the synchronous fallback.
+    const { position, color: pigment, ...rest } = g
+    return {
+      ...rest,
+      cloud: Float32Array.from(data),
+      ids: data.length / 7 <= 65536 ? new Uint16Array(ids) : ids,
+    }
   }
 
   // Shadow casters are global. Each worker only needs to shade the probes
@@ -388,9 +397,10 @@ export function makeTransport(lane, warp = compression) {
         fill(tile, key, pigment | owner, alpha)
         if (emit) {
           const p = emit.end++
-          emit.entries[p * 3] = key
-          emit.entries[p * 3 + 1] = tile
-          emit.entries[p * 3 + 2] = pigment | owner
+          // A tile has 64 cells. Its index and the six-bit local
+          // address fit in one 23-bit value even at the far corner.
+          emit.entries[p * 2] = (tile << 6) | key
+          emit.entries[p * 2 + 1] = pigment | owner
           emit.weight[p] = alpha
         }
       }
@@ -407,7 +417,8 @@ export function makeTransport(lane, warp = compression) {
     hiY = max(hiY, box[4] - 1)
     hiZ = max(hiZ, box[5] - 1)
     for (let i = 0; i < end; i++) {
-      fill(entries[i * 3 + 1], entries[i * 3], entries[i * 3 + 2], weight[i])
+      const addr = entries[i * 2]
+      fill(addr >>> 6, addr & 63, entries[i * 2 + 1], weight[i])
     }
   }
   const sky = []
@@ -836,7 +847,7 @@ export function makeTransport(lane, warp = compression) {
       if (lane !== undefined && length <= available) {
         available -= length
         footprint = (matching && prior.footprint) || {
-          entries: new Int32Array(length * 3),
+          entries: new Int32Array(length * 2),
           weight: new Float64Array(length),
           end: 0,
         }
