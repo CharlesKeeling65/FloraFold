@@ -71,7 +71,12 @@ fs.mkdirSync(out, { recursive: true })
     await p.goto(input)
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
-    for (const slug of ['ivy-basket', 'star-bouquet']) {
+    for (const slug of [
+      'lance-blue',
+      'anthurium-leaf',
+      'ivy-basket',
+      'star-bouquet',
+    ]) {
       const image = loc(`.sample[data-start="${slug}"] img`)
       await image.scrollIntoViewIfNeeded()
       await image.evaluate((i) => i.decode())

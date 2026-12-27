@@ -1,3 +1,4 @@
+import { gallery } from './studio/src/gallery.js'
 import { splitPack } from './tools/flower-parts.mjs'
 import assets from './studio/src/assets.js'
 import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
@@ -13,6 +14,7 @@ const studioLicense =
   (await read('studio/vendor/qr/NOTICE')) +
   (await read('studio/vendor/qr/LICENSE')) +
   '\n-->'
+const galleryFiles = new Set(gallery.map(({ slot }) => slot + '.jpg'))
 const allowed = new Set([
   '.nojekyll',
   'design.md',
@@ -32,7 +34,7 @@ const demos = new Set([
 for (const f of await readdir('docs', { withFileTypes: true })) {
   if (f.name === 'gallery' && f.isDirectory()) {
     for (const photo of await readdir('docs/gallery', { withFileTypes: true }))
-      if (!photo.isFile() || !/^[1-9]\.jpg$/.test(photo.name))
+      if (!photo.isFile() || !galleryFiles.has(photo.name))
         throw Error('Unexpected gallery file: ' + photo.name)
   } else if (f.name === 'stems' && f.isDirectory()) {
     const names = new Set(Object.keys(assets.parts))
@@ -139,7 +141,7 @@ const collection = {
 if (
   Object.keys(collection.covers).join(',') !== '2,3,6,7' ||
   Object.keys(collection.thumbs).join(',') !==
-    Array.from({ length: 24 }, (_, i) => 53 + i).join(',') ||
+    Array.from({ length: 26 }, (_, i) => 53 + i).join(',') ||
   !Object.values({ ...collection.thumbs, ...collection.covers }).every((s) =>
     /^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+\/=]+$/.test(s),
   )
@@ -217,19 +219,9 @@ await writeFile('docs/classic.html', light)
 await writeFile('docs/studio.html', web)
 const photos = []
 await mkdir('docs/gallery', { recursive: true })
-for (const [index, name] of [
-  'delphinium',
-  'iris',
-  'bluestar',
-  'hydrangea',
-  'ranunculus',
-  'clematis',
-  'gerbera',
-  'ivy-basket',
-  'star-bouquet',
-].entries()) {
+for (const { slot, photo: name } of gallery) {
   const bytes = await readFile('media/studio-' + name + '.jpg')
-  await writeFile('docs/gallery/' + (index + 1) + '.jpg', bytes)
+  await writeFile('docs/gallery/' + slot + '.jpg', bytes)
   photos.push('data:image/jpeg;base64,' + bytes.toString('base64'))
 }
 const brand = shell.match(/<h1[^>]*>(<svg.*?<\/svg>)/)[1]

@@ -1,3 +1,4 @@
+import { a2Design } from './a2-designs.js'
 import { a1Design } from './a1-designs.js'
 import { go, draftPrefix } from './navigation.js'
 import { saveWork, getWork } from './works.js'
@@ -99,6 +100,7 @@ const draftMatch = /^#draft-([a-z0-9]+-[a-z0-9]+)$/.exec(location.hash)
 const startTrio = location.hash === '#starter'
 let p =
     trial ||
+    a2Design(location.hash.slice(1)) ||
     a1Design(location.hash.slice(1)) ||
     (location.hash === '#april'
       ? april()
@@ -505,6 +507,7 @@ const sources = [
   [6, '花 6'],
   [7, '花 7'],
   [10, '枝叶与配花 · A1'],
+  [11, '观叶植物 · A2'],
 ]
 function choices(key, label, action, items, value) {
   return (
@@ -519,6 +522,7 @@ function choices(key, label, action, items, value) {
   )
 }
 function formLabel(i) {
+  if (i === 5) return '圆叶'
   const v = variety(i),
     s = cut(i)
   return v ? v.form : s ? s.key + ' · 花 ' + s.doc.num : '基础 ' + i

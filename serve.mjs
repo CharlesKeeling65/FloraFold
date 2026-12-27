@@ -1,3 +1,4 @@
+import { gallery } from './studio/src/gallery.js'
 import http from 'node:http'
 import { readFileSync, readdirSync } from 'node:fs'
 const files = new Map(
@@ -6,7 +7,7 @@ const files = new Map(
     readFileSync('docs/' + name),
   ]),
 )
-for (let i = 1; i <= 9; i++) {
+for (const { slot: i } of gallery) {
   const path = '/gallery/' + i + '.jpg'
   files.set(path, readFileSync('docs' + path))
 }

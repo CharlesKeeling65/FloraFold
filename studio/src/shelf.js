@@ -36,6 +36,7 @@ const index = flowers.map(([name, code], t) => ({
     name +
       '·' +
       code +
+      (t === 5 ? '·B05' : '') +
       '·' +
       family(name, t) +
       (variety(t)?.form || '') +
@@ -91,8 +92,9 @@ export function nextStem(p, id, type) {
     az = angle(137.51 * ++n + p.camera.yaw)
   }
   const i = repeats.length % 4
-  const spin = type === 5 ? [0, 62, -54, 115][i] : [0, 18, -24, 36][i]
-  const tilt = (type === 5 ? 25 : 15) + ((n * 7) % 12)
+  const eucalyptus = type === 5 || type === 77
+  const spin = eucalyptus ? [0, 62, -54, 115][i] : [0, 18, -24, 36][i]
+  const tilt = (eucalyptus ? 25 : 15) + ((n * 7) % 12)
   const depth = repeats.length
     ? [10, 7.5, 12.5, 9][i]
     : tenths(10 + 2.2 * Math.cos((az * Math.PI) / 180))

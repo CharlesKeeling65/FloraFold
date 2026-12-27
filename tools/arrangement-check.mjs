@@ -2,6 +2,7 @@
 // Measures shared line length, not a count of visible defects. Independent
 // stems and panels only. Piping sewn to ribbon, each individual flower's
 // own parts and the intended insertion into foam are not clearance failures.
+import { a2Design } from '../studio/src/a2-designs.js'
 import { a1Design } from '../studio/src/a1-designs.js'
 import { Vector3 } from 'three'
 import { layout } from '../studio/src/arrangements.js'
@@ -150,7 +151,11 @@ function audit(A, B, total, clip) {
 
 function measure(n, wrapped) {
   const doc = layout(n)
-  const p = wrapped ?? a1Design(n) ?? (doc ? initial(false, n) : preset(n))
+  const p =
+    wrapped ??
+    a2Design(n) ??
+    a1Design(n) ??
+    (doc ? initial(false, n) : preset(n))
   // Match the neckClip plane in view.js. The hidden section below the
   // handle of a free bouquet does not participate in rendering or shadows.
   const clip = doc ? (wrapped ? 2 : -Infinity) : -1.5
@@ -213,6 +218,17 @@ function measure(n, wrapped) {
 const samples = [1, 2, 3, 4, 5, 6, 7]
 if (process.argv.includes('--a1'))
   samples.push('ivy-before', 'ivy-basket', 'star-before', 'star-bouquet')
+if (process.argv.includes('--a2'))
+  samples.push(
+    'round-trio',
+    'lance-trio',
+    'round-blue',
+    'lance-blue',
+    'white-before',
+    'white-monstera',
+    'anthurium-before',
+    'anthurium-leaf',
+  )
 for (const n of samples) {
   const row = measure(n)
   console.log(JSON.stringify(row))

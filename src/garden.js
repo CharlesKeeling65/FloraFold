@@ -193,7 +193,7 @@ function bloom(s, o, axis, type, scale, seed) {
 // exact ring centres for both posing and pointer tracking. Trimming rebuilds
 // the stem from its new bottom, so insertion depth alone locates the grip.
 const stems = new Map()
-function stem(type, cut) {
+export function stem(type, cut) {
   const key = type + '/' + cut
   if (stems.has(key)) return stems.get(key)
   const H = flowers[type][2] - cut

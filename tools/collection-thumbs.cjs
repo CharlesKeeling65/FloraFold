@@ -24,11 +24,13 @@ window.draw=t=>{
  m.geometry.computeBoundingBox()
  if(box.isEmpty()||!m.geometry.userData.focusHeads.length)box.copy(m.geometry.boundingBox)
  if(t===75)box.min.y=10
+ if(t===77)box.min.y=9
+ if(t===78)box.min.y=13
  const size=box.getSize(new T.Vector3()), center=box.getCenter(new T.Vector3())
  const w=Math.max(11,size.x*1.18,size.z*1.14,size.y*1.02)
  const cam=new T.OrthographicCamera(-w/2,w/2,w*.56,-w*.56,.1,300)
  if(m.geometry.userData.focusHeads.length)center.y-=w*.075
- cam.position.copy(center).add(t===75?new T.Vector3(14,16,94):new T.Vector3(18,54,88))
+ cam.position.copy(center).add((t===75||t===78)?new T.Vector3(14,16,94):new T.Vector3(18,54,88))
  cam.lookAt(center)
  r.render(scene,cam)
  scene.remove(m)
@@ -61,10 +63,15 @@ window.draw=t=>{
     const page = await browser.newPage()
     await page.route('**/*', (r) => r.abort())
     await page.addScriptTag({ content: source })
-    const out = process.argv.includes('--a1') ? JSON.parse(fs.readFileSync('media/specimens.json')) : {}
+    const batch = process.argv.includes('--a2')
+      ? [77, 78]
+      : process.argv.includes('--a1')
+        ? [75, 76]
+        : null
+    const out = batch ? JSON.parse(fs.readFileSync('media/specimens.json')) : {}
     fs.mkdirSync('dist/thumbs', { recursive: true })
-    for (const t of await page.evaluate(()=>window.types)) {
-      if(process.argv.includes('--a1') && t<75) continue
+    for (const t of await page.evaluate(() => window.types)) {
+      if (batch && !batch.includes(t)) continue
       const [png, src] = await page.evaluate((t) => window.draw(t), t)
       fs.writeFileSync(
         'dist/thumbs/' + t + '.png',

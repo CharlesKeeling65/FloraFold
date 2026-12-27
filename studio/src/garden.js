@@ -255,6 +255,8 @@ function rawSprig(b, thumb, mounted) {
 }
 const detailed = (t) => t === 0 || t === 2 || t === 5
 export function gripPoint(type, cm, scene, b) {
+  // Keep both eucalyptus forms on the very same curved insertion axis.
+  if (type === 77) return stemGrip(5, cm - (b?.cut || 0), b?.cut || 0)
   if (detailed(type) && !b?.petals)
     return stemGrip(type, cm - (b?.cut || 0), b?.cut || 0)
   if (scene === 0 && cut(type)) return stemPoint(type, cm)

@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { gallery, featuredSlots, shelfSlots } from '../src/gallery.js'
+import { a1Design } from '../src/a1-designs.js'
+import { a2Design } from '../src/a2-designs.js'
+import { preset } from '../src/collection.js'
+import { initial } from '../src/state.js'
+
+test('home cards and featured photos map to the same editable projects', () => {
+  const slots = gallery.map((g) => g.slot)
+  for (const order of [featuredSlots, shelfSlots])
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      slots,
+    )
+  for (const field of ['photo', 'key'])
+    assert.equal(new Set(gallery.map((g) => g[field])).size, gallery.length)
+  for (const { key, stems, kind } of gallery) {
+    const p =
+      a1Design(key) ??
+      a2Design(key) ??
+      ([1, 4, 5].includes(key) ? initial(false, key) : preset(key))
+    assert.equal(p.stems.length, stems)
+    assert.equal(
+      p.hand
+        ? '手捧花'
+        : ['large', 'small'].includes(p.vessel)
+          ? '花篮'
+          : '瓶插',
+      kind,
+    )
+  }
+})

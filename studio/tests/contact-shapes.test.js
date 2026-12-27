@@ -21,7 +21,7 @@ test('every studio stem has a bounded local proxy, independent of removable foli
     assert.ok(stems.length > 0 && stems.length <= 8, name)
     assert.equal(
       heads.length === 0,
-      [5, 58, 64, 65, 67, 68, 69, 75].includes(type),
+      [5, 58, 64, 65, 67, 68, 69, 75, 77, 78].includes(type),
       name,
     )
     assert.ok(heads.length <= 64, name)

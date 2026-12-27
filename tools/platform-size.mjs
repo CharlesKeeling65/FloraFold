@@ -1,3 +1,4 @@
+import { gallery } from '../studio/src/gallery.js'
 // Measure a local split of the Web entry. It has no platform SDK or user
 // permissions and must not be sent to a platform. Run after npm run build.
 import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises'
@@ -26,7 +27,7 @@ if (!files['studio.js'] || !html.includes('id="fg-player"'))
   throw new Error('Unexpected Web build, inspect the entry first')
 files['studio.html'] = strToU8(html)
 files['index.html'] = new Uint8Array(await readFile('docs/index.html'))
-for (let i = 1; i <= 9; i++) {
+for (const { slot: i } of gallery) {
   const path = 'gallery/' + i + '.jpg'
   files[path] = new Uint8Array(await readFile('docs/' + path))
 }

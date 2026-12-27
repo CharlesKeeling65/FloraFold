@@ -18,7 +18,7 @@ test('role filters keep distinct authored stems, sources and searchable branch c
   assert.deepEqual(types('main', 1, ' ｒ１ '), [9])
   assert.deepEqual(types('main', 5, 'R1'), [38])
   assert.deepEqual(types('all', 0, '花4'), types('all', 4))
-  assert.deepEqual(types('leaf'), [5,58,64,65,67,68,69,75])
+  assert.deepEqual(types('leaf'), [5, 58, 64, 65, 67, 68, 69, 75, 77, 78])
   assert.deepEqual(types('leaf', 1), [])
   for (const role of ['main', 'filler']) {
     assert.equal(types(role, 1, '蝴蝶兰').length, 2)
