@@ -6,27 +6,21 @@
 
 Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign-in needed to create.
 
-**[拆开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/?v=085)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/?v=085#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
+**[拆开三封花信](https://charleskeeling65.github.io/FloraFold/gifts/)** · **[打开工作室](https://charleskeeling65.github.io/FloraFold/?v=086)** · **[从空白开始](https://charleskeeling65.github.io/FloraFold/?v=086#blank)** · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html) · [操作指南](docs/design.md)
 
 </div>
 
-## 握点与纸腰 · 0.8.6 本地试用
+## 0.8.6 · 给绑带旁的枝叶留点空间
 
-上方在线链接仍是 0.8.5。本地构建后，打开「鸢尾与蓝紫绣球」，开启「自动轻微避让」，把花篮换成手捧花。转到侧面看蝴蝶结上方，纸张会顺着低垂的枝叶稍微撑开。再试试给「绣球与铁线莲」换自由卷纸。
+**[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#2)**　·　[给绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#4)　·　[从空瓶自由插花](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#blank)
 
-- 调整倾斜或开放度时，纸口跟着花枝变化。松手后，拥挤处的纸腰可以稍微放宽或下移，蝴蝶结随绑带整体移动。原作包装与邻枝保持原样。
-- 需要自己控制纸口时选「仅提醒」。有些过密的组合仍需提起或修剪提示中的花枝。
-- 试用时请另存作品。使用局部贴合的文件会多一个 `drape` 标记，0.8.5 无法读取这类新文件。旧作品可继续在本地版打开。
+打开「鸢尾与蓝紫绣球」，轻点顶部的「手捧花」，再拖动空白处转到侧面。看蝴蝶结上方的叶尖，纸张会顺着枝叶稍微撑开，绑带也会跟着下移。切换前后的花枝仍留在原来的位置。
 
-## 自由插花 · 0.8.5
+- **调整一枝花**　试着向后倾斜郁金香，慢慢推开「开放度」。纸口跟随花枝变化，松手后再贴合握点周围。撤销一次即可一起还原。
+- **自己掌握间距**　以上入口已开启自动轻微避让、挤压限位和绣球回弹。普通入口首次使用默认「仅提醒」。想保留手调纸口，可以在「调整 → 花间距」切回「仅提醒」，需要时再点「按花束展开」。
+- **继续编辑旧作**　0.8.6 可以读取旧工程。局部贴合的作品带有新的 `drape` 标记，若还在使用 0.8.5 或更早的离线版，请保留原文件。
 
-**[从空瓶试试自动避让](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#blank)**　·　[给蓝星花换卷纸](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#3)　·　[给白剑兰收纸口](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&guard=1&elastic=1#7)
-
-把两枝郁金香靠近，选中其中一枝，慢慢推开「开放度」。花瓣碰到旁枝时，提示会告诉你是哪一枝。把它移开一点，花就能继续舒展。
-
-- **加枝和移动**　点加会先找空位。拖动时也会检查花冠与邻枝叶片的接触，其他花枝保留原来的位置。
-- **换包装**　换成手捧花，选「自选包装」，把花枝往后倾。纸口会为花瓣留出空间。点一次撤销，花枝和纸口一起复原。
-- **自己掌握间距**　普通入口首次使用默认「仅提醒」。在「调整 → 花间距」可切换「自动轻微避让」和「挤压限位」。上方三个链接已启用这两项及绣球回弹。密集的枝叶仍可能穿过绑带附近的纸面，可试着提起提示中的花枝或剪去靠下的叶片。
+七束花的 28 次换纸测试中，静止后检出花枝穿纸的次数从 10 次降至 0 次。极密的枝叶或快速移动时仍可能交叠，可按提示提起花枝或修剪低处叶片。[测试范围与后续计划](planning/review-and-roadmap.md)
 
 ## 用 iPhone 试插
 
@@ -34,11 +28,11 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 | 入口 | 可以试试 |
 | --- | --- |
-| [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=085#blank) | 插入三枝，给玫瑰换个花型。点标题命名，保存工程后再打开。 |
-| [奶油黄玫瑰的开合](https://charleskeeling65.github.io/FloraFold/?v=085#1) | 在「已插花枝」选第 6 枝，从侧面把开放度从 1.0 拖到 0，再推至 1.3。检查花瓣与花托的连接。 |
-| [切换花器](https://charleskeeling65.github.io/FloraFold/?v=085#3) | 依次点顶部的瓶插、手捧花和花篮，选择不同尺寸。试试用一次撤销恢复切换前的造型。 |
-| [25 枝鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=085#2) | 轻点花瓣确认整枝轮廓，拖动后松手，观察周围花朵的明暗变化。 |
-| [绣球回弹与挤压限位](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&elastic=1&guard=1#4) | 把左侧米白绣球推向浅紫绣球，再慢慢拉开。拍下特写，收起摄影面板后返回调整。 |
+| [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=086#blank) | 插入三枝，给玫瑰换个花型。点标题命名，保存工程后再打开。 |
+| [奶油黄玫瑰的开合](https://charleskeeling65.github.io/FloraFold/?v=086#1) | 在「已插花枝」选第 6 枝，从侧面把开放度从 1.0 拖到 0，再推至 1.3。检查花瓣与花托的连接。 |
+| [切换花器](https://charleskeeling65.github.io/FloraFold/?v=086#3) | 依次点顶部的瓶插、手捧花和花篮，选择不同尺寸。试试用一次撤销恢复切换前的造型。 |
+| [25 枝鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=086#2) | 轻点花瓣确认整枝轮廓，拖动后松手，观察周围花朵的明暗变化。 |
+| [绣球回弹与挤压限位](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&elastic=1&guard=1#4) | 把左侧米白绣球推向浅紫绣球，再慢慢拉开。拍下特写，收起摄影面板后返回调整。 |
 
 **找回上次的作品**　点「新建」查看最近三份本机草稿和各自的上一版。请在同一浏览器内继续。重要作品另存为 `.flower.json`，清除站点数据可能会丢失草稿。花礼寄语需要单独勾选才在本机保留。
 
@@ -53,32 +47,32 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 **点照片就能编辑。** 在白藤篮里换一枝鸢尾，或让白郁金香的花瓣慢慢合拢。四张照片都由工作室的摄影模式直接导出。
 
 <p align="center">
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#2"><img width="48%" src="media/studio-iris.jpg" alt="鸢尾与蓝紫绣球，白藤篮里，一弯提手托着紫鸢尾、粉郁金香与层叠的绣球"></a>
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#3"><img width="48%" src="media/studio-bluestar.jpg" alt="蓝星花与白郁金香，白郁金香从蓝星花中探出，枯枝向左舒展"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#2"><img width="48%" src="media/studio-iris.jpg" alt="鸢尾与蓝紫绣球，白藤篮里，一弯提手托着紫鸢尾、粉郁金香与层叠的绣球"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#3"><img width="48%" src="media/studio-bluestar.jpg" alt="蓝星花与白郁金香，白郁金香从蓝星花中探出，枯枝向左舒展"></a>
 </p>
 
-<p align="center"><sub><a href="https://charleskeeling65.github.io/FloraFold/?v=085#2">鸢尾与蓝紫绣球</a> · 25 枝　　　<a href="https://charleskeeling65.github.io/FloraFold/?v=085#3">蓝星花与白郁金香</a> · 10 枝</sub></p>
+<p align="center"><sub><a href="https://charleskeeling65.github.io/FloraFold/?v=086#2">鸢尾与蓝紫绣球</a> · 25 枝　　　<a href="https://charleskeeling65.github.io/FloraFold/?v=086#3">蓝星花与白郁金香</a> · 10 枝</sub></p>
 
 <p align="center">
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#6"><img width="48%" src="media/studio-clematis.jpg" alt="紫铃与蕾丝花，铁线莲与蕾丝花之间，细长的草叶弯出弧线"></a>
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#7"><img width="48%" src="media/studio-gerbera.jpg" alt="霞粉非洲菊与白剑兰，粉色非洲菊、白花烛和剑兰搭配浅蓝色包装纸"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#6"><img width="48%" src="media/studio-clematis.jpg" alt="紫铃与蕾丝花，铁线莲与蕾丝花之间，细长的草叶弯出弧线"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#7"><img width="48%" src="media/studio-gerbera.jpg" alt="霞粉非洲菊与白剑兰，粉色非洲菊、白花烛和剑兰搭配浅蓝色包装纸"></a>
 </p>
 
-<p align="center"><sub><a href="https://charleskeeling65.github.io/FloraFold/?v=085#6">紫铃与蕾丝花</a> · 25 枝　　　<a href="https://charleskeeling65.github.io/FloraFold/?v=085#7">霞粉非洲菊与白剑兰</a> · 17 枝</sub></p>
+<p align="center"><sub><a href="https://charleskeeling65.github.io/FloraFold/?v=086#6">紫铃与蕾丝花</a> · 25 枝　　　<a href="https://charleskeeling65.github.io/FloraFold/?v=086#7">霞粉非洲菊与白剑兰</a> · 17 枝</sub></p>
 
 ### 经典三束
 
 <p align="center">
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#1"><img width="32%" src="media/studio-delphinium.jpg" alt="飞燕草与奶油玫瑰，浅蓝花序围着奶油黄玫瑰和白色花毛茛"></a>
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#4"><img width="32%" src="media/studio-hydrangea.jpg" alt="绣球与铁线莲，俯拍浅紫绣球、白色蝴蝶兰与深紫铁线莲"></a>
-  <a href="https://charleskeeling65.github.io/FloraFold/?v=085#5"><img width="32%" src="media/studio-ranunculus.jpg" alt="洋牡丹与雪柳，杏粉花朵上方伸出缀着小白花的枝条"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#1"><img width="32%" src="media/studio-delphinium.jpg" alt="飞燕草与奶油玫瑰，浅蓝花序围着奶油黄玫瑰和白色花毛茛"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#4"><img width="32%" src="media/studio-hydrangea.jpg" alt="绣球与铁线莲，俯拍浅紫绣球、白色蝴蝶兰与深紫铁线莲"></a>
+  <a href="https://charleskeeling65.github.io/FloraFold/?v=086#5"><img width="32%" src="media/studio-ranunculus.jpg" alt="洋牡丹与雪柳，杏粉花朵上方伸出缀着小白花的枝条"></a>
 </p>
 
 <p align="center"><sub>飞燕草与奶油玫瑰 · 22 枝　　绣球与铁线莲 · 7 枝　　洋牡丹与雪柳 · 15 枝</sub></p>
 
 ## 从一枝花开始
 
-完整工作室的七束预设和[空瓶](https://charleskeeling65.github.io/FloraFold/?v=085#blank)共用 **27 组、75 款花材与叶材**。点花材卡片挑选长势，点加号直接插入封面款。
+完整工作室的七束预设和[空瓶](https://charleskeeling65.github.io/FloraFold/?v=086#blank)共用 **27 组、75 款花材与叶材**。点花材卡片挑选长势，点加号直接插入封面款。
 
 - **换一枝花型**　选中玫瑰，点「更换花型」。插深、倾角、方位和自转都会保留。有 32 款花型可调开放度。试着从侧面看奶油黄玫瑰的花瓣沿花托逐渐合拢。
 - **给花留出空间**　插深可以在 1–24 cm 之间调整。点「查重叠」看看哪枝挡住了花心，试着前后挪动或剪掉提示的叶组。
@@ -88,7 +82,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ### 绣球会轻轻让开
 
-[打开绣球与铁线莲，试试回弹和限位](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&elastic=1&guard=1#4) · [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&elastic=1&guard=1#blank) · [关掉回弹看原花形](https://charleskeeling65.github.io/FloraFold/?v=085&spacing=auto&elastic=0&guard=0#4)
+[打开绣球与铁线莲，试试回弹和限位](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&elastic=1&guard=1#4) · [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&elastic=1&guard=1#blank) · [关掉回弹看原花形](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&elastic=0&guard=0#4)
 
 把左侧米白绣球缓缓推向浅紫绣球。花朵接触时，外层小花会收拢。继续往里推，枝条会逐渐停住。向外拉开，观察小花在约半秒内舒展。拍摄时，工作室会等花形和光照都稳定后再出图。
 
@@ -110,9 +104,9 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 | 花信 | 背面的花朵 | 编辑与分享 |
 | --- | --- | --- |
-| [晴日来信](https://charleskeeling65.github.io/FloraFold/gifts/1.html) | 奶油黄玫瑰 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=085#gift-1) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/1.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/1.png) |
-| [紫色的午后](https://charleskeeling65.github.io/FloraFold/gifts/4.html) | 紫铁线莲 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=085#gift-4) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/4.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/4.png) |
-| [春天的第一枝](https://charleskeeling65.github.io/FloraFold/gifts/5.html) | 河内洋牡丹 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=085#gift-5) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/5.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/5.png) |
+| [晴日来信](https://charleskeeling65.github.io/FloraFold/gifts/1.html) | 奶油黄玫瑰 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=086#gift-1) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/1.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/1.png) |
+| [紫色的午后](https://charleskeeling65.github.io/FloraFold/gifts/4.html) | 紫铁线莲 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=086#gift-4) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/4.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/4.png) |
+| [春天的第一枝](https://charleskeeling65.github.io/FloraFold/gifts/5.html) | 河内洋牡丹 | [编辑](https://charleskeeling65.github.io/FloraFold/?v=086#gift-5) · [短片](https://charleskeeling65.github.io/FloraFold/gifts/5.mp4) · [双面图](https://charleskeeling65.github.io/FloraFold/gifts/5.png) |
 
 1. 拍好花束，从「摄影」或「导出图片」预览进入「制作花礼」。从三款艺术卡纸和五款经典配色中选一款，调节光泽，决定保留原片背景还是让花束融入卡纸。
 2. 在整束照里轻点一朵花。工作室会按花瓣深度重新对焦，从三维场景拍摄 1.4–6 倍特写。翻到背面，填上称呼、寄语和署名。
@@ -125,7 +119,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ### 在手机上做一封自己的花信
 
-打开[空白工作室](https://charleskeeling65.github.io/FloraFold/?v=085#blank)，从底栏进入「花材库」，点「三枝起手」。轻点要调整的花，拖动空白处环视，双指缩放。点相机按钮预览成片，再选「制作花礼」。只想写信，也可以[直接编辑晴日来信](https://charleskeeling65.github.io/FloraFold/?v=085#gift-1)。
+打开[空白工作室](https://charleskeeling65.github.io/FloraFold/?v=086#blank)，从底栏进入「花材库」，点「三枝起手」。轻点要调整的花，拖动空白处环视，双指缩放。点相机按钮预览成片，再选「制作花礼」。只想写信，也可以[直接编辑晴日来信](https://charleskeeling65.github.io/FloraFold/?v=086#gift-1)。
 
 **想把什么送给朋友？**
 
@@ -141,7 +135,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 **想寄出自己插的花？** 邀请试用期间，每枚花信邮票可寄一封。电脑关机也能用。
 
-1. 扫私人邮票进入[空白工作室](https://charleskeeling65.github.io/FloraFold/?v=085#blank)，或直接打开工作室，稍后手输票码。在花材库选「三枝起手」或逐枝插花。
+1. 扫私人邮票进入[空白工作室](https://charleskeeling65.github.io/FloraFold/?v=086#blank)，或直接打开工作室，稍后手输票码。在花材库选「三枝起手」或逐枝插花。
 2. 点相机 → 制作花礼，选花朵特写与信封，写好寄语。在「保存与分享」核对邮票和期限。
 3. 点「生成专属链接」才上传成片、寄语和信封。把收信链接粘贴到微信，或保存收信二维码发给朋友。**别把邮票发出去**，谁拿到都能兑换。
 4. 在发信的手机和浏览器打开[已发花信](https://charleskeeling65.github.io/FloraFold/sent.html)补发或撤回。请保留网站数据。微信内置浏览器与系统浏览器的记录可能不同。
@@ -160,7 +154,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 ## 从三枝开始
 
-1. 在[空白花瓶](https://charleskeeling65.github.io/FloraFold/?v=085#blank)里点「三枝起手」，一次放入奶油黄玫瑰、淡蓝飞燕草和圆叶尤加利。撤销一次就能回到空瓶。
+1. 在[空白花瓶](https://charleskeeling65.github.io/FloraFold/?v=086#blank)里点「三枝起手」，一次放入奶油黄玫瑰、淡蓝飞燕草和圆叶尤加利。撤销一次就能回到空瓶。
 2. 选中玫瑰，打开「调整 → 方向盘」。沿圆周拖动蓝点改变方向，向外拖让花枝倾斜。灰点标出其他枝条，方便给花头留出空间。
 3. 从「花材库」按主花、配花、叶材和来源筛选。点「再添一枝」让同款花材错落排开。花头重叠时可以保留自己的摆法。
 
@@ -170,7 +164,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 4. 切到手捧花，给内外纸层换色，系上丝带。点「保存作品」留下一份可继续编辑的文件，点「导出图片」得到适合分享的 PNG。
 
-[![三枝瓶插，选中奶油黄玫瑰后用方向盘调整整枝方向](media/compass.png)](https://charleskeeling65.github.io/FloraFold/?v=085#blank)
+[![三枝瓶插，选中奶油黄玫瑰后用方向盘调整整枝方向](media/compass.png)](https://charleskeeling65.github.io/FloraFold/?v=086#blank)
 
 花库包含 9 款基础花材、44 枝原作姿态和 22 款新花材。轻量版保留 6 款。每件作品最多 32 枝、6 层纸。
 
@@ -178,7 +172,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 三束原作沿用各自的机位，以「整束清晰」开始。想单独拍一朵花，选「主体追焦」，轻点花瓣，再慢慢推近。测距框和距离会跟着这朵花走。用「放大检查」看看花心是否清楚，再决定光圈。
 
-[![工作室取景器，整束清晰显示近、中、远标记、预计清晰范围和实际光圈](media/focus.png)](https://charleskeeling65.github.io/FloraFold/?v=085#4)
+[![工作室取景器，整束清晰显示近、中、远标记、预计清晰范围和实际光圈](media/focus.png)](https://charleskeeling65.github.io/FloraFold/?v=086#4)
 
 - **单点对焦**读取点中表面沿镜头光轴的距离。**主体追焦**记住花枝与选中的局部位置。**整束清晰**根据可见花头的测距点平衡焦面，必要时收小光圈。覆盖数字只统计取样点。
 - **动态光照**随花枝和包装变化更新遮挡与反射。取景器按焦距、光圈和物距估算虚化，模拟多边形光圈与感光颗粒。可切到基础渲染对照。
@@ -194,7 +188,7 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 作品在浏览器中处理，关闭前请保存到自己的设备。用「打开」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
 
-工作室需要 WebGL 2，按需加载花材，空瓶初始页面和目录约 7.77 MB，七束预设各需约 8.18–22.90 MB 原始文件，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
+工作室需要 WebGL 2，按需加载花材，空瓶初始页面和目录约 7.81 MB，七束预设各需约 8.22–23.02 MB 原始文件，实际传输量取决于缓存和压缩。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
 
 ## 本地运行与离线使用
 

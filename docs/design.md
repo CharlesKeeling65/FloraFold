@@ -2,17 +2,19 @@
 
 [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
 
-## 检查绑带附近的枝叶 · 0.8.6 本地试用
+## 检查绑带附近的枝叶 · 0.8.6
+
+[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#2) · [绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#4)
 
 1. 在「调整 → 花间距」选「自动轻微避让」。从花篮切换到手捧花，或选择「自选包装 → 自由卷纸」。把画面转到侧面，再稍微仰视，查看绑带上方。
 2. 慢慢倾斜一枝花，或调整花朵开放度。拖动时观察纸口，松手后观察握点周围的纸面。纸张按需在局部留出空间，蝴蝶结随绑带平移。一次撤销同时还原这次编辑和包装变化。
 3. 「仅提醒」保留手动调整。想试一次自动贴合可点「按花束展开」。已有的贴合效果随作品保留。过密时先提起提示中的花枝，或修剪低处叶片。
 
-试用版可读取旧文件。经过局部贴合的作品请另存副本并用本地版继续编辑。在线 0.8.5 会拒绝带新标记的文件。
+0.8.6 可以打开旧工程。若在两台设备间交换作品，请用 0.8.6 或更新版本读取带局部贴合标记的文件。旧版会拒绝这类文件，建议保留旧作副本。
 
-## 让花瓣和包装留出空间 · 0.8.5
+## 让花瓣和包装留出空间
 
-[空瓶试插](./?v=085&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](./?v=085&spacing=auto&guard=1&elastic=1#3) · [调整纸口](./?v=085&spacing=auto&guard=1&elastic=1#7)
+[空瓶试插](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#3) · [调整纸口](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&guard=1&elastic=1#7)
 
 在「调整 → 花间距」选择「自动轻微避让」。点加新枝会先检查邻近的花朵和枝叶。拖动时只修正手里的花枝。只想自己决定落点、角度、开放度和纸口时，选「仅提醒」。
 
@@ -22,7 +24,7 @@
 
 ## iPhone 试用与草稿
 
-在 Safari 打开[空瓶](./?v=085#blank)、[鸢尾花篮](./?v=085#2)或[开启回弹与限位的绣球](./?v=085&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
+在 Safari 打开[空瓶](https://charleskeeling65.github.io/FloraFold/?v=086#blank)、[鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=086#2)或[开启回弹与限位的绣球](https://charleskeeling65.github.io/FloraFold/?v=086&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
 
 在同一个浏览器点「新建」可以找回最近三份草稿和各自上一版。花礼寄语默认不留在本机。无痕浏览或清理站点数据可能丢失草稿，请把重要的作品另存为工程文件。旧文件的追焦花型若已失效，可在提示时选择打开修复副本，原文件会保留。
 
