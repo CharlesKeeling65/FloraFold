@@ -101,11 +101,7 @@ fs.mkdirSync(out, { recursive: true })
       'ivy-basket',
       'star-bouquet',
     ]) {
-      const image = loc(`.sample[data-start="${slug}"] img`)
-      await image.scrollIntoViewIfNeeded()
-      // The observer sets src asynchronously after the tile enters view.
-      await loc(`.sample[data-start="${slug}"] img[src]`).waitFor()
-      await image.evaluate((i) => i.decode())
+      await require('./check-cover.cjs')(p, loc(`.sample[data-start="${slug}"]`))
     }
     await p.evaluate(() => scrollTo(0, 0))
     assert.equal(await p.locator('canvas').count(), 0)
