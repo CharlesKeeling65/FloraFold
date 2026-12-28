@@ -1,6 +1,17 @@
 # FloraFold 工作室指南
 
-[首页](https://charleskeeling65.github.io/FloraFold/?v=096) · [我的作品](https://charleskeeling65.github.io/FloraFold/?v=096#works) · [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
+[首页](https://charleskeeling65.github.io/FloraFold/?v=097) · [我的作品](https://charleskeeling65.github.io/FloraFold/?v=097#works) · [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
+
+## 用一瓶花试试换叶与对焦 · 0.9.7
+
+用 iPhone 的 Safari 打开[新瓶插 20](https://charleskeeling65.github.io/FloraFold/?v=097#new-vases)，或在首页「灵感花廊」中切到「新瓶插 20」。全库有 40 个示例。新作每瓶 4 至 7 枝，都能继续修改。
+
+1. 打开[绛雨](https://charleskeeling65.github.io/FloraFold/?v=097#freckle-vase)。轻点左边的斑叶兰，确认整片叶子的轮廓高亮。叶片被挡住时，点底栏「已插」，从清单里选择。
+2. 点「更换花型」，换成星点叶兰。拖动空白处环视，比较纵纹和星点与花瓣白边的搭配。撤销一次，恢复斑叶兰。
+3. 打开「摄影」，选「主体追焦」，点百合的洋红色花瓣。往前推近，检查白色边缘与花瓣上的小斑点，拍一张。换到「整束清晰」，再拍一张。
+4. 点磁盘图标存到「我的作品」，刷新后重开，确认花材、修剪与镜头。浏览器保存在当前设备，换设备前请下载 `.flower.json`。含 B169–B228 的作品请用 0.9.7 或更新版打开。
+
+想自己搭配，从[空瓶](https://charleskeeling65.github.io/FloraFold/?v=097#blank)按名称或编号搜索[香水百合](https://charleskeeling65.github.io/FloraFold/?v=097#study-186)、[粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=097#study-196)、[薰衣草](https://charleskeeling65.github.io/FloraFold/?v=097#study-208)。新枝按整枝编辑，保留花瓣和花苞各自的自然开度。三款叶兰都是独立的单叶枝型，可以剪短叶柄。
 
 ## 冬枝与荷风 · 0.9.6
 
@@ -44,7 +55,7 @@
 
 ## 检查绑带附近的枝叶 · 0.8.6
 
-[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&guard=1&elastic=1#2) · [绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&guard=1&elastic=1#4)
+[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&guard=1&elastic=1#2) · [绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&guard=1&elastic=1#4)
 
 1. 在「调整 → 花间距」选「自动轻微避让」。从花篮切换到手捧花，或选择「自选包装 → 自由卷纸」。把画面转到侧面，再稍微仰视，查看绑带上方。
 2. 慢慢倾斜一枝花，或调整花朵开放度。拖动时观察纸口，松手后观察握点周围的纸面。纸张按需在局部留出空间，蝴蝶结随绑带平移。一次撤销同时还原这次编辑和包装变化。
@@ -54,7 +65,7 @@
 
 ## 让花瓣和包装留出空间
 
-[空瓶试插](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&guard=1&elastic=1#3) · [调整纸口](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&guard=1&elastic=1#7)
+[空瓶试插](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&guard=1&elastic=1#3) · [调整纸口](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&guard=1&elastic=1#7)
 
 在「调整 → 花间距」选择「自动轻微避让」。点加新枝会先检查邻近的花朵和枝叶。拖动时只修正手里的花枝。只想自己决定落点、角度、开放度和纸口时，选「仅提醒」。
 
@@ -64,7 +75,7 @@
 
 ## iPhone 试用与草稿
 
-在 Safari 打开[空瓶](https://charleskeeling65.github.io/FloraFold/?v=096#blank)、[鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=096#2)或[开启回弹与限位的绣球](https://charleskeeling65.github.io/FloraFold/?v=096&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
+在 Safari 打开[空瓶](https://charleskeeling65.github.io/FloraFold/?v=097#blank)、[鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=097#2)或[开启回弹与限位的绣球](https://charleskeeling65.github.io/FloraFold/?v=097&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
 
 在同一个浏览器点「新建」可以找回最近三份草稿和各自上一版。花礼寄语默认不留在本机。无痕浏览或清理站点数据可能丢失草稿，请把重要的作品另存为工程文件。旧文件的追焦花型若已失效，可在提示时选择打开修复副本，原文件会保留。
 
@@ -80,7 +91,7 @@
 
 **改一束现成的花。** 打开任一原作，在「已插花枝」里选一枝试着提起。原作保留花店构图和特制包装，可以复制已插枝或从全库添花。在「包装」里切到「自选包装」可自行搭配纸层。先保存作品，再尝试较大的改动。
 
-**从空白开始。** 完整工作室可从 108 组、169 款形态里混选。用「三枝起手」摆出一高、一低和一枝陪衬叶，或按主花、配花、叶材筛选后逐枝插入。筛选可与来源、名称或编号叠加。无结果时清除条件重新找。纸与丝带在手捧模式下可见，换成瓶插仍会保留设置。
+**从空白开始。** 完整工作室可从 148 组、229 款形态里混选。用「三枝起手」摆出一高、一低和一枝陪衬叶，或按主花、配花、叶材筛选后逐枝插入。筛选可与来源、名称或编号叠加。无结果时清除条件重新找。纸与丝带在手捧模式下可见，换成瓶插仍会保留设置。
 
 **按配方组装。** 下载[示例配方](https://raw.githubusercontent.com/CharlesKeeling65/FloraFold/main/recipes/first-three.json)，用「打开」读入 JSON。配方只需给出花材编号就能先试摆。再手动调整位置与机位，保存为作品。参考照片由制作者自行对照，网页不上传或自动识别照片。
 

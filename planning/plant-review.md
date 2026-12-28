@@ -1,10 +1,42 @@
-# 冬枝与荷风 · 0.9.6
+# 二十组新瓶插与花材细节 · 0.9.7
 
-[三组瓶插](collection.md#冬日瓶插与荷风) · [84 款枝型清单](plant-library.csv) · [建模计划](botanical-roadmap.md)
+[打开新瓶插 20](https://charleskeeling65.github.io/FloraFold/?v=097#new-vases) · [配方与枝数](collection.md#二十组新瓶插) · [B85 至 B228 清单](plant-library.csv) · [建模计划](botanical-roadmap.md)
 
-在[空瓶](../docs/studio.html#blank)按花名或编号试插。也可用 `studio.html#study-` 加十进制编号打开单枝，例如[荷花](../docs/studio.html#study-168)。同一植株的花、叶、果按用途分别保留编号。花材数量按枝型统计。
+在[空瓶](https://charleskeeling65.github.io/FloraFold/?v=097#blank)按花名或编号试插。也可用 `studio.html#study-` 加十进制编号打开单枝，例如[荷花](https://charleskeeling65.github.io/FloraFold/?v=097#study-168)。同一植株的花、叶、果按用途分别保留编号。花材数量按枝型统计。
+
+## 十四款精修
+
+先打开瓶插观察每一枝在画面里的位置，再点花名查看单枝。按编号统计，下表前四行共 11 款来自原花库，后三行是此次 60 款新枝中的 3 款。
+
+| 从哪一瓶开始 | 单枝 | 试着换个角度 |
+| --- | --- | --- |
+| [棉花与银柳](https://charleskeeling65.github.io/FloraFold/?v=097#cotton-vase) | [棉花](https://charleskeeling65.github.io/FloraFold/?v=097#study-85) | 向侧面转，看棉团之间的凹处、露在外面的纤维和裂开的褐色干壳。 |
+| [冬青果与雪松](https://charleskeeling65.github.io/FloraFold/?v=097#winter-vase) | [雪松](https://charleskeeling65.github.io/FloraFold/?v=097#study-86)、[垂枝](https://charleskeeling65.github.io/FloraFold/?v=097#study-87)、[宽展](https://charleskeeling65.github.io/FloraFold/?v=097#study-88)、[密枝](https://charleskeeling65.github.io/FloraFold/?v=097#study-89)、[干燥](https://charleskeeling65.github.io/FloraFold/?v=097#study-90)、[冬青果](https://charleskeeling65.github.io/FloraFold/?v=097#study-95) | 在瓶里先看青灰针簇和垂枝，再试换另外三款雪松。推近看红果顶端的凹点。 |
+| [荷风](https://charleskeeling65.github.io/FloraFold/?v=097#lotus) | [莲蓬](https://charleskeeling65.github.io/FloraFold/?v=097#study-104)、[荷叶](https://charleskeeling65.github.io/FloraFold/?v=097#study-167)、[荷花](https://charleskeeling65.github.io/FloraFold/?v=097#study-168) | 从斜上方看不同深浅的莲子，再顺着叶柄看分叉的侧脉。 |
+| [空瓶](https://charleskeeling65.github.io/FloraFold/?v=097#blank) | [帝王花](https://charleskeeling65.github.io/FloraFold/?v=097#study-145) | 搜 B145 加一枝。从侧面观察苞片尖端，再转到俯视看花柱。 |
+| [绛雨](https://charleskeeling65.github.io/FloraFold/?v=097#freckle-vase) | [香水百合](https://charleskeeling65.github.io/FloraFold/?v=097#study-186) | 看洋红色花瓣上的小斑点能否顺着弧面排开。 |
+| [珊瑚枝](https://charleskeeling65.github.io/FloraFold/?v=097#coral-vase) | [粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=097#study-196) | 对比宽阔外瓣和向内卷曲的七层内瓣。 |
+| [初霁](https://charleskeeling65.github.io/FloraFold/?v=097#dusk-vase) | [薰衣草](https://charleskeeling65.github.io/FloraFold/?v=097#study-208) | 沿花穗往上看下部花萼、唇形小花与顶端花苞。 |
+
+## 新增九批枝型
+
+| 批次 | 编号 | 数量 | 试插重点 |
+| --- | --- | ---: | --- |
+| H1 重瓣与管瓣 | B169–175 | 7 | [霜序](https://charleskeeling65.github.io/FloraFold/?v=097#rime-vase)的白菊垂瓣，[烟霞](https://charleskeeling65.github.io/FloraFold/?v=097#plume-vase)的紫色卷钩 |
+| H2 大丽花与花盘 | B176–183 | 8 | [绯色](https://charleskeeling65.github.io/FloraFold/?v=097#rouge-vase)的球形卷筒与宽瓣，[花径](https://charleskeeling65.github.io/FloraFold/?v=097#meadow-vase)的花盘 |
+| H3 百合与花穗 | B184–188 | 5 | [橙焰](https://charleskeeling65.github.io/FloraFold/?v=097#flame-vase)的上向花被与[素白](https://charleskeeling65.github.io/FloraFold/?v=097#altar-vase)的长筒花 |
+| I1 薄瓣与花苞 | B189–194 | 6 | [风起](https://charleskeeling65.github.io/FloraFold/?v=097#cloth-vase)的两种罂粟，[照雪](https://charleskeeling65.github.io/FloraFold/?v=097#bough-vase)的十字形白苞片 |
+| I2 芍药与山茶 | B195–199 | 5 | [胭脂](https://charleskeeling65.github.io/FloraFold/?v=097#lacquer-vase)的牡丹和芍药，[晴雪](https://charleskeeling65.github.io/FloraFold/?v=097#ember-vase)的层叠山茶 |
+| I3 杯花与小花团 | B200–206 | 7 | [紫雾](https://charleskeeling65.github.io/FloraFold/?v=097#violet-vase)的单、重瓣杯花，[贝壳粉](https://charleskeeling65.github.io/FloraFold/?v=097#shell-vase)的多头康乃馨 |
+| J1 香草与细穗 | B207–214 | 8 | [初霁](https://charleskeeling65.github.io/FloraFold/?v=097#dusk-vase)的蓝紫小壶铃，[麦秋](https://charleskeeling65.github.io/FloraFold/?v=097#sheaf-vase)的金色麦芒 |
+| J2 阔叶与木本 | B215–221 | 7 | [霜序](https://charleskeeling65.github.io/FloraFold/?v=097#rime-vase)的冬青刺缘与[粉青](https://charleskeeling65.github.io/FloraFold/?v=097#celadon-vase)的叠生圆叶 |
+| J3 线叶与斑纹 | B222–228 | 7 | [流光](https://charleskeeling65.github.io/FloraFold/?v=097#arc-vase)的长弧与纵斑，[蓝调](https://charleskeeling65.github.io/FloraFold/?v=097#indigo-vase)的剑形扇面 |
+
+搜「烟花菊」「波斯菊」「鲁斯卡司」分别对应烟火菊、大波斯菊、鲁斯叶。名称按花艺用途整理。B201 单瓣桔梗是白杯紫边的洋桔梗，B202 桔梗是蓝紫五角花。大圆叶和小圆叶按叶形区分，青瓷牡丹菊采用浅青色配色。
 
 ## 分批试插
+
+以下 84 款从 0.9.6 起提供。
 
 | 批次 | 编号 | 数量 | 看什么 |
 | --- | --- | ---: | --- |
@@ -25,13 +57,15 @@
 运行 `npm run build` 和 `npm test`。几何检查在项目根目录运行。浏览器测试需要可用的 Chrome 与 Playwright，沿用[测试指南](testing.md)的环境。
 
 ```sh
-node tools/arrangement-check.mjs --a1 --a2 --b1 --b2 --c1 --c2 --studies
+node tools/arrangement-check.mjs --a1 --a2 --b1 --b2 --c1 --c2 --studies --atelier --organs
 node tools/plant-route-check.mjs
 node tools/b1-flow.cjs --c2
 node tools/plant-mobile-check.cjs
 node tools/plant-mobile-check.cjs --dense
+node tools/plant-mobile-check.cjs --atelier
+node tools/plant-atelier-flow.cjs
 ```
 
-核对 3 组新增瓶插与 84 份单枝的几何接触报告，关注可见花叶及瓶口。再用手指从首页打开三组瓶插，调整主枝并撤销，选择主体追焦、剪短、保存、重开、导出。分别检查空瓶搜索、旧作混插和密集枝叶切换包装。自动化结果和 iPhone Safari 真机记录分开保留。
+核对 20 组新瓶插、两组冬季瓶插、《荷风》和 144 份单枝的几何接触报告，关注可见花叶及瓶口。再用手指从首页打开新瓶插，调整主枝并撤销，选择主体追焦、剪短、保存、重开、导出。分别检查空瓶搜索、旧作混插和密集枝叶切换包装。自动化结果和 iPhone Safari 真机记录分开保留。
 
-清除浏览器数据前导出作品文件。需要回退时先备份含新编号的文件，0.9.5 无法识别 B85–B168。
+清除浏览器数据前导出作品文件。需要回退时先备份含新编号的文件，0.9.6 无法识别 B169–B228，0.9.5 无法识别 B85–B168。

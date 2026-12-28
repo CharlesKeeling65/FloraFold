@@ -1,10 +1,39 @@
 # 花材、花型与花器 · D30
 
-**公开版 0.9.6**。从「新建」选择一束预设，或点「从空瓶开始」。轻量版有 6 款。要继续编辑已有轻量版作品，请先保存，再从完整工作室打开文件。
+**公开版 0.9.7**　在[花廊](https://charleskeeling65.github.io/FloraFold/?v=097)选一份构图，或点「从空瓶开始」。两处共用 148 组、229 款花材与叶材。轻量版有 6 款。要继续编辑已有轻量版作品，请先保存，再从完整工作室打开文件。
+
+## 二十组新瓶插
+
+[只看新作](https://charleskeeling65.github.io/FloraFold/?v=097#new-vases) · [从空瓶开始](https://charleskeeling65.github.io/FloraFold/?v=097#blank) · [按花材编号查找](plant-library.csv) · [单枝与精修提示](plant-review.md)
+
+这 20 份配方合计 112 枝，覆盖 B169–B228 的全部 60 款新增枝型。点作品名打开工作室。枝数按实际花枝计，多头花算一枝，表中未标数量的花材各用一枝。
+
+| 作品 | 枝数 | 用花与配叶 | 试着调一调 |
+| --- | ---: | --- | --- |
+| [风起](https://charleskeeling65.github.io/FloraFold/?v=097#cloth-vase) | 7 | 罂粟、冰岛罂粟、黑种草 × 2、狗尾草、黑种草果荚、洋甘菊 | 红罂粟留高，压低杏黄的一枝，再将两朵黑种草错开。 |
+| [霜序](https://charleskeeling65.github.io/FloraFold/?v=097#rime-vase) | 5 | 大菊瑞云殿、冬青叶 × 2、腊梅、褐色弧形枯枝 | 把枯枝转向后方，让腊梅的细枝从白菊旁伸出。 |
+| [初霁](https://charleskeeling65.github.io/FloraFold/?v=097#dusk-vase) | 7 | 银莲花、白头翁、葡萄风信子 × 2、堇菜叶、薰衣草 × 2 | 将薰衣草一前一后拉开，让银莲花留在两枝之间。 |
+| [绯色](https://charleskeeling65.github.io/FloraFold/?v=097#rouge-vase) | 6 | 大理花、球型大理花 × 2、狼尾、澳洲腊梅、尖叶尤加利 | 稍稍侧转酒红色大理花，用狼尾的弧线托住下方。 |
+| [绛雨](https://charleskeeling65.github.io/FloraFold/?v=097#freckle-vase) | 6 | 香水百合、斑叶兰、松虫草 × 2、薰衣草 × 2 | 换一片星点叶兰，与百合的白边和洋红色斑点对照。 |
+| [流光](https://charleskeeling65.github.io/FloraFold/?v=097#arc-vase) | 5 | 海芋 × 2、斑叶兰、春兰叶、伯利恒之星 | 两朵海芋之间留一道缝，春兰叶顺着瓶口往外放。 |
+| [麦秋](https://charleskeeling65.github.io/FloraFold/?v=097#sheaf-vase) | 7 | 大菊、乒乓菊 × 2、钮扣菊、麦穗 × 2、小圆叶 | 让麦芒刚好高过花头，两枝乒乓菊一高一低。 |
+| [烟霞](https://charleskeeling65.github.io/FloraFold/?v=097#plume-vase) | 5 | 烟火菊、千日红 × 2、细叶朱蕉、满天星 | 压低细叶朱蕉，用一根酒红色长线衬出烟火菊。 |
+| [粉青](https://charleskeeling65.github.io/FloraFold/?v=097#celadon-vase) | 6 | 牡丹菊、青瓷牡丹菊、姬小菊 × 2、小圆叶、尖叶尤加利 | 把浅紫色的小菊移到两颗牡丹菊之间，观察冷暖。 |
+| [杏云](https://charleskeeling65.github.io/FloraFold/?v=097#apricot-vase) | 4 | 盘型大理花、羽毛太阳、金鱼草、大海桐叶 | 试把金鱼草抬高，让宽花盘与细花穗错开。 |
+| [花径](https://charleskeeling65.github.io/FloraFold/?v=097#meadow-vase) | 6 | 大波斯菊 × 2、法国小菊、洋甘菊、狗尾草、冰岛罂粟 | 拉开前后的波斯菊，让中间的杏黄薄瓣露出来。 |
+| [橙焰](https://charleskeeling65.github.io/FloraFold/?v=097#flame-vase) | 5 | 亚洲百合、熊草、针垫花、褐色弧形枯枝、细叶朱蕉 | 熊草向一侧弯下，枯枝移到另一侧，留住针垫花的轮廓。 |
+| [素白](https://charleskeeling65.github.io/FloraFold/?v=097#altar-vase) | 4 | 百合花、伯利恒之星、叶兰、春兰叶 | 试把叶兰转到白色花苞后面，比较明暗。 |
+| [照雪](https://charleskeeling65.github.io/FloraFold/?v=097#bough-vase) | 4 | 大花四照花、星点叶兰、星辰、银莲花 | 从侧面看四照花和斑点阔叶，调整银莲花的高度。 |
+| [胭脂](https://charleskeeling65.github.io/FloraFold/?v=097#lacquer-vase) | 5 | 牡丹 × 2、芍药、鲁斯叶、银叶菊 | 把两朵深红牡丹略微转开，让奶白色芍药从侧面探出。 |
+| [珊瑚枝](https://charleskeeling65.github.io/FloraFold/?v=097#coral-vase) | 6 | 粉牡丹、半重瓣芍药、翠珠 × 3、尖叶尤加利 | 将浅蓝的翠珠稍稍压低，留出芍药的金色花心。 |
+| [晴雪](https://charleskeeling65.github.io/FloraFold/?v=097#ember-vase) | 6 | 山茶花 × 2、腊梅 × 2、山茶叶、褐色弧形枯枝 | 让花瓣的圆边与山茶叶的细锯齿靠近，拍一张特写。 |
+| [紫雾](https://charleskeeling65.github.io/FloraFold/?v=097#violet-vase) | 6 | 大洋桔梗、单瓣桔梗 × 2、卡斯比雅、松虫草、小圆叶 | 换一枝单瓣或重瓣花，比较花心的深浅。 |
+| [蓝调](https://charleskeeling65.github.io/FloraFold/?v=097#indigo-vase) | 6 | 桔梗、鸢尾叶、翠珠、葡萄风信子、伯利恒之星 × 2 | 鸢尾叶向右散开，给蓝紫色桔梗留出一块背景。 |
+| [贝壳粉](https://charleskeeling65.github.io/FloraFold/?v=097#shell-vase) | 6 | 多头康乃馨 × 2、法国小菊、大圆叶、奶白郁金香、球型大理花 | 让球型大理花靠近瓶口，向两侧展开多头康乃馨。 |
 
 ## 冬日瓶插与荷风
 
-花廊 20 个图位，空瓶和预设共用 108 组、169 款。按[新增编号和提示](plant-library.csv)试插。此前七束花在工作室内也能随时调出。
+三组作品沿用 0.9.6 的配方和机位。棉铃、松针、红果、莲房和花叶已有细节更新。
 
 | 首页入口 | 构图 | 试插动作 |
 | --- | --- | --- |
