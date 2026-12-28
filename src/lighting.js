@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { makeTransport } from './transport.js'
+import { sheetLight } from './tissue.js'
 import { rig } from './rig.js'
 import { botanicalLight, patchBotanical, transmission } from './botanical.js'
 
@@ -14,7 +15,7 @@ function write(g, values) {
   }
   a.needsUpdate = b.needsUpdate = true
 }
-export function patchStandard(m, part) {
+export function patchStandard(m, part, plantId) {
   const mat = m.material,
     g = m.geometry
   for (const k of ['frontLight', 'rearLight']) {
@@ -52,6 +53,7 @@ export function patchStandard(m, part) {
       )
     s.fragmentShader =
       fields +
+      (botanical ? '' : sheetLight) +
       'uniform float received,silky;uniform vec3 wash;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
@@ -61,12 +63,19 @@ export function patchStandard(m, part) {
       if(received>0.){
         vec3 flux=gl_FrontFacing?lightA:lightB;
         float fresnel=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+        #ifdef FLORA_CUT
+          if(cutZone<1.5){
+            vec3 reverseFlux=gl_FrontFacing?lightB:lightA;
+            float foliage=step(.5,cutZone);
+            flux=throughSheet(flux,reverseFlux,diffuseColor.rgb,.21-.1*foliage,foliage);
+          }
+        #endif
         vec3 lustre=clamp(totalSpecular,0.,.18)*(.38+silky*1.38)+flux*fresnel*(.016+silky*.08);
         outgoingLight=mix(outgoingLight,(diffuseColor.rgb*flux+lustre)*wash,received);
       }
       #include <opaque_fragment>`,
       )
-    if (botanical) patchBotanical(s, g.userData.species)
+    if (botanical) patchBotanical(s, g.userData.species, plantId)
   }
   mat.needsUpdate = true
 }

@@ -58,6 +58,13 @@ export function modelMesh(b) {
     )
   const pieces = decoded.get(b.type).filter((p) => !b.removed.includes(p.leaf))
   const geom = mergeGeometries(pieces.map((p) => p.g))
+  // Each file is ordered as head pieces, optional leaf groups, then stem.
+  // Recompute boundaries after trimming. Indices address contiguous ranges.
+  const limits = new T.Vector2()
+  for (const { leaf, g } of pieces.slice(0, -1)) {
+    if (leaf < 0) limits.x += g.attributes.position.count
+    limits.y += g.attributes.position.count
+  }
   const mat = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.68,
@@ -66,9 +73,19 @@ export function modelMesh(b) {
   })
   const soft = { value: 1 }
   mat.userData.soft = soft
+  mat.defines.FLORA_CUT = 1
   // Approximate transmission through a thin petal using the back-facing light.
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.soft = soft
+    shader.uniforms.cutLimits = { value: limits }
+    shader.vertexShader =
+      'uniform vec2 cutLimits; varying float cutZone;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+          cutZone=gl_VertexID<int(cutLimits.x)?0.:gl_VertexID<int(cutLimits.y)?1.:2.;`,
+      )
+    shader.fragmentShader = 'varying float cutZone;\n' + shader.fragmentShader
     shader.fragmentShader = 'uniform float soft;\n' + shader.fragmentShader
     // Thin silhouettes can be narrower than a pixel. Sample interpolants
     // inside each covered triangle instead of extrapolating outside the petal.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sheetLight } from '../../src/tissue.js'
 import { fitOriginal } from './rest-pose.js'
 import { unzlibSync } from 'three/addons/libs/fflate.module.js'
 import { cut, stemScale } from './arrangements.js'
@@ -118,6 +119,9 @@ function material(doc, slot) {
     oldTint: { value: new T.Vector3(1, 1, 1) },
   }
   const name = doc.stems[slot - 1]?.name
+  // On the five archived hydrangeas only the first slice is a flower.
+  // The support tubes also carry surfaceKind 1 for historical relighting.
+  t.floretEnd = { value: name?.includes('绣球') ? doc.chunks[slot].slices[0][1] : -1 }
   if (name === '奶油黄玫瑰') t.oldTint.value.set(1.58, 1.36, 1.04)
   if (name === '浅蓝蝴蝶兰') t.oldTint.value.set(0.76, 0.94, 1.23)
   if (name === '郁金香') t.oldTint.value.set(1.08, 1.1, 1)
@@ -141,6 +145,7 @@ function material(doc, slot) {
       `
     attribute vec3 frontLight,rearLight;
     attribute float surfaceKind,ambient;
+    uniform int floretEnd;
   ` +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
@@ -149,11 +154,13 @@ function material(doc, slot) {
     irradianceA=3.*frontLight*frontLight;
     irradianceB=3.*rearLight*rearLight;
     localPoint=position;
-    kind=surfaceKind;visibility=ambient;weave=uv;
+    kind=floretEnd>=0 && gl_VertexID>=floretEnd ? 0. : surfaceKind;
+    visibility=ambient;weave=uv;
   `,
       )
     shader.fragmentShader =
       varyings +
+      sheetLight +
       tex +
       `
    uniform float studioWeight,improved;
@@ -188,20 +195,41 @@ function material(doc, slot) {
      // Baked two-sided irradiance includes interreflection and light passing
      // through the calibrated thin surfaces. Highlights stay view-dependent.
      vec3 E=gl_FrontFacing?irradianceA:irradianceB;
-     bool petal=kind<1.5;
+     bool petal=kind>.5 && kind<1.5;
      bool satin=abs(kind-4.)<.2||kind>5.5;
      vec2 p=localPoint.xy+localPoint.z*vec2(.49,.73);
      vec2 fiber=dot(weave,weave)>.00001?weave*vec2(19.,4.):p*vec2(11.,1.4);
      float vein=(fiberNoise(fiber)-.5)*(1.-smoothstep(.4,2.,length(fwidth(fiber))));
      float grain=fiberNoise(p*14.)-.5;
-     float surface=1.+(petal?.118*vein+.038*grain:satin?.064*grain:.028*grain);
+     // The original Blender cuts may have irregular or missing UVs. Keep
+     // the authored pattern and lighting; avoid inventing a central vein
+     // on each small floret, on tubes or across an entire spray.
+     vec3 farE=gl_FrontFacing?irradianceB:irradianceA;
+     float thinZone=smoothstep(.31,.94,visibility);
+     float green=smoothstep(.012,.085,pigment.g-max(pigment.b,pigment.r*.87));
+     float leafMask=(abs(kind-2.)<.2 ? green : 0.);
+     float exchange=petal ? .053+.248*thinZone : .118*leafMask;
+     float surface=1.+(petal?.143*vein+.048*grain:satin?.064*grain:.028*grain);
      float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),3.);
-     vec3 diffuseBaked=pigment*E*surface;
+     float detailFade=1.-smoothstep(.04,.16,length(fwidth(p)));
+     vec3 scatter=vec3(0.);
+     if(exchange>0.){
+       E=throughSheet(E,farE,pigment,exchange,leafMask);
+       if(detailFade>0.) {
+         float pore=fiberNoise(p*vec2(21.,7.)+vec2(grain)*.27)-.5;
+         surface+=detailFade*pore*(petal?.082:.138*leafMask);
+       }
+       if(petal)surface*=.868+.164*thinZone;
+       else surface+=leafMask*(.17*vein+.11*grain);
+       scatter=sqrt(max(vec3(0.),pigment))*exchange*edge*(petal?.52:.11);
+     }
+     vec3 diffuseBaked=E*(pigment*surface+scatter);
+
      if(petal){
        // Scattering fills the darkest folds under moving directional light.
        outgoingLight+=pigment*.18*(1.-visibility);
      }
-     vec3 sheen=min(totalSpecular,vec3(.15))*(satin?1.8:.29)+E*edge*(satin?.10:petal?.021:.012);
+     vec3 sheen=min(totalSpecular,vec3(.15))*(satin?1.8:petal?.23:.29+.21*leafMask)+E*edge*(satin?.10:petal?.021:.012);
      vec3 lit=(diffuseBaked+sheen)*room;
      outgoingLight=mix(outgoingLight*surface,lit,studioWeight);
    }

@@ -96,7 +96,7 @@ export function prepare(m, doc, slot, b, part = 1, fitted = true) {
       (removed.length ? '-' + removed.join(',') : '')
   } else {
     if (g.userData.sheet) solo = g.userData.sheet
-    else patchStandard(m, part)
+    else patchStandard(m, part, b?.type)
     if (b && specimen(b.type)) {
       const slices = specimen(b.type).parts.map((p) => [
         p.normal.length / 4,
