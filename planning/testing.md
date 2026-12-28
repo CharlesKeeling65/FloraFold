@@ -1,6 +1,6 @@
 # 测试与验收
 
-> [需求矩阵](traceability.csv) 将 FR01–FR33、FR35–FR51 与 N01–N11 对应至 T01–T39、T41–T58。矩阵列出验证设计。测试是否通过按构建和设备单独记录。
+> [需求矩阵](traceability.csv) 将 FR01–FR33、FR35–FR51、FR53 与 N01–N11 对应至 T01–T39、T41–T58、T60。矩阵列出验证设计。测试是否通过按构建和设备单独记录。
 
 ## 代表任务
 
@@ -207,3 +207,30 @@ npm run test:browser
 2. `node tools/plant-atelier-flow.cjs` 在触控窗口逐一从「新瓶插 20」进入。调整首枝转角，撤销并重做，选择主体追焦、剪短 1.5 cm，再对照重开前后的工程与 PNG。在同一环境比较图像字节。另测 B176 → B178、B133 → B227、B222 → B224、B200 → B201 的原位换型和撤销。
 3. 固定两组冬季瓶插与《荷风》的机位，检查构图是否保留，再按[十四款精修](plant-review.md#十四款精修)查看花叶细节。跨设备检查轮廓、焦面及颜色，记录机型、系统、浏览器与镜头参数，不要求不同 GPU 输出完全相同的字节。
 4. 在 iPhone 的 Safari 打开[筛选直达页](https://charleskeeling65.github.io/FloraFold/?v=097#new-vases)，核对 20 张新作与「全部 40」切换。首次进入《绛雨》、前后台往返、移枝和拍照分别记录。次日从「我的作品」打开，核对命名、姿态和剪叶。触控模拟与苹果设备数据分开。
+
+<a id="t60"></a>
+
+### T60　花瓣透光和叶片细节
+
+运行环境为有 Playwright、Chrome 与可用 Vulkan 后端的 Linux。设置 CHROME_BIN 与对应驱动，保持原版和新版使用同一显卡。先执行 npm test 与 npm run build。以下命令从本地 v0.9.7 标签提取经过发布的目录，只写入空的 dist/before。已有基准时先核对，避免混入其他版本。
+
+```sh
+mkdir -p dist/before
+git archive v0.9.7 docs | tar -x -C dist/before --strip-components=1
+node tools/light-sheet.cjs
+node tools/light-photos.cjs before
+node tools/light-photos.cjs after
+node tools/light-photos.cjs repeat coral-vase freckle-vase lotus 4 1 ivy-basket study-196 study-167 study-215 study-223 study-85 study-95
+node tools/light-review.mjs
+node tools/light-check.cjs
+node tools/plant-mobile-check.cjs
+node tools/plant-mobile-check.cjs --atelier
+node tools/plant-atelier-flow.cjs
+node tools/library-flow.cjs
+node tools/studio-check.cjs
+```
+
+1. 光照交换函数在单像素 WebGL 2 目标上测试。双侧全黑时输出零，双侧等白时维持等白，薄瓣背照强于厚瓣，前后照互换时各通道和保持不变。单独检查色素过滤和上限。该实验只覆盖交换函数。
+2. 两版从相同 1380 × 920 工作区等待动态光照完成，保存作品并拍摄。比较完整 JSON、尺寸与枝数。以 12 对复拍和原 PNG 逐字节相同确认本机可重复性。跨设备仅核对参数和目视观感。
+3. 检查《珊瑚枝》的玫粉褶边、《绛雨》的百合白边与斑叶、《荷风》的叶脉分叉、《绣球与铁线莲》的浅色层次。检查干棉壳、冬青果、纸张和丝带。模拟宽度 320、390、844、1440，验证选片、拖动分割线、局部同步移动及重新编辑。Linux 配有 WebKitGTK 时可另跑 `xvfb-run -a /usr/bin/python3 tools/light-webkit.py`。
+4. 从空瓶逐枝添加、剪叶和删除，原有七束混插。逐组进入 20 组新作，转动、撤销、重做、追焦、剪短、保存和重开。iPhone 实机仍需核对逆光、连续转动下细纹闪烁、松手恢复、热量、内存和长时间使用。

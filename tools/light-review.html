@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>花瓣与叶脉 · FloraFold</title>
+    <style>
+      :root {
+        --paper: #faf9f6;
+        --ink: #1f2e29;
+        --dim: #626b66;
+        --hair: #dddfd8;
+        --tile: #edeee9;
+        --white: white;
+        --leaf: #255843;
+        --snow: white;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #141715;
+          --ink: #f1f1eb;
+          --dim: #b4bdb7;
+          --hair: #383f3b;
+          --tile: #272d29;
+          --white: #414b44;
+          --leaf: #c3e5d2;
+          --snow: #163528;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 clamp(14px, 4vw, 72px) 28px;
+        max-width: 1590px;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Noto Sans CJK SC',
+          sans-serif;
+      }
+      button,
+      select,
+      a {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        text-decoration: none;
+        padding: 0;
+        white-space: nowrap;
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 3px solid #3799fc;
+        outline-offset: 1px;
+      }
+      button:hover,
+      a:hover {
+        color: var(--leaf);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      header,
+      nav,
+      .row,
+      .picker,
+      .segments,
+      .info,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      .row,
+      .info {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--hair);
+      }
+      strong {
+        font:
+          bold 24px Georgia,
+          serif;
+        letter-spacing: -0.8px;
+      }
+      small,
+      .info,
+      #number,
+      #hint {
+        font-size: 13px;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      nav {
+        gap: 22px;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      nav a {
+        font-size: 14px;
+        line-height: 36px;
+        color: var(--dim);
+      }
+      nav a[aria-current='true'] {
+        color: var(--leaf);
+        font-weight: 700;
+        border-bottom: 2px solid;
+      }
+      h1 {
+        font-size: clamp(21px, 2vw, 31px);
+        line-height: 1.32;
+        letter-spacing: 0.01em;
+        margin: 6px 0 0;
+        font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+        font-weight: 600;
+      }
+      .row {
+        margin: 22px 0 17px;
+      }
+      .picker {
+        gap: 8px;
+      }
+      .picker button,
+      .picker label {
+        border-radius: 100px;
+        border: 1px solid var(--hair);
+        height: 42px;
+        min-width: 42px;
+        display: grid;
+        place-items: center;
+      }
+      .picker label {
+        position: relative;
+        padding: 0 16px;
+        display: flex;
+        gap: 10px;
+        white-space: nowrap;
+      }
+      .picker label:focus-within {
+        outline: 2px solid #3799fc;
+      }
+      .picker select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.7;
+      }
+      .segments {
+        gap: 0;
+        border-radius: 12px;
+        padding: 3px;
+        background: var(--tile);
+        width: fit-content;
+      }
+      .segments button {
+        min-height: 34px;
+        padding: 0 17px;
+        color: var(--dim);
+        border-radius: 9px;
+      }
+      .segments [aria-pressed='true'] {
+        color: var(--ink);
+        background: var(--white);
+        box-shadow: 0 1px 4px #101b1524;
+        font-weight: 600;
+      }
+      #tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 13px;
+      }
+      #hint {
+        margin-left: auto;
+      }
+      #stage {
+        --pct: 50%;
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        user-select: none;
+        isolation: isolate;
+        height: clamp(340px, calc(100svh - 339px), 780px);
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+        background: var(--tile);
+        border-radius: 15px;
+      }
+      img {
+        display: block;
+        max-width: none;
+        position: absolute;
+        pointer-events: none;
+        left: 0;
+        top: 0;
+      }
+      #stage[data-zoom='true'] figure {
+        touch-action: none;
+        cursor: grab;
+      }
+      #stage[data-zoom='true'] figure:active {
+        cursor: grabbing;
+      }
+      #stage[data-view='wipe'] {
+        grid-template-columns: 1fr;
+      }
+      #stage[data-view='wipe'] #right {
+        position: absolute;
+        inset: 0;
+        clip-path: inset(0 0 0 var(--pct));
+      }
+      .badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        pointer-events: none;
+        font-size: 13px;
+        font-weight: 550;
+        padding: 6px 12px;
+        border-radius: 100px;
+        background: #fffef3ed;
+        color: #2e3934;
+        box-shadow: 0 1px 7px #1422171a;
+      }
+      .badge.new {
+        left: auto;
+        right: 16px;
+        color: white;
+        background: #143e31ec;
+      }
+      #stage:not([data-view='wipe']) #split {
+        display: none;
+      }
+      #split {
+        position: absolute;
+        width: 2px;
+        left: var(--pct);
+        inset-block: 0;
+        background: white;
+        box-shadow: 0 0 4px #0003;
+        pointer-events: none;
+      }
+      #split span {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        left: 1px;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 100%;
+        display: grid;
+        place-items: center;
+        background: #ffffffef;
+        color: #143e31;
+        box-shadow: 0 2px 12px #112d2724;
+      }
+      #split svg {
+        width: 24px;
+        height: 24px;
+      }
+      #slider {
+        pointer-events: auto;
+        cursor: ew-resize;
+        touch-action: none;
+        position: absolute;
+        width: 44px;
+        top: 0;
+        bottom: 0;
+        left: -21px;
+      }
+      #slider:focus-visible {
+        outline-offset: -6px;
+      }
+      .info {
+        margin: 13px 0 0;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .actions {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .actions a {
+        font-size: 14px;
+        line-height: 40px;
+        color: var(--leaf);
+      }
+      a.primary {
+        background: var(--leaf);
+        color: var(--snow);
+        padding: 0 18px;
+        border-radius: 50px;
+        font-weight: 600;
+      }
+      footer {
+        border-top: 1px solid var(--hair);
+        margin-top: 15px;
+        padding: 13px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      #status {
+        margin: 0;
+        color: var(--leaf);
+      }
+      @media (max-width: 960px) {
+        header {
+          align-items: baseline;
+          flex-wrap: wrap;
+          gap: 4px 12px;
+          padding: 11px 0 0;
+        }
+        nav {
+          width: 100%;
+          gap: 20px;
+        }
+        #hint {
+          display: none;
+        }
+        .segments:last-child {
+          margin-left: auto;
+        }
+        .row {
+          margin: 16px 0;
+        }
+        .info {
+          gap: 7px;
+        }
+        .actions {
+          gap: 14px;
+        }
+      }
+      @media (max-width: 675px) {
+        header > small {
+          font-size: 12px;
+        }
+        strong {
+          font-size: 21px;
+        }
+        .row {
+          align-items: flex-start;
+          gap: 6px;
+          position: relative;
+          display: block;
+          margin: 15px 0 12px;
+        }
+        .picker {
+          position: absolute;
+          right: 0;
+          top: -8px;
+          gap: 4px;
+        }
+        .picker button,
+        .picker label {
+          min-width: 39px;
+          height: 39px;
+          border: none;
+        }
+        .picker label {
+          padding: 0 6px;
+          gap: 4px;
+        }
+        .picker button {
+          background: var(--tile);
+        }
+        #number {
+          line-height: 24px;
+        }
+        h1 {
+          font-size: clamp(17px, 5.4vw, 24px);
+          margin-top: 11px;
+        }
+        #tools {
+          gap: 5px;
+          margin-bottom: 10px;
+          justify-content: space-between;
+        }
+        .segments {
+          font-size: 13px;
+        }
+        .segments button {
+          padding: 0 clamp(5px, 2.05vw, 14px);
+          min-height: 38px;
+        }
+        #stage {
+          gap: 5px;
+          height: clamp(290px, 52svh, 110vw);
+        }
+        #stage[data-view='pair'] {
+          height: clamp(185px, 53vw, 334px);
+        }
+        figure {
+          border-radius: 12px;
+        }
+        .badge {
+          font-size: 11px;
+          top: 9px;
+          left: 8px;
+          padding: 4px 8px;
+        }
+        .badge.new {
+          right: 8px;
+        }
+        .info {
+          font-size: 12px;
+        }
+        .actions a {
+          font-size: 13px;
+        }
+        a.primary {
+          padding: 0 14px;
+        }
+        footer {
+          gap: 10px;
+        }
+        footer small {
+          width: 100%;
+        }
+      }
+      @media (max-width: 371px) {
+        .segments button {
+          padding: 0 5px;
+          font-size: 12px;
+        }
+        .picker label {
+          font-size: 12px;
+        }
+        .actions {
+          gap: 8px;
+        }
+        nav {
+          gap: 15px;
+        }
+        #number {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>FloraFold</strong><small>花瓣与叶脉　/　同机位对照</small>
+      <nav aria-label="推荐作品">
+        <a href="#coral-vase">珊瑚枝</a><a href="#freckle-vase">绛雨</a
+        ><a href="#lotus">荷风</a><a href="#4">绣球与铁线莲</a
+        ><a href="#study-196">粉牡丹</a><a href="#study-167">荷叶</a
+        ><a href="#study-215">冬青叶</a>
+      </nav>
+    </header>
+    <main>
+      <div class="row">
+        <div aria-live="polite">
+          <div id="number"></div>
+          <h1></h1>
+        </div>
+        <div class="picker">
+          <button id="prev" aria-label="上一张">
+            <svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7" /></svg>
+          </button>
+          <label
+            >全部作品<svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" /></svg
+            ><select aria-label="选择对照作品"></select
+          ></label>
+          <button id="next" aria-label="下一张">
+            <svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="tools">
+        <div class="segments" id="regions" role="group" aria-label="查看区域">
+          <button>全景</button><button></button><button></button>
+        </div>
+        <span id="hint"></span>
+        <div class="segments" id="mode" role="group" aria-label="对照方式">
+          <button data-mode="pair">并排</button
+          ><button data-mode="wipe">滑动</button>
+        </div>
+      </div>
+      <div id="stage">
+        <figure><img draggable="false" alt="优化前" /></figure>
+        <figure id="right"><img draggable="false" alt="优化后" /></figure>
+        <div class="badge">优化前 · 0.9.7</div>
+        <div class="badge new">优化后 · 本机</div>
+        <div id="split">
+          <span
+            ><svg viewBox="0 0 24 24">
+              <path d="M8 7l-5 5 5 5m8-10 5 5-5 5" /></svg
+          ></span>
+          <div
+            id="slider"
+            role="slider"
+            aria-label="左右拖动分割线"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            tabindex="0"
+          ></div>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="info">
+        <span id="camera"></span>
+        <div class="actions">
+          <a id="recipe" download>保存配方</a>
+          <a id="base" target="_blank" rel="noopener">用原版试插 ↗</a>
+          <a id="trial" target="_blank" rel="noopener" class="primary"
+            >用新版试插 ↗</a
+          >
+        </div>
+      </div>
+      <footer>
+        <a id="old" target="_blank" rel="noopener">优化前原图 ↗</a
+        ><a id="fresh" target="_blank" rel="noopener">优化后原图 ↗</a
+        ><small id="size"></small
+        ><small
+          >两张成片使用同一份配方、光源与相机参数。局部可拖动，双击还原。</small
+        >
+      </footer>
+    </main>
+    <script>
+      const rows = EMBEDDED_PHOTOS
+      const $ = (s) => document.querySelector(s)
+      const stage = $('#stage'),
+        slider = $('#slider'),
+        picker = $('select')
+      const frames = [...document.images],
+        buttons = [...document.querySelectorAll('#regions button')]
+      const clamp = (x, a, b) => Math.min(Math.max(x, a), b)
+      let row,
+        area = 1,
+        x,
+        y,
+        iw,
+        ih,
+        grab,
+        split = 50
+      let mode = matchMedia('(max-width:675px)').matches ? 'wipe' : 'pair'
+      for (const [i, r] of rows.entries()) {
+        if (i === 0 || i === 20 || i === 40) {
+          const group = document.createElement('optgroup')
+          group.label = i === 0 ? '经典花艺' : i === 20 ? '新瓶插' : '单枝特写'
+          picker.append(group)
+        }
+        picker.lastChild.append(new Option(r.title, r.key))
+      }
+      function paint() {
+        const figure = $('figure')
+        const w = figure.clientWidth,
+          h = figure.clientHeight
+        const scale = area
+          ? Math.max(w / row.width, h / row.height) *
+            (row.width === 1200 ? 2.35 : 2.65)
+          : Math.min(w / row.width, h / row.height)
+        iw = row.width * scale
+        ih = row.height * scale
+        if (area) {
+          x = clamp(x, w / iw / 2, 1 - w / iw / 2)
+          y = clamp(y, h / ih / 2, 1 - h / ih / 2)
+        }
+        for (const img of frames) {
+          img.style.width = iw + 'px'
+          img.style.height = ih + 'px'
+          img.style.transform = `translate(${w / 2 - x * iw}px,${h / 2 - y * ih}px)`
+        }
+      }
+      function view(i) {
+        area = i
+        stage.dataset.zoom = !!area
+        x = area ? row.focus[area * 3 - 2] / 100 : 0.5
+        y = area ? row.focus[area * 3 - 1] / 100 : 0.5
+        buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
+        $('#hint').textContent = area
+          ? '拖动局部，两侧同步移动'
+          : '点击花材名称查看局部'
+        paint()
+      }
+      function wipe(n) {
+        split = clamp(n, 0, 100)
+        stage.style.setProperty('--pct', split + '%')
+        slider.setAttribute('aria-valuenow', Math.round(split))
+      }
+      function layout(m) {
+        stage.dataset.view = mode = m
+        for (const b of document.querySelectorAll('[data-mode]'))
+          b.setAttribute('aria-pressed', b.dataset.mode === mode)
+        wipe(50)
+        paint()
+      }
+      function show() {
+        row =
+          rows.find((r) => r.key === location.hash.slice(1)) ||
+          rows.find((r) => r.key === 'coral-vase')
+        const { key, title, focus, count, width, height, kind, camera } = row
+        for (const a of document.querySelectorAll('nav a'))
+          a.setAttribute('aria-current', a.hash === '#' + key)
+        $('h1').textContent = title
+        $('#number').textContent =
+          `${kind} · ${count} 枝　${String(rows.indexOf(row) + 1).padStart(2, '0')} / ${rows.length}`
+        picker.value = key
+        buttons[1].textContent = focus[0]
+        buttons[2].textContent = focus[3]
+        $('#recipe').href = 'recipes/' + key + '.flower.json'
+        $('#camera').textContent = camera
+        $('#size').textContent = `PNG　${width} × ${height}`
+        $('#base').href = 'before/studio.html#' + key
+        $('#trial').href = 'after/studio.html#' + key
+        $('#status').textContent = ''
+        for (const [i, path] of ['before', 'after'].entries()) {
+          const file = 'plates/' + path + '/' + key + '.png'
+          frames[i].alt = title + (i ? '优化后' : '优化前')
+          frames[i].onerror = () =>
+            ($('#status').textContent =
+              '原图加载失败，请重新打开完整的对照目录。')
+          frames[i].src = file
+          $(i ? '#fresh' : '#old').href = file
+        }
+        view(area)
+        layout(mode)
+      }
+      function step(n) {
+        location.hash =
+          rows[(rows.indexOf(row) + n + rows.length) % rows.length].key
+      }
+      $('#prev').onclick = () => step(-1)
+      $('#next').onclick = () => step(1)
+      picker.onchange = () => (location.hash = picker.value)
+      buttons.forEach((b, j) => (b.onclick = () => view(j)))
+      for (const b of document.querySelectorAll('[data-mode]'))
+        b.onclick = () => layout(b.dataset.mode)
+      stage.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return
+        const line = e.target === slider
+        if (!line && !area) return
+        stage.setPointerCapture(e.pointerId)
+        grab = { id: e.pointerId, line, x, y, cx: e.clientX, cy: e.clientY }
+      }
+      stage.onpointermove = (e) => {
+        if (e.pointerId !== grab?.id) return
+        if (grab.line)
+          return wipe(
+            (100 * (e.clientX - stage.getBoundingClientRect().left)) /
+              stage.clientWidth,
+          )
+        x = grab.x + (grab.cx - e.clientX) / iw
+        y = grab.y + (grab.cy - e.clientY) / ih
+        paint()
+      }
+      stage.onlostpointercapture = () => (grab = null)
+      stage.ondblclick = () => view(area ? 0 : 1)
+      addEventListener('keydown', (e) => {
+        if (e.target === picker || e.altKey || e.ctrlKey || e.metaKey) return
+        const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+        if (!dir) return
+        e.preventDefault()
+        if (e.target === slider) wipe(split + dir * 5)
+        else step(dir)
+      })
+      addEventListener('hashchange', show)
+      show()
+      new ResizeObserver(paint).observe($('figure'))
+    </script>
+  </body>
+</html>
