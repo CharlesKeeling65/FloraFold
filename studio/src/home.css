@@ -791,3 +791,10 @@ form button.primary {
     transition: none !important;
   }
 }
+.sample-tabs {
+  width: fit-content;
+  margin: -4px 0 20px;
+}
+.sample-tabs button {
+  min-height: 44px;
+}

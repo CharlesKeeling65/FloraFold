@@ -97,14 +97,35 @@ function winterberry(b) {
         }
         if (!q) continue
         stalk(s, root, q, 0.05, 0.041, '#563322', '#7b4830', V(), 5, 2)
-        const tone = gradient('#b1150e', '#eb3316', noise(seed + i * 7))
+        const tone = gradient('#a3131b', '#e53b1e', noise(seed + i * 7))
+        const peak = (seed + i * 7.22) * gold
         fruit(s, q, d, radius, '#660f0c', tone, {
           phase: i + k + j,
-          shape: 0.988,
+          shape: 0.962 + 0.041 * noise(peak),
+          ribs: 0.029,
+          dimple: 0.061,
+          scar: 0.146,
           sepals: 4,
-          green: '#60422a',
-          n: 21,
-          m: 15,
+          green: '#4d3323',
+          n: 26,
+          m: 19,
+          skin(col, a, t, w) {
+            const glow = 0.5 + 0.5 * cos(a + peak + 0.25 * sin(5 * t + 2 * a))
+            const flecks =
+              0.5 + 0.5 * cos(a * 11 + peak + sin(31 * t)) * sin(44 * t + peak)
+            const c = gradient(
+              col,
+              '#ec7322',
+              0.195 * glow * w * (1 - t) + 0.121 * flecks ** 5,
+            )
+            return gradient(
+              c,
+              '#582315',
+              0.227 * t ** 15 +
+                0.14 * (1 - glow) ** 3 * w +
+                0.105 * (1 - flecks) ** 6,
+            )
+          },
         })
       }
     }

@@ -72,6 +72,12 @@ fs.mkdirSync(out, { recursive: true })
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
     for (const slug of [
+      'cloth-vase',
+      'rime-vase',
+      'dusk-vase',
+      'rouge-vase',
+      'freckle-vase',
+      'arc-vase',
       'cotton-vase',
       'winter-vase',
       'lotus',

@@ -9,7 +9,6 @@ import {
   oval,
   sliver,
   gradient,
-  blend,
   noise,
   bell,
   sin,
@@ -24,7 +23,7 @@ import { cedar } from './plant-conifers.js'
 function lint(s, f, a, h, r, k, i) {
   const tilt = f.ray(a, 0.49 + 0.14 * noise(i), 0.89)
   const l = frame(f.point(a, r * 0.45, h * 0.94), tilt, a)
-  const dark = gradient('#957659', '#cebb98', noise(k))
+  const dark = gradient('#80644e', '#c5ab82', noise(k))
   const light = gradient('#fffef6', '#f6f2ea', noise(k))
   // Three scales of crimp: the broad lobes, puckered folds and stray fibres.
   const sample = (u, t) => {
@@ -44,15 +43,16 @@ function lint(s, f, a, h, r, k, i) {
       h * (0.95 * end * w + 0.02 * ridge),
       r * 0.552 * z * w,
     )
-    const c = blend(
+    const c = gradient(
       dark,
       light,
-      clamp(0.27 + 1.72 * t + 0.036 * ridge),
-    ).multiplyScalar(0.947 + 0.031 * groove + 0.024 * fuzz + 0.019 * ridge)
+      clamp(0.23 + 1.56 * t + 0.045 * ridge - 0.075 * groove),
+      0.941 + 0.055 * groove + 0.029 * fuzz + 0.031 * ridge,
+    )
     return [p, c, 0.87 - 0.3 * t]
   }
-  s.patch(34, 23, sample, 1, 'dome')
-  for (let j = 0; j < 147; j++) {
+  s.patch(40, 26, sample, 1, 'dome')
+  for (let j = 0; j < 192; j++) {
     const seed = 310 * i + j + 19
     const u = noise(seed),
       t = 0.32 + 0.57 * noise(seed + 981)
@@ -67,10 +67,10 @@ function lint(s, f, a, h, r, k, i) {
       p.clone().addScaledVector(normal, -0.071),
       q.clone().addScaledVector(normal, -0.052),
       normal.clone().cross(q.clone().sub(p)).normalize(),
-      0.008 + 0.009 * noise(seed + 666),
+      0.005 + 0.008 * noise(seed + 666),
       c,
       light,
-      normal.multiplyScalar(0.089 + 0.09 * noise(seed + 543)),
+      normal.multiplyScalar(0.087 + 0.119 * noise(seed + 543)),
       1,
       3,
       0.12,
@@ -79,32 +79,50 @@ function lint(s, f, a, h, r, k, i) {
   }
 }
 function valve(s, f, a, k, r, n) {
-  const curl = 0.1 + 0.15 * noise(k)
+  const curl = 0.11 + 0.17 * noise(k)
   s.patch(
-    20,
-    17,
+    23,
+    21,
     (u, t) => {
       const x = u * 2 - 1,
         y = abs(x)
       const wave = sin(t * 9 + k + 2 * x)
       const rib = (1 - y) ** 12
-      const span = 0.44 + 0.31 * bell(t) ** 0.86 - 0.43 * t ** 1.5
+      const tears = 0.028 * sin(37 * t + 2 * x + k) + 0.018 * sin(63 * t + k)
+      const span =
+        0.415 +
+        0.324 * bell(t) ** 0.79 -
+        0.405 * t ** 1.47 +
+        tears * bell(t) * y ** 3
       const phi = a + (PI / n) * span * x + 0.09 * wave * t
       const w = 0.883 * bell(t * 0.62) ** 0.95 + curl * t ** 3 + 0.015 * t
       const vein = sin(22 * x + 0.7 * sin(t * 5 + k) + 4 * t)
       const p = f.point(
         phi,
-        r * (0.092 + w + 0.065 * rib + 0.018 * vein - 0.124 * y ** 1.7),
+        r *
+          (0.092 +
+            w +
+            0.09 * rib +
+            0.023 * vein -
+            0.097 * y ** 1.7 +
+            0.053 * cos(7 * x + k) * t ** 4),
         r *
           (-0.04 +
             0.975 * t +
-            0.057 * wave * y ** 2 +
+            0.053 * wave * y ** 2 -
+            0.083 * t ** 6 * y +
             noise(k + 124) * 0.27 * t * t),
       )
       const c = gradient(
         '#412421',
-        '#926143',
-        0.12 + 0.41 * t + 0.14 * vein + 0.17 * y + 0.2 * rib + 0.08 * wave,
+        '#ae794b',
+        0.045 +
+          0.32 * t +
+          0.19 * vein +
+          0.14 * y +
+          0.21 * rib +
+          0.1 * wave +
+          0.17 * t ** 7,
       )
       return [p, c, 0.78 - 0.31 * t]
     },

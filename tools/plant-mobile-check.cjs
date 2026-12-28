@@ -4,7 +4,8 @@ const { chromium } = require('playwright')
 const { pathToFileURL } = require('node:url')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const mixed = process.argv.includes('--mixed')
+const atelier = process.argv.includes('--atelier')
+const mixed = atelier || process.argv.includes('--mixed')
 const dense = process.argv.includes('--dense')
 const input =
   process.argv.slice(2).find((a) => !a.startsWith('--')) ||
@@ -13,7 +14,7 @@ const standalone = input.endsWith('FloraFold.html')
 const dir =
   'dist/nursery-touch/' +
   (standalone ? 'offline/' : '') +
-  (dense ? 'dense/' : mixed ? 'mixed/' : '')
+  (dense ? 'dense/' : atelier ? 'atelier/' : mixed ? 'mixed/' : '')
 fs.mkdirSync(dir, { recursive: true })
 const origin = new URL(input)
 assert(origin.protocol === 'file:' || origin.hostname === '127.0.0.1')
@@ -324,7 +325,11 @@ assert(origin.protocol === 'file:' || origin.hostname === '127.0.0.1')
     }
     for (const [i, n] of [1, 2, 3, 4, 5, 6, 7].entries()) {
       const d = newPlants.find(
-        (d) => d.type === [85, 168, 91, 86, 155, 149, 166][i],
+        (d) =>
+          d.type ===
+          (atelier
+            ? [187, 224, 207, 204, 176, 226, 200]
+            : [85, 168, 91, 86, 155, 149, 166])[i],
       )
       await p.goto(input + '?mix=' + n + '#' + n)
       const size = [22, 25, 10, 7, 15, 25, 17][i]

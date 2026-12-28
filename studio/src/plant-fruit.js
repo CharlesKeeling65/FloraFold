@@ -14,6 +14,7 @@ import {
 // away from the supporting twig even when the fruit hangs upside down.
 export function fruit(s, root, axis, r, base, tip, options = {}) {
   const {
+    skin,
     shape = 0.98,
     scar = 0.113,
     phase = 0,
@@ -50,7 +51,11 @@ export function fruit(s, root, axis, r, base, tip, options = {}) {
         0.115 + 0.59 * w + 0.22 * t + 0.1 * sin(a + phase) * w,
         0.88 + 0.092 * t + 0.063 * w + 0.028 * sin(a * 5 + 4 * t + phase),
       )
-      return [l.point(a, wr, h * (y - dent)), col, 0.98]
+      return [
+        l.point(a, wr, h * (y - dent)),
+        skin ? skin(col, a, t, w) : col,
+        0.98,
+      ]
     },
     4,
     true,

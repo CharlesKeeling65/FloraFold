@@ -2,6 +2,7 @@
 // Measures shared line length, not a count of visible defects. Independent
 // stems and panels only. Piping sewn to ribbon, each individual flower's
 // own parts and the intended insertion into foam are not clearance failures.
+import { atelierDesign, atelierKeys } from '../studio/src/atelier-designs.js'
 import { winterDesign } from '../studio/src/winter-designs.js'
 import { c1Design } from '../studio/src/c1-designs.js'
 import { b2Design } from '../studio/src/b2-designs.js'
@@ -157,6 +158,7 @@ function measure(n, wrapped) {
   const doc = layout(n)
   const p =
     wrapped ??
+    atelierDesign(n) ??
     winterDesign(n) ??
     c1Design(n) ??
     b2Design(n) ??
@@ -223,6 +225,137 @@ function measure(n, wrapped) {
     ),
   }
 }
+// A single-stem study can look clear in a vase while a bract or leaflet
+// cuts through the flowers of its own spray. Test those actual triangles.
+// Calyx contacts, attached petioles and overlapping floral ranks are not
+// a leaf/flower collision. This check is for B169 onward in their rest pose.
+if (process.argv.includes('--organs')) {
+  const { newPlants } = await import('../studio/src/plant-list.js')
+  const { grow } = await import('../studio/src/varieties.js')
+  let bladePairs = 0,
+    plants = 0,
+    pairs = 0
+  for (const def of newPlants.filter((d) => d.type >= 169)) {
+    const mesh = grow({ type: def.type })
+    const g = mesh.geometry,
+      idx = g.index.array
+    const kind = (i) => g.attributes.organ.getX(i)
+    const tag = (i) => ['', 'petal', 'leaf', 'stem', 'centre', 'bract'][kind(i)]
+    function group(types) {
+      const selected = idx.filter((i) => types.includes(kind(i)))
+      if (!selected.length) return null
+      if (selected.length % 3)
+        throw Error('Inconsistent organ topology ' + def.code)
+      return meshData(
+        {
+          geometry: {
+            index: { array: selected, count: selected.length },
+            attributes: g.attributes,
+          },
+          matrixWorld: mesh.matrixWorld,
+        },
+        tag,
+      )
+    }
+    const foliage = group([2]),
+      bloom = group([1, 4])
+    if (foliage && bloom) {
+      pairs++
+      const cm = {}
+      audit(foliage, bloom, cm, -Infinity)
+      if (Object.keys(cm).length) {
+        console.log(JSON.stringify({ code: def.code, cm }))
+        if (!process.argv.includes('--report')) process.exitCode = 1
+      }
+    }
+    // A trim group may contain several surfaces. In particular a pair of
+    // bear-grass blades can cross even when all trim groups clear each
+    // other. Partition the actual mesh by shared indices, never by stem
+    // number, triangle count or an assumed tessellation.
+    const bladeCount = {
+      219: 26,
+      221: 31,
+      222: 1,
+      223: 1,
+      224: 1,
+      225: 5,
+      226: 13,
+      227: 7,
+      228: 4,
+    }[def.type]
+    if (bladeCount) {
+      const parent = Int32Array.from(
+        { length: g.attributes.position.count },
+        (_, i) => i,
+      )
+      function root(i) {
+        while (i !== parent[i]) {
+          parent[i] = parent[parent[i]]
+          i = parent[i]
+        }
+        return i
+      }
+      const leaves = []
+      for (let i = 0; i < idx.length; i += 3) {
+        const a = idx[i],
+          b = idx[i + 1],
+          c = idx[i + 2]
+        if (kind(a) !== 2) continue
+        if (kind(b) !== 2 || kind(c) !== 2)
+          throw Error('Mixed blade triangle ' + def.code)
+        parent[root(b)] = root(a)
+        parent[root(c)] = root(a)
+        leaves.push(a, b, c)
+      }
+      const parts = new Map()
+      for (const i of leaves) {
+        const r = root(i)
+        if (!parts.has(r)) parts.set(r, [])
+        parts.get(r).push(i)
+      }
+      if (parts.size !== bladeCount)
+        throw Error(
+          def.code +
+            ' has ' +
+            parts.size +
+            ' separate blades, expected ' +
+            bladeCount,
+        )
+      const data = []
+      for (const indices of parts.values()) {
+        const sheet = meshData(
+          {
+            geometry: {
+              index: {
+                array: Uint16Array.from(indices),
+                count: indices.length,
+              },
+              attributes: g.attributes,
+            },
+            matrixWorld: mesh.matrixWorld,
+          },
+          tag,
+        )
+        for (const [i, other] of data.entries()) {
+          const cm = {}
+          audit(sheet, other, cm, -Infinity)
+          bladePairs++
+          if (Object.keys(cm).length) {
+            console.log(
+              JSON.stringify({ code: def.code, blades: [i, data.length], cm }),
+            )
+            if (!process.argv.includes('--report')) process.exitCode = 1
+          }
+        }
+        data.push(sheet)
+      }
+    }
+    plants++
+    mesh.material.dispose()
+    g.dispose()
+  }
+  console.log(JSON.stringify({ plants, pairs, bladePairs }))
+}
 const samples = [1, 2, 3, 4, 5, 6, 7]
 if (process.argv.includes('--a1'))
   samples.push('ivy-before', 'ivy-basket', 'star-before', 'star-bouquet')
@@ -241,7 +374,9 @@ if (process.argv.includes('--b1')) samples.push('sun-trio', 'bell-trio')
 if (process.argv.includes('--b2'))
   samples.push('carnation-trio', 'lisianthus-trio')
 if (process.argv.includes('--c1')) samples.push('calla-vase', 'bird-vase')
-if (process.argv.includes('--c2')) samples.push('cotton-vase', 'winter-vase', 'lotus')
+if (process.argv.includes('--c2'))
+  samples.push('cotton-vase', 'winter-vase', 'lotus')
+if (process.argv.includes('--atelier')) samples.push(...atelierKeys)
 if (process.argv.includes('--studies')) {
   const { newPlants } = await import('../studio/src/plant-list.js')
   for (const { type } of newPlants) samples.push('study-' + type)
@@ -255,6 +390,7 @@ for (const n of samples) {
     n === 'cotton-vase' ||
     n === 'winter-vase' ||
     n === 'lotus' ||
+    atelierKeys.includes(n) ||
     String(n).startsWith('study-')
   if (
     !process.argv.includes('--report') &&

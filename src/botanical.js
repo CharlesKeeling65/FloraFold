@@ -87,11 +87,11 @@ const detail = `
   }else if(abs(tissue.z-4.)<.5 && ((species>=95. && species<=100. && species!=97.) || species==115.)){
     // Waxy fresh skins have a different, smaller highlight than cotton,
     // dried seeds or the silvery felt of a willow catkin.
-    float wax=species==100. ? .44 : .27;
+    float wax=species==100. ? .44 : (species==95. ? .37 : .27);
     diffuseColor.rgb *= .986+.081*marbling.y+.04*pores.b;
     relief = .0011*pores.r+.0018*marbling.g;
     roughnessFactor = wax+.05*thin;
-    sheen=.95;
+    sheen=species==95. ? .76 : .95;
   }else if(petal){
     // Longitudinal fibres diverge as a petal opens. Keep the veins fine,
     // and let the larger colour gradients authored on the mesh show through.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { leafIds } from '../src/arrangements.js'
-import { canBloom } from '../src/custom.js'
+import { canBloom, changeForm, groups } from '../src/custom.js'
 import { newPlants, packs } from '../src/plant-list.js'
 import { frames } from '../src/plant-frames.js'
 import { winterDesign } from '../src/winter-designs.js'
@@ -22,8 +22,8 @@ const table = readFileSync(
   .slice(1)
   .map((line) => line.split(','))
 
-test('C2–G1 register and stable codes agree with filters, aliases and saved works', () => {
-  assert.equal(table.length, 84)
+test('Botanical register and stable codes agree with filters, aliases and saved works', () => {
+  assert.equal(table.length, 144)
   assert.equal(newPlants.length, table.length)
   assert.equal(frames.length, table.length)
   assert.equal(new Set(newPlants.map((x) => x.slug)).size, newPlants.length)
@@ -83,7 +83,7 @@ test('C2–G1 register and stable codes agree with filters, aliases and saved wo
   }
   for (const invalid of [
     'study-84',
-    'study-169',
+    'study-229',
     'study-85!',
     'constructor',
     'toString',
@@ -160,5 +160,33 @@ test('winter and lotus vases preserve their recipes and do not share edits with 
     scene.stems.at(-1).removed.push(1)
     scene.camera.lens = 24
     assert.deepEqual(winterDesign(key), initial)
+  }
+})
+
+test('grouped foliage swaps retain pose, cuts and only compatible pruning', () => {
+  const leafTypes = groups(shelfTypes(0, 0, 'leaf', ''))
+  for (const [key, types] of [
+    ['朱蕉', [133, 227]],
+    ['圆叶', [217, 218]],
+    ['叶兰', [222, 223, 224]],
+  ]) {
+    assert.deepEqual(leafTypes.get(key), types)
+    const p = winterDesign('study-' + types.at(-1))
+    const b = p.stems[0]
+    b.cut = 3.7
+    b.tilt = 19.5
+    b.az = 17
+    b.spin = 64
+    b.removed = leafIds(b.type, 0).filter((i) => i % 2 === 0)
+    for (const type of [...types, ...types.toReversed()]) {
+      const expected = {
+        ...b,
+        type,
+        removed: b.removed.filter((id) => leafIds(type, 0).includes(id)),
+      }
+      changeForm(p, b, type)
+      assert.deepEqual(b, expected)
+      assert.deepEqual(openProject(JSON.parse(JSON.stringify(p))), p)
+    }
   }
 })

@@ -77,6 +77,11 @@ function lotusLeaf(b) {
       0.029 * sin(8 * side - 2 * r) * r
     const ridge = (0.5 + 0.5 * cos(a * ribs)) ** 4
     const sector = a * ribs
+    // Continuous side veins fork from each primary vein, fading near the rim.
+    const arc = Math.acos(clamp((cos(sector) + 1) / 2) * 2 - 1)
+    const twig =
+      (0.5 + 0.5 * cos(45 * r - 1.283 * arc + 0.83 * sin(6 * side + 9 * r))) **
+      8
     const splits = 0.5 + 0.5 * cos(2 * sector + 1.17 * sin(13 * r + 11 * a))
     const fold = sin(6 * side + 0.71 * r) + 0.373 * sin(11 * side + 0.821)
     const flare = sin(15 * side + 3 * r) + 0.394 * sin(27 * side - 0.321)
@@ -92,10 +97,12 @@ function lotusLeaf(b) {
       0.622 * r ** 3 +
       (1.303 * sin(2 * side + 0.513) + 0.819 * fold) * r ** 2.161 +
       (0.509 * flare + 0.171 * ridge) * r ** 6 -
-      0.122 * ridge * bell(r) ** 0.722
+      0.122 * ridge * bell(r) ** 0.722 -
+      0.026 * twig * bell(r)
     const q = f.at(w * cos(angle), h, w * 0.924 * sin(angle))
     const mid = (0.5 + 0.5 * cos(sector)) ** 29
-    const vein = ridge * 0.331 + mid * 0.576 + 0.168 * splits ** 9
+    const vein =
+      ridge * 0.338 + mid * 0.608 + 0.128 * splits ** 9 + 0.285 * twig * bell(r)
     const net =
       0.5 + 0.5 * cos(87 * r - 3.304 * cos(sector) - 0.584 * sin(3 * sector))
     const flesh = gradient(
@@ -114,12 +121,12 @@ function lotusLeaf(b) {
       dust,
       0.09 +
         0.796 * exp(-((r / 0.092) ** 2)) +
-        0.182 * vein * (1 - 0.372 * r) +
+        0.244 * vein * (1 - 0.372 * r) +
         0.167 * r ** 11,
     )
     return [q, tint, 0.879 - 0.154 * r]
   }
-  s.patch(336, 89, (u, t) => blade(TAU * u, t), 2, true)
+  s.patch(378, 115, (u, t) => blade(TAU * u, t), 2, true)
   // Raised radial ribs on the underside taper into the leaf before its rim.
   for (let j = 0; j < ribs; j++) {
     const a = (j * TAU) / ribs
@@ -265,17 +272,27 @@ function lotusFlower(b) {
         a = (i * TAU) / count + 1.164 * j + 0.045 * cos(7 * key)
       const high = rise * (0.956 + 0.081 * noise(key + 12))
       const far = len * (0.947 + 0.099 * noise(key + 3))
-      const blush = gradient('#ca2662', '#f9678c', 0.186 + 0.648 * noise(key))
+      const blush = gradient('#b92554', '#f67590', 0.221 + 0.735 * noise(key))
       s.patch(
-        28,
-        39,
+        34,
+        45,
         (u, t) => {
           const x = 2 * u - 1,
             y = abs(x),
             v = bell(t),
             bump = 0.648 + 0.352 * v
           const vein =
-            0.5 + 0.5 * cos((x * 12 + 0.543 * sin(3 * x + 5 * t)) * PI)
+            0.5 +
+            0.5 *
+              cos(
+                (x * 12 +
+                  0.424 * sin(3 * x + 4 * t) +
+                  0.097 * sin(6 * t + key)) *
+                  PI,
+              )
+          const capillary =
+            (0.5 + 0.5 * sin(x * PI * 16 + 0.71 * sin(2 * t + x * 3) + key)) **
+            7
           const scallop = sin(19 * t + key + 1.462 * x) * y ** 4
           const breadth =
             0.051 +
@@ -284,7 +301,10 @@ function lotusFlower(b) {
           const angle =
             a + x * Math.atan2(breadth, r) + (0.082 * sin(key * 3) + 0.044) * t
           const edge =
-            0.406 * y ** 2 + 0.147 * x + 0.059 * scallop + 0.019 * vein
+            0.441 * y ** 2 +
+            (0.135 + 0.061 * sin(key)) * x +
+            0.065 * scallop +
+            0.023 * vein
           const z =
             (-0.551 + 0.209 * j) * (1 - t) +
             high * t +
@@ -300,7 +320,8 @@ function lotusFlower(b) {
           )
           const pigment = clamp(
             0.043 +
-              0.821 * t ** 3.419 +
+              0.852 * t ** (2.82 + 0.679 * noise(key + 9)) +
+              0.096 * capillary * t +
               0.161 * y ** 3 * bump +
               0.085 * vein ** 7 -
               0.059 * j * v,
@@ -309,7 +330,10 @@ function lotusFlower(b) {
             satin,
             blush,
             pigment,
-            0.998 - 0.077 * vein ** 6,
+            0.992 -
+              0.083 * vein ** 6 -
+              0.025 * capillary -
+              0.07 * bell(t) * (1 - y) * (j / 3),
           )
           if (j === 0)
             tissue = gradient(tissue, '#83914e', 0.741 * (1 - t) ** 0.836)

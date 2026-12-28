@@ -1,4 +1,5 @@
 import { packs } from './plant-list.js'
+import { atelierDesign } from './atelier-designs.js'
 import { winterDesign } from './winter-designs.js'
 import { c1Design } from './c1-designs.js'
 import { b2Design } from './b2-designs.js'
@@ -105,6 +106,7 @@ const draftMatch = /^#draft-([a-z0-9]+-[a-z0-9]+)$/.exec(location.hash)
 const startTrio = location.hash === '#starter'
 let p =
     trial ||
+    atelierDesign(location.hash.slice(1)) ||
     winterDesign(location.hash.slice(1)) ||
     c1Design(location.hash.slice(1)) ||
     b2Design(location.hash.slice(1)) ||

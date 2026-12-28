@@ -49,37 +49,46 @@ function lotus(b) {
     19,
   )
   const f = frame(p.getPoint(1), V(-0.34, 0.72, 1))
-  const seeds = [{ x: -0.26, z: 0.07, r: 0.497 }]
+  const seeds = [{ x: -0.26, z: 0.07, r: 0.487 }]
   for (const [radius, n] of [
     [1.34, 6],
-    [2.67, 12],
+    [2.64, 12],
   ]) {
     for (let i = 0; i < n; i++) {
-      const a = (TAU * i) / n + radius * 0.44 + 0.051 * sin(i)
-      const r = radius + 0.093 * sin(a * 7)
+      const a =
+        (TAU * i) / n + radius * 0.44 + 0.061 * sin(i) + 0.053 * cos(i * 7)
+      const r = radius + 0.142 * sin(a * 7)
       seeds.push({
         x: r * cos(a),
         z: r * sin(a),
-        r: 0.373 + 0.134 * noise(i * 8 + n),
+        r: 0.383 + 0.122 * noise(i * 8 + n),
       })
     }
   }
-  const dish = (r, a) => 3.46 + 0.293 * r * r + 0.051 * sin(3 * a) * r
+  const dish = (r, a) =>
+    3.48 + 0.234 * r * r + 0.079 * sin(3 * a) * r + 0.062 * cos(9 * a) * r ** 3
   const rim = (a) => 3.69 + 0.119 * cos(5 * a) - 0.077 * sin(7 * a)
-  const core = gradient('#766434', '#999c3c', 0.61)
+  const core = gradient('#81733f', '#729441', 0.82)
   s.patch(
-    152,
-    29,
+    224,
+    32,
     (u, t) => {
       const a = -TAU * u,
         w = 0.066 + 0.934 * t ** 0.714
       const r = rim(a) * w
       const rib = (1 + cos(19 * a + sin(a * 7))) * 0.5
-      const q = 1 - 0.029 * bell(t) * rib
+      const q = 1 - 0.042 * bell(t) * rib
       const h = 3.54 * t ** 1.15 + 0.11 * cos(a * 7) * bell(t)
       return [
         f.point(a, r * q, h),
-        gradient('#505e28', core, 0.121 + 0.63 * t + 0.234 * rib * bell(t)),
+        gradient(
+          '#394c29',
+          core,
+          0.225 +
+            0.641 * t +
+            0.182 * rib * bell(t) +
+            0.039 * sin(43 * a + 8 * t),
+        ),
         0.952,
       ]
     },
@@ -87,13 +96,13 @@ function lotus(b) {
     true,
   )
   s.patch(
-    152,
+    224,
     7,
     (u, t) => {
       const a = -TAU * u
       return [
         f.point(a, rim(a) + 0.066 * bell(t), 3.54 + t * (dish(1, a) - 3.54)),
-        gradient(core, '#b9ad5d', 0.67 * t),
+        gradient(core, '#bbbd68', 0.5 * t + 0.124 * sin(18 * a)),
         0.92,
       ]
     },
@@ -101,8 +110,8 @@ function lotus(b) {
     true,
   )
   s.patch(
-    152,
-    65,
+    224,
+    118,
     (u, t) => {
       const a = -TAU * u,
         w = 1 - 0.999 * t,
@@ -112,13 +121,29 @@ function lotus(b) {
       let d = 2.5
       for (const seed of seeds)
         d = min(d, Math.hypot(x - seed.x, z - seed.z) / seed.r)
-      const hole = 1 - clamp((d - 0.71) / 0.41),
-        lip = exp(-((d - 1.127) ** 2) / 0.031)
-      const h = dish(w, a) - 0.67 * hole + 0.084 * lip
+      const edge = clamp((d - 0.68) / 0.483)
+      const hole = 1 - edge * edge * (3 - 2 * edge)
+      const lip = exp(-((d - 1.188) ** 2) / 0.045)
+      const pulp = sin(10 * x + 2 * sin(z * 7)) * cos(11 * z + sin(4 * x))
+      const h =
+        dish(w, a) -
+        0.689 * hole +
+        0.092 * lip +
+        0.019 * pulp -
+        0.028 * sin(7 * x + z) * sin(4 * z)
       const col = gradient(
-        '#41391f',
-        '#b3ae61',
-        0.82 - 0.74 * hole + 0.12 * lip - 0.054 * cos(23 * x) * sin(z * 7),
+        '#403520',
+        gradient(
+          '#92a952',
+          '#c0be67',
+          0.28 + 0.23 * cos(3 * x + z) * sin(2 * z) + 0.16 * pulp,
+        ),
+        0.89 -
+          0.811 * hole +
+          0.107 * lip -
+          0.09 * w ** 5 +
+          0.033 * pulp +
+          0.046 * cos(11 * x + 5 * z),
       )
       return [f.at(x, h, z), col, 0.92]
     },
@@ -129,25 +154,28 @@ function lotus(b) {
     const a = Math.atan2(z, x),
       h = dish(Math.hypot(x, z) / rim(a), a)
     if (i === 9 || i === 14) return
-    const point = f.at(x, h - 0.33 + 0.09 * noise(78 + i), z)
+    const point = f.at(x, h - 0.27 + 0.184 * noise(78 + i), z)
     oval(
       s,
       point,
       f.y,
-      r * 0.83,
-      r * 0.942,
-      '#403821',
-      gradient('#605022', '#7f893b', noise(i)),
+      r * 0.828,
+      r * 1.046,
+      '#302713',
+      gradient('#665027', '#abc550', noise(i)),
       4,
-      13,
-      9,
+      21,
+      15,
+      0.968,
+      i * gold,
+      (a, t) => 1 - 0.1 * t ** 6 + 0.023 * sin(3 * a) * bell(t),
     )
     oval(
       s,
-      point.clone().addScaledVector(f.y, r * 0.914),
+      point.clone().addScaledVector(f.y, r * 0.946),
       f.y,
-      r * 0.121,
-      0.049,
+      r * 0.126,
+      0.041,
       '#413222',
       '#62452c',
       3,

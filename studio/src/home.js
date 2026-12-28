@@ -9,7 +9,7 @@ import {
 } from './works.js'
 import { go, draftPrefix } from './navigation.js'
 
-import { gallery, featuredSlots as lineup, shelfSlots } from './gallery.js'
+import { gallery, featuredSlots as lineup, shelfSlots, vaseSlots } from './gallery.js'
 const $ = (s) => document.querySelector(s)
 const img = (n) =>
   globalThis.FloraFoldPhotos?.[n - 1] || './gallery/' + n + '.jpg'
@@ -116,21 +116,32 @@ const photos =
         { rootMargin: '36px 0px' },
       )
     : null
-function landing() {
-  main.innerHTML = `<section id="feature" aria-label="精选作品" aria-live="polite"></section><div id="recent"></div>
- <div class="section"><h2>灵感花廊</h2><button class="link" data-start="blank">从空瓶开始 ${chevron}</button></div>
- <section class="grid">${shelfSlots
-   .map((n) => {
-     const { title, key, kind, tone, stems } = gallery[n - 1]
-     return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span><b>${title}</b><small>${kind} · ${stems} 枝</small></button>`
-   })
-   .join('')}
- <button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button></section>`
-  hero()
-  for (const image of main.querySelectorAll('[data-photo]')) {
+function setShelf(fresh) {
+  const chosen = fresh ? vaseSlots : shelfSlots
+  for (const control of main.querySelectorAll('[data-shelf]'))
+    control.setAttribute('aria-pressed', String((control.dataset.shelf === 'new') === fresh))
+  photos?.disconnect()
+  const grid = $('#samples')
+  grid.innerHTML = chosen.map((n) => {
+    const { title, key, kind, tone, stems } = gallery[n - 1]
+    return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span><b>${title}</b><small>${kind} · ${stems} 枝</small></button>`
+  }).join('')
+  if (!fresh) grid.insertAdjacentHTML('beforeend',
+    `<button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button>`)
+  for (const image of grid.querySelectorAll('[data-photo]')) {
     if (photos) photos.observe(image)
     else image.src = img(Number(image.dataset.photo))
   }
+}
+function landing() {
+  main.innerHTML = `<section id="feature" aria-label="精选作品" aria-live="polite"></section><div id="recent"></div>
+ <div class="section"><h2>灵感花廊</h2><button class="link" data-start="blank">从空瓶开始 ${chevron}</button></div>
+ <div class="tabs sample-tabs" role="group" aria-label="筛选示例">
+ <button data-shelf="all" aria-controls="samples">全部 ${shelfSlots.length}</button>
+ <button data-shelf="new" aria-controls="samples">新瓶插 ${vaseSlots.length}</button></div>
+ <section class="grid" id="samples" aria-label="瓶插与花束示例"></section>`
+  hero()
+  setShelf(location.hash === '#new-vases')
   let touch
   const host = $('#feature')
   host.ontouchstart = (e) =>
@@ -253,7 +264,7 @@ async function refresh() {
   display()
 }
 function route() {
-  if (!['', '#home', '#works'].includes(location.hash))
+  if (!['', '#home', '#works', '#new-vases'].includes(location.hash))
     return go(location.hash.slice(1), true, true)
   photos?.disconnect()
   const lib = location.hash === '#works'
@@ -349,6 +360,11 @@ document.addEventListener('click', (e) => {
     go(d.start)
   }
   if (d.turn) turn(+d.turn)
+  if (d.shelf && el.getAttribute('aria-pressed') !== 'true') {
+    const fresh = d.shelf === 'new'
+    setShelf(fresh)
+    try { history.replaceState(null, '', fresh ? '#new-vases' : '#home') } catch {}
+  }
   if (d.filter) {
     favorites = d.filter === 'star'
     display()

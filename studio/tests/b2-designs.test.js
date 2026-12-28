@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { b2Design } from '../src/b2-designs.js'
-import { canBloom, groups } from '../src/custom.js'
+import { canBloom, groups, changeForm } from '../src/custom.js'
 import { shelfTypes } from '../src/shelf.js'
 import { arrangeStem } from '../src/placement.js'
 import { sprig } from '../src/garden.js'
@@ -18,9 +18,11 @@ test('one B82 works as both a focal and a filler stem in every shelf and in the 
     assert.deepEqual(by('main', '蜜桃粉'), [81])
     assert.deepEqual(by('filler', '洋桔梗'), [82])
     assert.deepEqual(by('filler', 'B82'), [82])
-    assert.deepEqual(groups(shelfTypes(scene, 0, 'all', '')).get('洋桔梗'), [
-      82,
-    ])
+    const all = groups(shelfTypes(scene, 0, 'all', ''))
+    assert.deepEqual(all.get('洋桔梗'), [82, 200, 201])
+    assert.deepEqual(all.get('康乃馨'), [81, 203])
+    assert.deepEqual(all.get('桔梗'), [202])
+    assert.deepEqual(groups(by('all')).get('洋桔梗'), [82])
   }
   assert.deepEqual(catalogue[82].roles, ['主花', '配花'])
   assert.deepEqual(catalogue[81].roles, ['主花'])
@@ -90,3 +92,33 @@ for (const [key, types, headCount] of [
     },
   )
 }
+
+test('switching the new forms preserves old stem edits and never reuses a stale focus target', () => {
+  for (const [name, forms, trim, kept] of [
+    ['lisianthus-trio', [200, 201, 82], [0, 4, 5], [0, 4]],
+    ['carnation-trio', [203, 81], [1, 3], [1, 3]],
+  ]) {
+    const doc = b2Design(name),
+      b = doc.stems[0]
+    const original = structuredClone(b)
+    b.removed = trim
+    b.cut = 3.5
+    b.bloom = 0.67
+    for (const type of forms) {
+      doc.camera.target = { id: b.id, type: b.type }
+      changeForm(doc, b, type)
+      assert.equal(doc.camera.target, null)
+      assert.deepEqual(b, {
+        ...original,
+        type,
+        cut: 3.5,
+        bloom: 0.67,
+        removed: kept,
+      })
+      assert.deepEqual(openProject(JSON.parse(JSON.stringify(doc))), doc)
+      assert.equal(canBloom(type), type === original.type)
+      assert.throws(() => changeForm(doc, b, 202), /花种不一致/)
+    }
+    assert.deepEqual(b2Design(name).stems[0], original)
+  }
+})

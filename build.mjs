@@ -137,7 +137,12 @@ const css = (
     ),
   )
 ).join('\n')
-const cover = (await readFile('media/studio-delphinium.jpg')).toString('base64')
+// The home gallery has already requested this photograph. Share its URL
+// in a browser. Keep the exact JPEG embedded in the standalone file.
+const firstPhoto = gallery.find((entry) => entry.photo === 'delphinium')
+const cover = (
+  await readFile('media/studio-' + firstPhoto.photo + '.jpg')
+).toString('base64')
 const player = await read('studio/src/gift-player.js')
 const mailStyle = await read('studio/src/gift-links.css')
 const letterStyle = (await read('studio/src/gift.css')) + mailStyle
@@ -197,6 +202,10 @@ if(location.protocol !== 'file:' && !/^#(spring|meadow|peach)$/.test(location.ha
 const preview = JSON.stringify(await webCollection(collection))
 const web =
   shell
+    .replace(
+      'data:image/jpeg;base64,' + cover,
+      './gallery/' + firstPhoto.slot + '.jpg',
+    )
     .replace(JSON.stringify(collection), () => preview)
     .replace('<title>', preload + '<title>')
     .replace(
@@ -300,7 +309,7 @@ const offline = shell
     '/*startup*/',
     () => `
 globalThis.FloraFoldOffline=true
-if (['','#home','#works'].includes(location.hash)){
+if (['','#home','#works','#new-vases'].includes(location.hash)){
  document.querySelector('style').textContent=${JSON.stringify(homeStyle)}
  document.body.replaceChildren()
  globalThis.FloraFoldPhotos=${JSON.stringify(photos)};

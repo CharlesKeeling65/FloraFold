@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gallery, featuredSlots, shelfSlots } from '../src/gallery.js'
+import { atelierDesign } from '../src/atelier-designs.js'
 import { winterDesign } from '../src/winter-designs.js'
 import { c1Design } from '../src/c1-designs.js'
 import { b2Design } from '../src/b2-designs.js'
@@ -21,6 +22,7 @@ test('home cards and featured photos map to the same editable projects', () => {
     assert.equal(new Set(gallery.map((g) => g[field])).size, gallery.length)
   for (const { key, stems, kind } of gallery) {
     const p =
+      atelierDesign(key) ??
       winterDesign(key) ??
       c1Design(key) ??
       b2Design(key) ??
@@ -38,4 +40,12 @@ test('home cards and featured photos map to the same editable projects', () => {
       kind,
     )
   }
+})
+
+test('the new vase filter offers all twenty published arrangements in stable slots', async () => {
+  const { vaseSlots } = await import('../src/gallery.js')
+  const { atelierKeys } = await import('../src/atelier-designs.js')
+  assert.equal(vaseSlots.length, 20)
+  assert.deepEqual(new Set(vaseSlots.map((n) => gallery[n - 1].key)), new Set(atelierKeys))
+  assert.deepEqual(gallery.slice(20).map((item) => item.key), atelierKeys)
 })

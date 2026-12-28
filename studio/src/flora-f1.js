@@ -290,10 +290,10 @@ function king(b) {
     for (let k = 0; k < count; k++) {
       const a = (TAU * k) / count + j * 0.67 + 0.027 * sin(k * 6 + j * 4)
       const seed = k + 34 * j,
-        scale = 0.957 + 0.076 * noise(seed + 21)
+        scale = 0.948 + 0.095 * noise(seed + 21)
       const tip = gradient(
-        j < 2 ? '#885040' : '#bc4268',
-        j < 2 ? '#dbac80' : '#ff8499',
+        j < 2 ? '#884331' : '#9c3459',
+        j < 2 ? '#d69b77' : '#ff89a5',
         noise(seed + 2),
       )
       tepal(
@@ -338,7 +338,10 @@ function king(b) {
             return gradient(
               flesh,
               '#fff4e1',
-              0.309 * y ** 9 + 0.116 * t ** 9 + 0.049 * vein,
+              0.359 * y ** 9 +
+                0.108 * t ** 9 +
+                0.073 * vein +
+                0.055 * sin(22 * x + 1.9 * t + seed) * t,
             )
           },
         },
@@ -381,11 +384,49 @@ function king(b) {
     const u = sqrt((k + 0.46) / 337),
       a = k * gold
     const q = f.point(a, 3.318 * u, 3.011 + 1.561 * sqrt(1 - u * u))
-    const r = 3.78 * u
-    const h = 5.329 - 0.821 * u * u + 0.247 * noise(k * 7 + 4) + 0.21 * (1 - u)
+    const r = 3.745 * u + 0.095 * sin(k * 13)
+    const h = 5.279 - 0.768 * u * u + 0.332 * noise(k * 7 + 4) + 0.313 * (1 - u)
     const end = f.point(a + 0.018, r, h)
     const side = f.ray(a + PI / 2)
-    const warm = gradient('#bd796f', '#ffe7aa', 1 - u * 0.81)
+    const warm = gradient(
+      '#a76060',
+      '#ffdea1',
+      0.89 - u * 0.87 + 0.238 * noise(k + 187),
+    )
+    // Fine styles continue from the floret tips. Older outer flowers
+    // lean out and have pinker tips, with shorter down in the centre.
+    const style = end
+      .clone()
+      .addScaledVector(d, 0.206 + 0.244 * noise(41 + k))
+      .addScaledVector(side, 0.081 * sin(16 * k))
+      .addScaledVector(f.ray(a), u * 0.122)
+    sliver(
+      s,
+      end,
+      style,
+      side,
+      0.035,
+      warm,
+      gradient('#b96264', '#fff3c7', 1 - u ** 2 + 0.082 * sin(k)),
+      f.ray(a, 0.042 * u),
+      1,
+      3,
+      0.46,
+    )
+    if (k % 2 === 0)
+      sliver(
+        s,
+        end,
+        along(style, side, -0.067),
+        f.ray(a),
+        0.022,
+        '#a97258',
+        '#f9eac4',
+        V(),
+        1,
+        2,
+        0.27,
+      )
     sliver(
       s,
       q,
@@ -416,8 +457,8 @@ function king(b) {
       s,
       end,
       d,
-      0.054,
-      0.12 + 0.054 * noise(k),
+      0.048 + 0.016 * noise(k + 3),
+      0.098 + 0.113 * noise(k),
       u > 0.76 ? '#a6564d' : '#ddb77f',
       '#fef1d4',
       4,

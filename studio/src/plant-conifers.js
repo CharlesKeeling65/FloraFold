@@ -23,6 +23,35 @@ function tuft(s, o, axis, phase, scale, count, dry, blue) {
   const body = dry ? '#927040' : blue ? '#42645d' : '#244937'
   const edge = dry ? '#bba372' : blue ? '#87a79a' : '#789676'
   const k = phase * 101
+  // A cone of mixed age needles springs from a small, scaly woody spur.
+  const light = dry ? '#e0c084' : blue ? '#95bdaf' : '#9bb578'
+  const spur = f.at(0, 0.126)
+  wood(
+    s,
+    [o, f.at(0.016, 0.073), spur],
+    0.077,
+    0.063,
+    stemColor,
+    dry ? '#90714d' : '#685a34',
+    5,
+    2,
+  )
+  for (let i = 0; i < 3; i++) {
+    const a = i * gold + phase
+    sliver(
+      s,
+      f.point(a, 0.06, 0.046),
+      f.point(a, 0.103, 0.19 + 0.067 * noise(k + i)),
+      f.ray(a + TAU / 4),
+      0.053,
+      stemColor,
+      '#aa885a',
+      f.ray(a, 0.019),
+      3,
+      2,
+      0.16,
+    )
+  }
   oval(
     s,
     o,
@@ -36,22 +65,37 @@ function tuft(s, o, axis, phase, scale, count, dry, blue) {
     3,
   )
   for (let j = 0; j < count; j++) {
-    const a = j * gold + 0.32 * noise(j + k),
+    const a = j * gold + 0.79 * noise(j + k),
       t = (j + 0.47) / count
-    const angle = (0.19 + 1.22 * t + 0.12 * noise(k + 2 * j)) * (dry ? 1.13 : 1)
-    const length = scale * (1.54 + 0.91 * noise(k + 83 + j))
+    const angle = (0.13 + 1.23 * t + 0.24 * noise(k + 2 * j)) * (dry ? 1.13 : 1)
+    const length =
+      scale * (1.38 + 1.12 * noise(k + 83 + j)) * (0.9 + 0.16 * bell(t))
     const side = f.ray(a + TAU * 0.25)
-    const base = f.point(a, 0.044, 0.061 - 0.037 * t)
-    const tip = f.point(a, length * sin(angle), length * cos(angle))
-    const bend = f.ray(a, length * (0.07 + 0.04 * sin(j * 35)), length * 0.026)
+    const base = f.point(a, 0.044, 0.154 - 0.063 * t)
+    const tip = f.point(
+      a,
+      length * sin(angle),
+      0.12 + length * cos(angle),
+      0.19 * (noise(k + j + 7) - 0.5),
+    )
+    tip.y -= (dry ? 0.19 : 0.08) * length * t * t
+    const bend = f.ray(
+      a,
+      length * (0.096 + 0.046 * sin(j * 35)),
+      length * 0.047,
+    )
     sliver(
       s,
       base,
       tip,
       side,
-      0.036 + 0.015 * noise(k - 12 + j),
-      gradient(stemColor, body, 0.6),
-      gradient(body, edge, 0.46 + 0.52 * noise(k + 10 * j)),
+      0.035 + 0.016 * noise(k - 12 + j),
+      gradient(stemColor, body, 0.6 + 0.26 * noise(k - j)),
+      gradient(
+        gradient(body, edge, 0.41 + 0.48 * noise(k + 10 * j)),
+        light,
+        (1 - t) ** 2 * 0.68 + 0.14 * noise(k + j),
+      ),
       bend,
       2,
       3,
@@ -113,11 +157,11 @@ export function cedar(b, def) {
     28,
   )
   function dress(line, k, count, size) {
-    const spike = dense ? 21 : dry ? 10 : 19
+    const spike = dense ? 21 : dry ? 11 : 20
     for (let j = 0; j < count; j++) {
-      const t = 0.078 + (0.817 * (j + 0.27 * noise(k * 71 + j))) / count
+      const t = 0.078 + (0.817 * (j + 0.55 * noise(k * 71 + j))) / count
       const f = frame(line.getPoint(t), line.getTangent(t), gold * (j + k))
-      const d = V(0, 0.51, 0)
+      const d = V(0, 0.39 + 0.33 * noise(73 * k + j), 0)
         .addScaledVector(f.x, 0.77)
         .addScaledVector(f.y, 0.56)
       tuft(
@@ -125,7 +169,7 @@ export function cedar(b, def) {
         f.o,
         d,
         1.32 * k + j,
-        size * (0.8 + 0.16 * bell(t) + 0.19 * noise(k * 300 + j)),
+        size * (0.72 + 0.25 * bell(t) + 0.24 * noise(k * 300 + j)),
         spike + Math.floor(noise(k + j * 8) * 3),
         dry,
         blue,
@@ -143,7 +187,7 @@ export function cedar(b, def) {
     const side = i % 2 === 0 ? -1 : 1
     const a = side * (0.72 + 0.29 * noise(k))
     const width =
-      (broad ? 15.3 : falling ? 6.8 : dense ? 6.6 : dry ? 9.2 : 9.74) *
+      (broad ? 15.3 : falling ? 6.8 : dense ? 6.6 : dry ? 9.2 : 9) *
       (1 - 0.61 * f) *
       (0.88 + noise(k + 91) * 0.2)
     const z = width * (0.16 + 0.55 * cos(i * 2.42 + 0.15))

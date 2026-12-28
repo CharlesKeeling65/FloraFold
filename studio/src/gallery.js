@@ -42,6 +42,33 @@ export const gallery = [
   ['cotton-vase', 'cotton-vase', '棉花与银柳', '瓶插', 5, '#a89c8e'],
   ['winter-vase', 'winter-vase', '冬青果与雪松', '瓶插', 6, '#89968d'],
   ['lotus', 'lotus', '荷风 · 一花一叶一蓬', '瓶插', 3, '#6f8080'],
+  ['cloth-vase', 'cloth-vase', '风起 · 罂粟与黑种草', '瓶插', 7, '#7c906c'],
+  ['rime-vase', 'rime-vase', '霜序 · 瑞云殿与腊梅', '瓶插', 5, '#566a69'],
+  ['dusk-vase', 'dusk-vase', '初霁 · 银莲花与葡萄风信子', '瓶插', 7, '#747e8e'],
+  ['rouge-vase', 'rouge-vase', '绯色 · 大理花与狼尾', '瓶插', 6, '#707970'],
+  [
+    'freckle-vase',
+    'freckle-vase',
+    '绛雨 · 香水百合与斑叶兰',
+    '瓶插',
+    6,
+    '#797f78',
+  ],
+  ['arc-vase', 'arc-vase', '流光 · 海芋与春兰叶', '瓶插', 5, '#586e74'],
+  ['sheaf-vase', 'sheaf-vase', '麦秋 · 大菊与麦穗', '瓶插', 7, '#7b775d'],
+  ['plume-vase', 'plume-vase', '烟霞 · 烟火菊与千日红', '瓶插', 5, '#605761'],
+  ['celadon-vase', 'celadon-vase', '粉青 · 牡丹菊与姬小菊', '瓶插', 6, '#7d8c89'],
+  ['apricot-vase', 'apricot-vase', '杏云 · 盘型大理花与金鱼草', '瓶插', 4, '#757b69'],
+  ['meadow-vase', 'meadow-vase', '花径 · 波斯菊与洋甘菊', '瓶插', 6, '#7b8879'],
+  ['flame-vase', 'flame-vase', '橙焰 · 亚洲百合与熊草', '瓶插', 5, '#4d6260'],
+  ['altar-vase', 'altar-vase', '素白 · 百合花与伯利恒之星', '瓶插', 4, '#657470'],
+  ['bough-vase', 'bough-vase', '照雪 · 四照花与星点叶兰', '瓶插', 4, '#6c8178'],
+  ['lacquer-vase', 'lacquer-vase', '胭脂 · 牡丹与芍药', '瓶插', 5, '#786e71'],
+  ['coral-vase', 'coral-vase', '珊瑚枝 · 粉牡丹与翠珠', '瓶插', 6, '#6c807f'],
+  ['ember-vase', 'ember-vase', '晴雪 · 山茶花与腊梅', '瓶插', 6, '#5a6867'],
+  ['violet-vase', 'violet-vase', '紫雾 · 洋桔梗与卡斯比雅', '瓶插', 6, '#827e85'],
+  ['indigo-vase', 'indigo-vase', '蓝调 · 桔梗与鸢尾叶', '瓶插', 6, '#7d8d89'],
+  ['shell-vase', 'shell-vase', '贝壳粉 · 康乃馨与大圆叶', '瓶插', 6, '#988985'],
 ].map(([photo, key, title, kind, stems, tone], i) => ({
   slot: i + 1,
   photo,
@@ -52,9 +79,16 @@ export const gallery = [
   tone,
 }))
 
+// Stable slot range for the 20 new arrangements, independent of display order.
+export const vaseSlots = [
+  25, 36, 23, 21, 22, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39, 40,
+]
 export const featuredSlots = [
-  5, 1, 4, 2, 7, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  5, 1, 4, 25, 36, 23, 2, 7, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  ...vaseSlots.slice(3),
 ]
 export const shelfSlots = [
-  18, 19, 20, 16, 17, 14, 15, 12, 13, 10, 11, 8, 9, 1, 4, 7, 2, 3, 6, 5,
+  ...vaseSlots.slice(0, 3), 18, 19, 20,
+  1, 4, 7, 2, 3, 6, 5, 16, 17, 14, 15, 12, 13, 10, 11, 8, 9,
+  ...vaseSlots.slice(3),
 ]
