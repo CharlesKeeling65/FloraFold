@@ -5189,7 +5189,38 @@ void main() {
   float relief = 0.;
   float sheen = .32;
 
-  if(petal){
+  if(petal && abs(species-85.)<.5){
+    // Lint catches grazing light without the regular lines of a flower.
+    vec3 lint = texture2D(tissueMap, coords*vec2(3.8,4.4)+.014*marbling.rg).rgb-.5;
+    diffuseColor.rgb *= .988+.13*pores.r+.11*marbling.y+.16*lint.g;
+    relief = .006*marbling.z+.008*pores.g+.006*lint.b;
+    roughnessFactor = .94;
+    sheen = .19;
+  }else if((petal && species==165.) || (abs(tissue.z-4.)<.5 && species==163.)){
+    // Short, matte fibres on the folds of a cockscomb and mimosa stamens.
+    vec3 felt=texture2D(tissueMap,coords*vec2(1.4,.98)+localSeed).rgb-.5;
+    diffuseColor.rgb *= .984+.29*pores.r+.22*marbling.z+.34*felt.g;
+    relief=.009*pores.g+.013*felt.r;
+    roughnessFactor=.94;
+    sheen=.14;
+  }else if(leaf && species>92.5 && species<94.5){
+    // Dry woody cone scales. Grain follows each scale around its lip.
+    vec3 bark = texture2D(tissueMap,coords*vec2(1.2,.23)+.014*marbling.rb).rgb-.5;
+    float cut = tissueLine(17.*x+.9*marbling.y,.055,34.*span.x);
+    diffuseColor.rgb *= vec3(.87,.79,.83)*
+      (1.+.32*marbling.y+.29*pores.r+.36*bark.b-.2*cut);
+    relief=.016*pores.r+.018*bark.g+.017*marbling.y-.012*cut;
+    roughnessFactor=.92;
+    sheen=.18;
+  }else if(abs(tissue.z-4.)<.5 && ((species>=95. && species<=100. && species!=97.) || species==115.)){
+    // Waxy fresh skins have a different, smaller highlight than cotton,
+    // dried seeds or the silvery felt of a willow catkin.
+    float wax=species==100. ? .44 : .27;
+    diffuseColor.rgb *= .986+.081*marbling.y+.04*pores.b;
+    relief = .0011*pores.r+.0018*marbling.g;
+    roughnessFactor = wax+.05*thin;
+    sheen=.95;
+  }else if(petal){
     // Longitudinal fibres diverge as a petal opens. Keep the veins fine,
     // and let the larger colour gradients authored on the mesh show through.
     float fan = x * (1. - .19 * rose * (1.-v));

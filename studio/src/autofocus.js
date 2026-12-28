@@ -1,3 +1,4 @@
+import { leafPortraits } from './leaf-portrait.js'
 import { variety } from './varieties.js'
 import { Triangle, Vector3 } from 'three'
 import { worldHit } from './gesture.js'
@@ -104,7 +105,7 @@ export function autofocus(canvas, cam, meshes, selector) {
   }
   // In the ID/depth attachment the nearest visible physical surface wins.
   // Search locally around each projected flower, never through another stem.
-  function visibleHeads(heads) {
+  function visibleHeads(heads, gift = false) {
     const { width: w, height: h, pixels, ids } = selector.map()
     const results = []
     const used = new Set()
@@ -150,6 +151,8 @@ export function autofocus(canvas, cam, meshes, selector) {
     const known = new Set(results.map((s) => s.id)),
       fallback = new Map()
     const step = Math.max(1, Math.floor(Math.max(w, h) / 220))
+    if (gift && !results.length)
+      return leafPortraits({ width: w, height: h, pixels, ids }, step, tryAt)
     for (let y = 0; y < h; y += step)
       for (let x = 0; x < w; x += step) {
         const i = 4 * ((h - 1 - y) * w + x),
@@ -217,7 +220,7 @@ export function autofocus(canvas, cam, meshes, selector) {
     const wantsMap = shooting || group
     pendingMap = !fast && !wantsMap && key !== mapKey ? { heads, key } : null
     if (!fast && wantsMap && key !== mapKey) {
-      samples = visibleHeads(heads)
+      samples = visibleHeads(heads, key === 'gift')
       mapKey = key
     }
     let list = wantsMap ? samples : []

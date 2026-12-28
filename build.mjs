@@ -1,3 +1,9 @@
+import {
+  checkNursery,
+  writePacks,
+  webCollection,
+} from './tools/plant-packs.mjs'
+import { newPlants } from './studio/src/plant-list.js'
 import { gallery } from './studio/src/gallery.js'
 import { splitPack } from './tools/flower-parts.mjs'
 import assets from './studio/src/assets.js'
@@ -32,7 +38,9 @@ const demos = new Set([
   ),
 ])
 for (const f of await readdir('docs', { withFileTypes: true })) {
-  if (f.name === 'gallery' && f.isDirectory()) {
+  if (f.name === 'botany' && f.isDirectory()) {
+    await checkNursery()
+  } else if (f.name === 'gallery' && f.isDirectory()) {
     for (const photo of await readdir('docs/gallery', { withFileTypes: true }))
       if (!photo.isFile() || !galleryFiles.has(photo.name))
         throw Error('Unexpected gallery file: ' + photo.name)
@@ -57,7 +65,7 @@ for (const f of await readdir('docs', { withFileTypes: true })) {
     throw Error('Review unexpected Pages file: ' + f.name)
 }
 
-async function compile(entry) {
+async function compile(entry, extra = []) {
   const {
     outputFiles: [js],
     metafile,
@@ -72,6 +80,7 @@ async function compile(entry) {
     legalComments: 'none',
     target: 'es2020',
     plugins: [
+      ...extra,
       {
         name: 'separate-studio-pack',
         setup(builder) {
@@ -119,7 +128,8 @@ if (
   /<\/script|file:\/\/|\/home\/|\.blend\b|https?:\/\//i.test(pack)
 )
   throw Error('Review asset payload')
-const app = await compile('studio/src/app.js')
+const app = await compile('studio/src/app.js', [await writePacks()])
+const offlineApp = await compile('studio/src/app.js')
 const css = (
   await Promise.all(
     ['style', 'compass', 'shelf', 'drafts'].map((n) =>
@@ -141,7 +151,7 @@ const collection = {
 if (
   Object.keys(collection.covers).join(',') !== '2,3,6,7' ||
   Object.keys(collection.thumbs).join(',') !==
-    Array.from({ length: 32 }, (_, i) => 53 + i).join(',') ||
+    Array.from({ length: 32 + newPlants.length }, (_, i) => 53 + i).join(',') ||
   !Object.values({ ...collection.thumbs, ...collection.covers }).every((s) =>
     /^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+\/=]+$/.test(s),
   )
@@ -184,8 +194,10 @@ if(location.protocol !== 'file:' && !/^#(spring|meadow|peach)$/.test(location.ha
   document.head.append(hint)
 }
 </script>`
+const preview = JSON.stringify(await webCollection(collection))
 const web =
   shell
+    .replace(JSON.stringify(collection), () => preview)
     .replace('<title>', preload + '<title>')
     .replace(
       '</head>',
@@ -203,7 +215,7 @@ if (/^#(spring|meadow|peach)$/.test(location.hash)) {
 } else {
   const bundle = document.createElement('script')
   const failure = () => document.getElementById('bootMessage').textContent =
-    '花材未能加载。请刷新重试，离线使用请保留 flowers.js 与 stems 文件夹。'
+    '花材未能加载。请刷新重试，离线使用请保留 flowers.js、stems 和 botany 文件夹。'
   bundle.src = './flowers.js?v=${hash}'
   bundle.onerror = failure
   bundle.onload = () => {
@@ -294,10 +306,10 @@ if (['','#home','#works'].includes(location.hash)){
  globalThis.FloraFoldPhotos=${JSON.stringify(photos)};
  ${homeApp}
 }else{
- ${pack + personal + app}
+ ${pack + personal + offlineApp}
 }`,
   )
 await writeFile('dist/FloraFold.html', offline + studioLicense)
 console.log(
-  'FloraFold · docs/index.html + gallery/ · docs/studio.html + flowers.js + stems/ · docs/classic.html · dist/FloraFold.html',
+  'FloraFold · docs/index.html + gallery/ · docs/studio.html + flowers.js + stems/ + botany/ · docs/classic.html · dist/FloraFold.html',
 )

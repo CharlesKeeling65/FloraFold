@@ -1,3 +1,4 @@
+import { newPlants } from '../src/plant-list.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { cut } from '../src/arrangements.js'
@@ -18,7 +19,19 @@ test('role filters keep distinct authored stems, sources and searchable branch c
   assert.deepEqual(types('main', 1, ' ｒ１ '), [9])
   assert.deepEqual(types('main', 5, 'R1'), [38])
   assert.deepEqual(types('all', 0, '花4'), types('all', 4))
-  assert.deepEqual(types('leaf'), [5, 58, 64, 65, 67, 68, 69, 75, 77, 78])
+  assert.deepEqual(types('leaf'), [
+    5,
+    58,
+    64,
+    65,
+    67,
+    68,
+    69,
+    75,
+    77,
+    78,
+    ...newPlants.filter((d) => d.role === 'leaf').map((d) => d.type),
+  ])
   assert.deepEqual(types('leaf', 1), [])
   for (const role of ['main', 'filler']) {
     assert.equal(types(role, 1, '蝴蝶兰').length, 2)
@@ -29,8 +42,8 @@ test('role filters keep distinct authored stems, sources and searchable branch c
     )
   for (const scene of [1, 4, 5]) {
     const base = shelfTypes(scene, 0, 'all', '')
-    assert.deepEqual(base,all)
-    assert.ok(base.some(t=>cut(t)))
+    assert.deepEqual(base, all)
+    assert.ok(base.some((t) => cut(t)))
     assert.deepEqual(starter(initial(false, scene)), [])
   }
 })

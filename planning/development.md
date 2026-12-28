@@ -2,7 +2,7 @@
 
 ## 花器和全库接入 · D30
 
-Web 追加至 B84，沿用旧编号。A2、B1、B2 和 C1 的筛选来源分别为 11、12、13 和 14。0.9.5 的预设和空白共用 85 款。不要按画廊序号推断原作场景，旧原作使用专属坐标，新构图按自由模式编辑。构建个人作品预览时，只在忽略的离线输出中加载，经检查的公共页面不含个人配方或缩略图。 详见[流程和验收](collection.md)。
+Web 追加至 B168，沿用旧编号。A2、B1、B2 和 C1 的筛选来源分别为 11、12、13 和 14。0.9.6 的预设和空白共用 169 款。不要按画廊序号推断原作场景，旧原作使用专属坐标，新构图按自由模式编辑。构建个人作品预览时，只在忽略的离线输出中加载，经检查的公共页面不含个人配方或缩略图。 详见[流程和验收](collection.md)。
 
 > v0.6 发布艺术卡纸、信封和三封拆封示例。花礼导出由设备完成。
 
@@ -76,7 +76,7 @@ node tools/compose.mjs recipes/first-three.json dist/first-three.flower.json
 
 ## 发布及回退
 
-从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、studio.html、classic.html、flowers.js、sent.html、card.html，gallery 内编号 1–7 的自有成片，stems 内的 48 个花材分片，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
+从 main 创建短期分支并检查 [仓库约定](../AGENTS.md)。发布清单限定在 docs 下的 .nojekyll、design.md、index.html、studio.html、classic.html、flowers.js、sent.html、card.html，gallery 内编号 1–20 的自有成片，botany 内登记的 11 份脚本与 84 张缩略图，stems 内的 48 个花材分片，以及 gifts 内的 index.html、编号 1、4、5 对应的 HTML、PNG 和 MP4。检查新提交和它们的祖先，确保不带入 local/* 历史。构建后核对两个入口、资源加载及离线文件。待授权的主线推送完成后检查 Pages 构建的 commit 与静态文件。出现问题时先提供 classic.html 入口，在修复分支通过 `git revert` 回退对应提交并重新构建核验。保留主线历史，已公开文件的外部副本无法靠回退收回。
 
 ## D23 个人花礼链接
 
@@ -172,3 +172,11 @@ Web 继续独立构建和发布，保留无需安装即可创作、打开花信�
 `calla.js`、`strelitzia.js` 各自生成顶点、颜色和焦点。整枝随剪短重建，B84 用多个局部球体覆盖横向花序，保留萼片之间的空隙。两枝均不注册开合预览。`varieties.js` 注册来源 14，`c1-designs.js` 复用细口瓶配方。首页追加照片 16、17，保留其他入口与原编号。
 
 更新缩略图用 `node tools/collection-thumbs.cjs --c1`。新增两张花廊图共 57,339 字节，首页 HTML 增加 216 字节，工作室 HTML 增加 15,471 字节。独立模型和个人作品不参与构建。发布时仅从干净的公开分支筛选已审核的 Web 内容，保留本机工作流和导出文件。
+
+## C2–G1 按需加载 · 0.9.6
+
+[花材注册表](../studio/src/plant-list.js)维持 type、来源编号、家族、枝型、角色和可剪组的对应。B85–B168 的来源为 15–25。花廊图位和 type 各自追加，勿混用。两份冬季配方与《荷风》由 [winter-designs.js](../studio/src/winter-designs.js) 生成。`study-85` 至 `study-168` 使用 [plant-frames.js](../studio/src/plant-frames.js) 的 85 mm 机位。
+
+[构建脚本](../tools/plant-packs.mjs)为每批生成独立的几何脚本，借用工作室已有 Three.js 和曲面构造函数。花材缩略图按可见区域加载。作品需要时，[载入器](../studio/src/load-parts.js)根据内容标记并发获取缺少的批次，读取现有作品或切换枝型时也走这条路径。空瓶启动不预取新增几何。单文件版内联所有生成器，可完全离线使用，打开时占用更多内存。
+
+[试插与复测](plant-review.md)列出各批次范围。下一编号从 B169 开始。调整几何后核对对焦点、剪叶组、单枝机位、缩略图和受影响的作品，重跑构建与回归。

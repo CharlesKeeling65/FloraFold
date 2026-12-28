@@ -39,6 +39,9 @@ export const gallery = [
   ],
   ['calla-vase', 'calla-vase', '白色海芋与龟背芋', '瓶插', 4, '#829695'],
   ['bird-vase', 'bird-vase', '天堂鸟与白花烛', '瓶插', 4, '#c4b6a6'],
+  ['cotton-vase', 'cotton-vase', '棉花与银柳', '瓶插', 5, '#a89c8e'],
+  ['winter-vase', 'winter-vase', '冬青果与雪松', '瓶插', 6, '#89968d'],
+  ['lotus', 'lotus', '荷风 · 一花一叶一蓬', '瓶插', 3, '#6f8080'],
 ].map(([photo, key, title, kind, stems, tone], i) => ({
   slot: i + 1,
   photo,
@@ -50,8 +53,8 @@ export const gallery = [
 }))
 
 export const featuredSlots = [
-  5, 1, 4, 2, 7, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+  5, 1, 4, 2, 7, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
 ]
 export const shelfSlots = [
-  16, 17, 14, 15, 12, 13, 10, 11, 8, 9, 1, 4, 7, 2, 3, 6, 5,
+  18, 19, 20, 16, 17, 14, 15, 12, 13, 10, 11, 8, 9, 1, 4, 7, 2, 3, 6, 5,
 ]

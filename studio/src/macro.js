@@ -41,7 +41,8 @@ export function giftSubjects(samples, target) {
   const cost = (p) =>
     (mainTypes.has(p.target.type) ? 0 : 1) +
     (p.u - 0.5) ** 2 +
-    (p.v - 0.42) ** 2
+    (p.v - 0.42) ** 2 -
+    (p.foliage ? p.merit || 0 : 0)
   const choices = (heads.length ? heads : [...samples]).sort(
     (a, b) => cost(a) - cost(b),
   )

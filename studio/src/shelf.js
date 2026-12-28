@@ -40,6 +40,7 @@ const index = flowers.map(([name, code], t) => ({
       '·' +
       family(name, t) +
       (variety(t)?.form || '') +
+      (variety(t)?.alias || '') +
       '#' +
       t,
   ),
@@ -52,7 +53,9 @@ export function shelfTypes(scene, source, role, query) {
     const entry = index[t]
     return (
       (role === 'all' || entry.roles.includes(role)) &&
-      entry.text.includes(find)
+      (/^b\d{2,3}$/.test(find) && Number(find.slice(1)) >= 53
+        ? t === Number(find.slice(1))
+        : entry.text.includes(find))
     )
   })
 }

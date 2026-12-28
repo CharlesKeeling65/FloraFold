@@ -1,3 +1,4 @@
+import { plantFiles } from './plant-packs.mjs'
 import { gallery } from '../studio/src/gallery.js'
 // Measure a local split of the Web entry. It has no platform SDK or user
 // permissions and must not be sent to a platform. Run after npm run build.
@@ -33,6 +34,11 @@ for (const { slot: i } of gallery) {
 }
 files['flowers.js'] = new Uint8Array(flowers)
 files['classic.html'] = new Uint8Array(classic)
+for (const name of plantFiles) {
+  const path = 'botany/' + name
+  files[path] = new Uint8Array(await readFile('docs/' + path))
+}
+await mkdir(new URL('botany/', folder), { recursive: true })
 for (const part of await readdir('docs/stems'))
   files['stems/' + part] = new Uint8Array(await readFile('docs/stems/' + part))
 await mkdir(new URL('stems/', folder), { recursive: true })

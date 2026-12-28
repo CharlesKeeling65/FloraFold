@@ -11,7 +11,11 @@ import { branch, check, flowers, history, initial } from '../src/state.js'
 import { inspectLeaves } from '../src/trim-contact.js'
 
 const roundTrip = (p) => check(JSON.parse(JSON.stringify(p)))
-const additions = Array.from({ length: 32 }, (_, i) => i + 53)
+import { newPlants, packs } from '../src/plant-list.js'
+const additions = Array.from(
+  { length: 32 + newPlants.length },
+  (_, i) => i + 53,
+)
 
 test('four florist presets are editable, reproducible and independent', () => {
   assert.deepEqual(
@@ -36,12 +40,19 @@ test('four florist presets are editable, reproducible and independent', () => {
   }
 })
 
-test('a blank work and all original bouquets offer the same 85 forms in 36 families', () => {
+test('a blank work and all original bouquets offer the same complete set of families and forms', () => {
   const ids = flowers.map((_, i) => i)
-  assert.equal(ids.length, 85)
+  assert.equal(ids.length, 85 + newPlants.length)
   for (const scene of [0, 1, 4, 5]) {
     const catalog = groups(shelfTypes(scene, 0, 'all', ''))
-    assert.equal(catalog.size, 36)
+    assert.equal(groups(ids.slice(0, 85)).size, 36)
+    assert.equal(
+      catalog.size,
+      new Set([
+        ...groups(ids.slice(0, 85)).keys(),
+        ...newPlants.map((f) => f.family),
+      ]).size,
+    )
     assert.deepEqual(
       [...catalog.values()].flat().sort((a, b) => a - b),
       ids,
@@ -54,9 +65,18 @@ test('a blank work and all original bouquets offer the same 85 forms in 36 famil
       [2, 6, 50, 54, 66],
     )
   }
-  const sources = [2, 3, 6, 7, 10, 11, 12, 13, 14].flatMap((n) =>
-    shelfTypes(0, n, 'all', ''),
-  )
+  const sources = [
+    2,
+    3,
+    6,
+    7,
+    10,
+    11,
+    12,
+    13,
+    14,
+    ...packs.map(([, id]) => id),
+  ].flatMap((n) => shelfTypes(0, n, 'all', ''))
   assert.deepEqual(
     sources.sort((a, b) => a - b),
     additions,
@@ -107,7 +127,7 @@ test('the extended insertion range moves a vertical stem by 23 cm and rejects ou
   assert.throws(() => place(24.1))
 })
 
-test('all 32 additions have indexed geometry and only the 20 flowering forms respond to opening', () => {
+test('all additions have indexed geometry and only the 20 flowering forms respond to opening', () => {
   assert.equal(additions.filter(canBloom).length, 20)
   for (const type of additions) {
     const b = branch(1, type)

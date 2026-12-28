@@ -1,3 +1,4 @@
+import { plantFiles } from './plant-packs.mjs'
 import { gallery } from '../studio/src/gallery.js'
 // Deliberate opt-in, read-only local Wi-Fi preview. No desktop file API,
 // server credentials or user data. Never bind all interfaces.
@@ -28,6 +29,7 @@ function add(name) {
 for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js'])
   add(page)
 for (const { slot: i } of gallery) add('gallery/' + i + '.jpg')
+for (const name of plantFiles) add('botany/' + name)
 for (const part of readdirSync(new URL('stems/', folder), {
   withFileTypes: true,
 }))
@@ -47,9 +49,11 @@ const server = createServer((req, res) => {
   res.writeHead(200, {
     'Content-Type': name.endsWith('.jpg')
       ? 'image/jpeg'
-      : name.endsWith('.js')
-        ? 'text/javascript; charset=utf-8'
-        : 'text/html; charset=utf-8',
+      : name.endsWith('.webp')
+        ? 'image/webp'
+        : name.endsWith('.js')
+          ? 'text/javascript; charset=utf-8'
+          : 'text/html; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'private, no-store',

@@ -1,3 +1,5 @@
+import { packs } from './plant-list.js'
+import { winterDesign } from './winter-designs.js'
 import { c1Design } from './c1-designs.js'
 import { b2Design } from './b2-designs.js'
 import { b1Design } from './b1-designs.js'
@@ -103,6 +105,7 @@ const draftMatch = /^#draft-([a-z0-9]+-[a-z0-9]+)$/.exec(location.hash)
 const startTrio = location.hash === '#starter'
 let p =
     trial ||
+    winterDesign(location.hash.slice(1)) ||
     c1Design(location.hash.slice(1)) ||
     b2Design(location.hash.slice(1)) ||
     b1Design(location.hash.slice(1)) ||
@@ -230,7 +233,7 @@ const row = (a, b) => `<div class="row">${a}${b}</div>`
 const options = (names, v, action) =>
   `<div class="actions">${names.map((n, i) => btn(action + ':' + i, n, '', v === i ? 'choice active' : 'choice')).join('')}</div>`
 const thumbnail = (t) =>
-  `<img draggable="false" alt="" src="${plates?.thumbs[t] || portraits[t]}">`
+  `<img ${t >= 85 ? 'loading="lazy" ' : ''}draggable="false" alt="" src="${plates?.thumbs[t] || portraits[t]}">`
 const gallery = (compact = false) =>
   '<div class="gallery">' +
   (compact ? demos : galleryEntries)
@@ -517,6 +520,7 @@ const sources = [
   [12, '主花与配花 · B1'],
   [13, '主花与配花 · B2'],
   [14, '结构花材 · C1'],
+  ...packs.map(([, source, title]) => [source, title]),
 ]
 function choices(key, label, action, items, value) {
   return (
@@ -618,7 +622,7 @@ function quickAdd() {
 }
 let shelf
 function library() {
-  // Selecting or nudging a stem doesn't change any of the base64 thumbnail
+  // Selecting or nudging a stem doesn't change any of the thumbnail
   // images. Keep the gallery nodes (and the user's search and scroll position).
   const key = list
     ? JSON.stringify([id, p.stems.map((b) => [b.id, b.type])])

@@ -1,10 +1,21 @@
 const assert = require('node:assert/strict')
-const batch = process.argv.includes('--c1')
-  ? 'c1'
-  : process.argv.includes('--b2')
-    ? 'b2'
-    : 'b1'
+const batch = process.argv.includes('--c2')
+  ? 'c2'
+  : process.argv.includes('--c1')
+    ? 'c1'
+    : process.argv.includes('--b2')
+      ? 'b2'
+      : 'b1'
+const fixed = batch === 'c1' || batch === 'c2'
 const presets = {
+  c2: {
+    source: '15',
+    vases: [
+      ['cotton-vase', [85, 58, 77, 76, 103]],
+      ['winter-vase', [95, 58, 86, 87, 85, 94]],
+      ['lotus', [168, 167, 104]],
+    ],
+  },
   b1: {
     source: '12',
     vases: [
@@ -28,7 +39,7 @@ const presets = {
   },
 }
 const { source, vases } = presets[batch]
-const additions = vases.map(([, types]) => types[0])
+const additions = batch === 'c2' ? [85, 86] : vases.map(([, types]) => types[0])
 require('./botanical-flow.cjs')(
   batch,
   async ({
@@ -83,6 +94,7 @@ require('./botanical-flow.cjs')(
       await tap('mobile:list')
       await tap('pick:1')
       const start = before.stems[0]
+      const rotated = Number((start.spin + 23).toFixed(1))
       await slide('tilt', start.tilt + 4)
       await shot(key + '-tilt')
       const tilted = (await save()).stems[0]
@@ -100,10 +112,10 @@ require('./botanical-flow.cjs')(
         await tap('undo')
         assert.deepEqual(await save(), before)
       }
-      if (batch === 'c1') {
+      if (fixed) {
         assert.equal(await page.locator('[data-range="bloom"]').count(), 0)
-        await slide('spin', start.spin + 23)
-        assert.equal((await save()).stems[0].spin, start.spin + 23)
+        await slide('spin', rotated)
+        assert.equal((await save()).stems[0].spin, rotated)
       } else {
         await slide('bloom', 0.73)
         assert.equal((await save()).stems[0].bloom, 0.73)
@@ -121,7 +133,7 @@ require('./botanical-flow.cjs')(
       assert.equal(after.camera.target.id, 1)
       assert.equal(after.camera.focusMode, 'track')
       assert.equal(after.stems[0].cut, 1.5)
-      if (batch === 'c1') assert.equal(after.stems[0].spin, start.spin + 23)
+      if (fixed) assert.equal(after.stems[0].spin, rotated)
       else assert.equal(after.stems[0].bloom, 0.73)
       const image = await photo()
       await reopen(key + '-reopen', after)
@@ -130,7 +142,7 @@ require('./botanical-flow.cjs')(
       console.log(
         'PASS',
         key,
-        batch === 'c1' ? 'rotate' : 'bloom',
+        fixed ? 'rotate' : 'bloom',
         'undo/redo, tracking, trim, JSON and PNG roundtrip',
       )
     }

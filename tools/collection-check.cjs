@@ -6,6 +6,10 @@ const folder = 'dist/collection-qa/'
 fs.mkdirSync(folder, { recursive: true })
 const file = pathToFileURL('dist/FloraFold.html').href
 async function test() {
+  const { groups } = await import('../studio/src/custom.js')
+  const { shelfTypes } = await import('../studio/src/shelf.js')
+  const types = shelfTypes(0, 0, 'all', '')
+  const familyCount = groups(types).size
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_BIN,
     chromiumSandbox: true,
@@ -130,9 +134,9 @@ async function test() {
     assert.equal(await count(), 0)
     assert.equal(
       await page.locator('#shelfCount').textContent(),
-      '36 组 · 85 款',
+      familyCount + ' 组 · ' + types.length + ' 款',
     )
-    assert.equal(await page.locator('#cards .species').count(), 36)
+    assert.equal(await page.locator('#cards .species').count(), familyCount)
     await shot('blank')
     await click('forms:12')
     await shot('forms')

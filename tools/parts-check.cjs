@@ -24,6 +24,11 @@ const assert = require('node:assert/strict')
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     p.setDefaultTimeout(12000)
+    const included = []
+    p.on('request', (req) => {
+      if (/\/botany\/\w+\.js\?v=/.test(req.url()))
+        included.push(new URL(req.url()).pathname.split('/').pop())
+    })
     await p.goto(pathToFileURL('docs/studio.html').href + '#blank')
     const ready = () =>
       p.waitForFunction(
@@ -67,6 +72,27 @@ const assert = require('node:assert/strict')
     await click('undo')
     assert.equal(await count(), 3)
     await click('redo')
+    assert.equal(await count(), 4)
+    assert.deepEqual(included, [])
+    await p.evaluate(() => {
+      const append = document.head.append.bind(document.head)
+      document.head.append = (tag) => {
+        if (tag.src?.includes('/botany/c2.js')) {
+          document.head.append = append
+          tag.onerror()
+        } else append(tag)
+      }
+    })
+    await click('add:85')
+    assert.equal(rejects, 2)
+    assert.equal(await count(), 4)
+    await click('add:85')
+    assert.equal(await count(), 5)
+    await click('add:85')
+    assert.equal(await count(), 6)
+    assert.deepEqual(included, ['c2.js'])
+    await click('undo')
+    await click('undo')
     assert.equal(await count(), 4)
     await click('export')
     await p.waitForFunction(

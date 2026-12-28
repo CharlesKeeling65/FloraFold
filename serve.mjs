@@ -1,3 +1,4 @@
+import { plantFiles } from './tools/plant-packs.mjs'
 import { gallery } from './studio/src/gallery.js'
 import http from 'node:http'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -9,6 +10,10 @@ const files = new Map(
 )
 for (const { slot: i } of gallery) {
   const path = '/gallery/' + i + '.jpg'
+  files.set(path, readFileSync('docs' + path))
+}
+for (const name of plantFiles) {
+  const path = '/botany/' + name
   files.set(path, readFileSync('docs' + path))
 }
 for (const name of readdirSync('docs/stems')) {
@@ -99,10 +104,12 @@ http
           ? 'video/mp4'
           : path.endsWith('.png')
             ? 'image/png'
-            : path.endsWith('.jpg')
-              ? 'image/jpeg'
-              : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
-                '; charset=utf-8',
+            : path.endsWith('.webp')
+              ? 'image/webp'
+              : path.endsWith('.jpg')
+                ? 'image/jpeg'
+                : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
+                  '; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': page.length,
       })

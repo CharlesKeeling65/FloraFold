@@ -1,3 +1,4 @@
+import { newPlants } from '../src/plant-list.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
@@ -21,7 +22,24 @@ test('every studio stem has a bounded local proxy, independent of removable foli
     assert.ok(stems.length > 0 && stems.length <= 8, name)
     assert.equal(
       heads.length === 0,
-      [5, 58, 64, 65, 67, 68, 69, 75, 77, 78].includes(type),
+      [
+        5,
+        58,
+        64,
+        65,
+        67,
+        68,
+        69,
+        75,
+        77,
+        78,
+        ...newPlants
+          .filter(
+            (d) =>
+              d.role === 'leaf' && ![103, 115, 117, 121, 123].includes(d.type),
+          )
+          .map((d) => d.type),
+      ].includes(type),
       name,
     )
     assert.ok(heads.length <= 64, name)

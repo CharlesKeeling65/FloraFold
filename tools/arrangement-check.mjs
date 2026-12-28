@@ -2,6 +2,7 @@
 // Measures shared line length, not a count of visible defects. Independent
 // stems and panels only. Piping sewn to ribbon, each individual flower's
 // own parts and the intended insertion into foam are not clearance failures.
+import { winterDesign } from '../studio/src/winter-designs.js'
 import { c1Design } from '../studio/src/c1-designs.js'
 import { b2Design } from '../studio/src/b2-designs.js'
 import { b1Design } from '../studio/src/b1-designs.js'
@@ -156,6 +157,7 @@ function measure(n, wrapped) {
   const doc = layout(n)
   const p =
     wrapped ??
+    winterDesign(n) ??
     c1Design(n) ??
     b2Design(n) ??
     b1Design(n) ??
@@ -236,25 +238,40 @@ if (process.argv.includes('--a2'))
     'anthurium-leaf',
   )
 if (process.argv.includes('--b1')) samples.push('sun-trio', 'bell-trio')
-if (process.argv.includes('--b2')) samples.push('carnation-trio', 'lisianthus-trio')
+if (process.argv.includes('--b2'))
+  samples.push('carnation-trio', 'lisianthus-trio')
 if (process.argv.includes('--c1')) samples.push('calla-vase', 'bird-vase')
+if (process.argv.includes('--c2')) samples.push('cotton-vase', 'winter-vase', 'lotus')
+if (process.argv.includes('--studies')) {
+  const { newPlants } = await import('../studio/src/plant-list.js')
+  for (const { type } of newPlants) samples.push('study-' + type)
+}
 for (const n of samples) {
   const row = measure(n)
   console.log(JSON.stringify(row))
+  // With open vase compositions even a branch–branch crossing is unexpected.
+  // Older hand-tied samples keep the pre-existing tolerance at the grip.
+  const strict =
+    n === 'cotton-vase' ||
+    n === 'winter-vase' ||
+    n === 'lotus' ||
+    String(n).startsWith('study-')
   if (
     !process.argv.includes('--report') &&
-    [
-      'flower-flower',
-      ...(typeof n === 'string' ? ['flower-support'] : []),
-      'flower-paper',
-      'paper-paper',
-      'paper-support',
-      'paper-ribbon',
-      'flower-ribbon',
-      'ribbon-support',
-      'basket-flower',
-      'basket-support',
-    ].some((k) => row.cm[k])
+    (strict
+      ? Object.keys(row.cm).length > 0
+      : [
+          'flower-flower',
+          ...(typeof n === 'string' ? ['flower-support'] : []),
+          'flower-paper',
+          'paper-paper',
+          'paper-support',
+          'paper-ribbon',
+          'flower-ribbon',
+          'ribbon-support',
+          'basket-flower',
+          'basket-support',
+        ].some((k) => row.cm[k]))
   )
     process.exitCode = 1
 }

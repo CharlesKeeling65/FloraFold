@@ -72,6 +72,9 @@ fs.mkdirSync(out, { recursive: true })
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
     for (const slug of [
+      'cotton-vase',
+      'winter-vase',
+      'lotus',
       'calla-vase',
       'bird-vase',
       'carnation-trio',
@@ -92,7 +95,9 @@ fs.mkdirSync(out, { recursive: true })
     await p.evaluate(() => scrollTo(0, 0))
     assert.equal(await p.locator('canvas').count(), 0)
     assert(
-      !requests.some((url) => /\/(flowers\.js|stems\/|studio\.html)/.test(url)),
+      !requests.some((url) =>
+        /\/(flowers\.js|stems\/|botany\/|studio\.html)/.test(url),
+      ),
     )
     await tap('[data-turn="1"]')
     assert.equal(await loc('#feature h1').textContent(), '飞燕草与奶油玫瑰')

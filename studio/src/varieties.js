@@ -1,4 +1,6 @@
 // Append-only public IDs. The first 53 entries belong to the original studio.
+import { newPlants } from './plant-list.js'
+import { models } from './plant-models.js'
 import { catalog23, mesh23 } from './flora23.js'
 import { catalog6, mesh6 } from './flora6.js'
 import { catalog7, mesh7 } from './flora7.js'
@@ -26,6 +28,7 @@ export const additions = [
   lisianthus,
   calla,
   strelitzia,
+  ...newPlants,
 ]
 export const variety = (t) => additions[t - 53]
 export function sourceNumber(t) {
@@ -39,6 +42,7 @@ export function sourceNumber(t) {
   if (t === sunflower.type || t === bellflower.type) return 12
   if (t === carnation.type || t === lisianthus.type) return 13
   if (t === calla.type || t === strelitzia.type) return 14
+  return variety(t)?.source
 }
 const flowers = [
   '洋牡丹',
@@ -75,6 +79,8 @@ export function grow(b) {
   if (b.type === lisianthus.type) return meshLisianthus(b)
   if (b.type === calla.type) return meshCalla(b)
   if (b.type === strelitzia.type) return meshStrelitzia(b)
+  const def = variety(b.type)
+  if (def?.batch && models[def.batch]) return models[def.batch](b, def)
   if (b.type > 74) throw Error('请先注册花材生成器')
   const m = (b.type < 60 ? mesh23 : b.type < 70 ? mesh6 : mesh7)(b)
   const g = m.geometry

@@ -1,3 +1,4 @@
+import { newPlants } from '../src/plant-list.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -8,7 +9,10 @@ const sample = JSON.parse(
   readFileSync(new URL('../../recipes/first-three.json', import.meta.url)),
 )
 test('source-qualified codes unambiguously select each cutting', () => {
-  assert.equal(new Set(catalogue.map((x) => x.asset)).size, 85)
+  assert.equal(
+    new Set(catalogue.map((x) => x.asset)).size,
+    85 + newPlants.length,
+  )
   for (const { asset, type } of catalogue) {
     const doc = compose({ ...sample, stems: [{ asset }] })
     assert.equal(doc.stems[0].type, type)

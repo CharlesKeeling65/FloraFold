@@ -102,3 +102,38 @@ test('the hydrangea head radius comes from petals without changing the editing m
   close(giftHeads(heads, meshes)[0][2], measured[2] * 0.5)
   assert.equal(giftHeads([...heads, ...heads], meshes)[0][2], 2.6)
 })
+
+import { leafPortraits } from '../src/leaf-portrait.js'
+test('leaf-only gifts favour visible blade area without changing a chosen focus or a flower', () => {
+  const width = 160,
+    height = 150,
+    pixels = new Uint8Array(width * height * 4),
+    ids = [null, 1, 4]
+  function dot(x, y, token = 1) {
+    pixels.set([token, 40, 42, 255], 4 * ((height - 1 - y) * width + x))
+  }
+  for (let i = 0; i < height; i++) dot(80, i)
+  for (let x = 103; x < 131; x++) for (let y = 52; y < 87; y++) dot(x, y)
+  for (let x = 24; x < 47; x++) for (let y = 96; y < 118; y++) dot(x, y, 2)
+  const p = (x, y, id) => ({
+    id,
+    target: { type: 118 },
+    depth: 102.82,
+    name: '枫叶枝',
+    u: (x + 0.5) / width,
+    v: (y + 0.5) / height,
+  })
+  const samples = leafPortraits({ width, height, pixels, ids }, 1, p)
+  const gifts = giftSubjects(samples)
+  assert.ok(gifts.length >= 2 && gifts.length <= 9)
+  assert.ok(gifts[0].u > 103 / width)
+  assert.ok(gifts.some((g) => g.id === 4))
+  assert.ok(gifts.every((g) => g.foliage && !('merit' in g)))
+  assert.equal(
+    giftSubjects(samples, { ...p(80, 75, 1), visible: true })[0].tracked,
+    true,
+  )
+  assert.equal(giftSubjects([...samples, p(12, 12, 3)]).length, 1)
+  pixels.fill(0)
+  assert.deepEqual(leafPortraits({ width, height, pixels, ids }, 2, p), [])
+})

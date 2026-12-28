@@ -7,6 +7,10 @@ const assert = require('node:assert/strict')
 const folder = 'dist/qa'
 fs.mkdirSync(folder, { recursive: true })
 ;(async () => {
+  const { groups } = await import('../studio/src/custom.js')
+  const { shelfTypes } = await import('../studio/src/shelf.js')
+  const types = shelfTypes(0, 0, 'all', '')
+  const familyCount = groups(types).size
   const args = [
     '--no-first-run',
     '--disable-background-networking',
@@ -104,7 +108,7 @@ fs.mkdirSync(folder, { recursive: true })
     await click('freeStart')
     await count(0)
     await shot('blank')
-    assert.equal(await p.locator('#cards button.card').count(), 36)
+    assert.equal(await p.locator('#cards button.card').count(), familyCount)
     const thumbs = await p
       .locator('#cards button.card')
       .evaluateAll((cs) =>
@@ -117,7 +121,10 @@ fs.mkdirSync(folder, { recursive: true })
       )
     fs.writeFileSync(folder + '/portraits.json', JSON.stringify(thumbs))
     await click('role:leaf')
-    assert.equal(await p.locator('#cards button.card').count(), 9)
+    assert.equal(
+      await p.locator('#cards button.card').count(),
+      groups(shelfTypes(0, 0, 'leaf', '')).size,
+    )
     await click('role:all')
     await click('starter')
     await count(3)

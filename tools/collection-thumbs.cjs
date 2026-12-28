@@ -33,9 +33,23 @@ window.draw=t=>{
  const cam=new T.OrthographicCamera(-w/2,w/2,w*.56,-w*.56,.1,300)
  if(m.geometry.userData.focusHeads.length)center.y-=w*.075
  cam.position.copy(center).add((t===75||t===78||t===79||t===80||t===82||t===84)?new T.Vector3(14,16,94):new T.Vector3(18,54,88))
+ if(t>=85){
+  const lift=new T.Vector3(.10,.17,1).normalize(),right=new T.Vector3().crossVectors(cam.up,lift).normalize()
+  const up=new T.Vector3().crossVectors(lift,right), extent=new T.Box3()
+  for(let i=0;i<p.count;i++) {
+    v.fromBufferAttribute(p,i)
+    if(v.y>=Math.min(15,.43*m.geometry.boundingBox.max.y))extent.expandByPoint(new T.Vector3(v.dot(right),v.dot(up),v.dot(lift)))
+  }
+  const mid=extent.getCenter(new T.Vector3()), ext=extent.getSize(new T.Vector3())
+  const half=Math.max(5,ext.x*.555,ext.y*.49)
+  center.copy(lift).multiplyScalar(mid.z).addScaledVector(right,mid.x).addScaledVector(up,mid.y)
+  cam.position.copy(center).addScaledVector(lift,96)
+  Object.assign(cam,{left:-half,right:half,top:half*1.12,bottom:-half*1.12})
+  cam.updateProjectionMatrix()
+ }
  cam.lookAt(center)
  r.render(scene,cam)
- scene.remove(m)
+ scene.remove(m);m.geometry.dispose();m.material.dispose()
  const c=document.createElement('canvas');c.width=125;c.height=140
  c.getContext('2d').drawImage(r.domElement,0,0,125,140)
  return [r.domElement.toDataURL(),c.toDataURL('image/webp',.82)]
@@ -65,17 +79,23 @@ window.draw=t=>{
     const page = await browser.newPage()
     await page.route('**/*', (r) => r.abort())
     await page.addScriptTag({ content: source })
-    const batch = process.argv.includes('--c1')
-      ? [83, 84]
-      : process.argv.includes('--b2')
-        ? [81, 82]
-        : process.argv.includes('--b1')
-          ? [79, 80]
-          : process.argv.includes('--a2')
-            ? [77, 78]
-            : process.argv.includes('--a1')
-              ? [75, 76]
-              : null
+    const { newPlants } = await import('../studio/src/plant-list.js')
+    const selected = newPlants
+      .filter((d) => process.argv.includes('--' + d.batch))
+      .map((d) => d.type)
+    const batch = selected.length
+      ? selected
+      : process.argv.includes('--c1')
+        ? [83, 84]
+        : process.argv.includes('--b2')
+          ? [81, 82]
+          : process.argv.includes('--b1')
+            ? [79, 80]
+            : process.argv.includes('--a2')
+              ? [77, 78]
+              : process.argv.includes('--a1')
+                ? [75, 76]
+                : null
     const out = batch ? JSON.parse(fs.readFileSync('media/specimens.json')) : {}
     fs.mkdirSync('dist/thumbs', { recursive: true })
     for (const t of await page.evaluate(() => window.types)) {
