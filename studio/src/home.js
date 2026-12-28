@@ -9,7 +9,7 @@ import {
 } from './works.js'
 import { go, draftPrefix } from './navigation.js'
 
-import { gallery, featuredSlots as lineup, shelfSlots, vaseSlots } from './gallery.js'
+import { gallery, featuredSlots, shelfSlots, vaseSlots } from './gallery.js'
 const $ = (s) => document.querySelector(s)
 const img = (n) =>
   globalThis.FloraFoldPhotos?.[n - 1] || './gallery/' + n + '.jpg'
@@ -45,7 +45,8 @@ document.body.innerHTML = `<div id="home">
 // The shared theme module runs after the appearance picker exists.
 const main = $('main'),
   sheet = $('dialog')
-let feature = 0,
+let lineup = featuredSlots,
+  feature = 0,
   cards = [],
   drafts = [],
   active,
@@ -89,7 +90,7 @@ function hero() {
   const host = $('#feature')
   host.style.backgroundColor = tone
   host.innerHTML = `<img src="${img(n)}" fetchpriority="high" alt="${title}"><div class="caption">
- <span>本期精选　/　${kind}</span><h1>${title}</h1>
+ <span>本期精选　/　${vaseSlots.includes(n) ? title.split(' · ')[1] : kind}</span><h1>${vaseSlots.includes(n) ? title.split(' · ')[0] : title}</h1>
  <button data-start="${key}">用这束花创作 ${arrow}</button></div>
  <div class="turn"><button data-turn="-1" aria-label="上一束">${chevron}</button><span>${feature + 1} / ${lineup.length}</span><button data-turn="1" aria-label="下一束">${chevron}</button></div>`
 }
@@ -118,13 +119,21 @@ const photos =
     : null
 function setShelf(fresh) {
   const chosen = fresh ? vaseSlots : shelfSlots
+  const next = fresh ? vaseSlots : featuredSlots
+  if (lineup !== next) feature = 0
+  lineup = next
+  hero()
   for (const control of main.querySelectorAll('[data-shelf]'))
     control.setAttribute('aria-pressed', String((control.dataset.shelf === 'new') === fresh))
   photos?.disconnect()
   const grid = $('#samples')
   grid.innerHTML = chosen.map((n) => {
     const { title, key, kind, tone, stems } = gallery[n - 1]
-    return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span><b>${title}</b><small>${kind} · ${stems} 枝</small></button>`
+    const [label, flowers] = vaseSlots.includes(n) ? title.split(' · ') : [title]
+    const summary = flowers
+      ? `<b class="named">${label}<span>${stems} 枝</span></b><small>${flowers}</small>`
+      : `<b>${label}</b><small>${kind} · ${stems} 枝</small>`
+    return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span>${summary}</button>`
   }).join('')
   if (!fresh) grid.insertAdjacentHTML('beforeend',
     `<button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button>`)
@@ -140,7 +149,6 @@ function landing() {
  <button data-shelf="all" aria-controls="samples">全部 ${shelfSlots.length}</button>
  <button data-shelf="new" aria-controls="samples">新瓶插 ${vaseSlots.length}</button></div>
  <section class="grid" id="samples" aria-label="瓶插与花束示例"></section>`
-  hero()
   setShelf(location.hash === '#new-vases')
   let touch
   const host = $('#feature')

@@ -71,6 +71,15 @@ fs.mkdirSync(out, { recursive: true })
     await p.goto(input)
     await loc('#feature img').evaluate((i) => i.decode())
     await shot('home')
+    await tap('[data-shelf=new]')
+    assert.equal(new URL(p.url()).hash, '#new-vases')
+    assert.equal(await p.locator('#samples [data-photo]').count(), 20)
+    assert.equal(await loc('#feature h1').textContent(), '绛雨')
+    await tap('[data-turn="-1"]')
+    assert.equal(await loc('#feature h1').textContent(), '贝壳粉')
+    await tap('[data-shelf=all]')
+    assert.equal(await p.locator('#samples [data-photo]').count(), 40)
+    assert.equal(new URL(p.url()).hash, '#home')
     for (const slug of [
       'cloth-vase',
       'rime-vase',

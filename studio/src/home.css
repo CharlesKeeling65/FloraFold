@@ -798,3 +798,13 @@ form button.primary {
 .sample-tabs button {
   min-height: 44px;
 }
+.sample .named {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.named span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
