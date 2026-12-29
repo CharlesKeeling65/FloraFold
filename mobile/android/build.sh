@@ -16,7 +16,7 @@ cp mobile/icon-512.png "$build/res/drawable-nodpi/florafold.png"
 "$tools/aapt2" compile --dir "$build/res" -o "$build/res.zip"
 "$tools/aapt2" link -I "$android" --version-code "$code" --version-name "$version" \
   --manifest mobile/android/AndroidManifest.xml -A "$assets" -o "$build/base.apk" "$build/res.zip"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$android" -d "$build/classes" mobile/android/*.java
+javac -encoding UTF-8 --release 8 -classpath "$android" -d "$build/classes" mobile/android/*.java
 jar cf "$build/studio.jar" -C "$build/classes" .
 "$tools/d8" --release --min-api 29 --lib "$android" --output "$build/dex" "$build/studio.jar"
 (cd "$build/dex" && zip -q "$build/base.apk" classes.dex)

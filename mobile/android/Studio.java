@@ -165,7 +165,7 @@ public final class Studio extends Activity {
 
     // Accept a bounded stream from the bundled main page. Only the OS picker
     // supplies a destination. The app has no general write permission.
-    final class Export {
+    public final class Export {
         private File working, ready;
         private FileOutputStream stream;
         private String title, type;

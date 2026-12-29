@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.charleskeeling65.florafold.test">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
+    <application android:label="FloraFold smoke tests" />
+    <instrumentation android:name=".Offline"
+        android:targetPackage="io.github.charleskeeling65.florafold" />
+</manifest>

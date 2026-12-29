@@ -41,6 +41,9 @@ jobs:
           retention-days: 3
           compression-level: 0
 
+      - name: Verify in airplane mode on the Android 15 emulator
+        run: bash mobile/android/test.sh
+
   ios:
     name: iOS device, Simulator and Xcode project
     runs-on: macos-26

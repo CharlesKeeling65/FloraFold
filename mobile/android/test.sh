@@ -1,0 +1,44 @@
+#!/bin/bash
+# Dedicated, disposable runner only. No personal devices or signing identities.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test "${GITHUB_ACTIONS:-}" = true
+sdk=${ANDROID_HOME:?}
+tools=$sdk/build-tools/36.0.0
+android=$sdk/platforms/android-36/android.jar
+image='system-images;android-35;google_apis;x86_64'
+build=$(mktemp -d)
+mkdir -p "$build/classes" "$build/dex"
+export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
+if ! test -w /dev/kvm; then
+  sudo chgrp "$(id -g)" /dev/kvm
+  sudo chmod g+rw /dev/kvm
+fi
+sdkmanager "$image" > "$build/sdk.log"
+echo no | avdmanager create avd --name flora --package "$image" --device pixel_6
+emulator -avd flora -no-window -gpu swiftshader -no-audio -no-snapshot -no-boot-anim -cores 2 -memory 3072 > "$build/emulator.log" 2>&1 &
+emulator_pid=$!
+trap 'tail -20 "$build/emulator.log"; kill "$emulator_pid" || true' EXIT
+"$tools/aapt2" link -I "$android" --manifest mobile/android/test/AndroidManifest.xml -o "$build/check.apk"
+javac -encoding UTF-8 --release 8 -classpath "$android" -d "$build/classes" mobile/android/test/*.java
+jar cf "$build/check.jar" -C "$build/classes" .
+"$tools/d8" --release --min-api 29 --lib "$android" --output "$build/dex" "$build/check.jar"
+(cd "$build/dex" && zip -q "$build/check.apk" classes.dex)
+keytool -genkeypair -keystore "$build/temp.p12" -alias smoke -keyalg RSA -storepass testing -validity 1 -dname "CN=Simulator"
+for apk in dist/mobile/*-unsigned.apk "$build/check.apk"; do
+  "$tools/apksigner" sign --ks "$build/temp.p12" --ks-pass pass:testing --out "$build/signed-$(basename "$apk")" "$apk" || exit 1
+done
+timeout 150 adb wait-for-device
+timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+adb shell input keyevent 82
+adb shell cmd connectivity airplane-mode enable
+adb install "$build"/signed-FloraFold-*-unsigned.apk
+adb install "$build/signed-check.apk"
+for reopen in no yes; do
+  timeout 210 adb shell am instrument -w -e reopen "$reopen" io.github.charleskeeling65.florafold.test/.Offline | tee "$build/result"
+  if ! grep -q FLORAFOLD_OFFLINE_OK "$build/result"; then
+    adb logcat -d -t 2500 | grep -Ei 'AndroidRuntime|chromium|florafold' | tail -55 | cut -c1-320
+    exit 1
+  fi
+  adb shell am force-stop io.github.charleskeeling65.florafold
+done
