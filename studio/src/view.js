@@ -74,10 +74,19 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   const hardware =
     /NVIDIA|Radeon|Apple M\d|Arc\(TM\)/i.test(backend) && !software
   const live = hardware ? liveLight() : null
+  // Preserve the displayed canvas and the exact hit map. On a long pause
+  // only the linear colour/depth and MSAA attachments are expendable.
+  const touchScreen = navigator.maxTouchPoints > 0
+  let resting, parked = false
+  function rest() {
+    resting = undefined
+    if (!interrupted && !parked && !active && !springActive &&
+        lighting.status !== 'pending') paint.release()
+  }
   const lighting = lightController(
     () => {
       relit = true
-      if (last && !active) draw(last, selected)
+      if (last && !active && !parked) draw(last, selected)
     },
     (status) => {
       if (status === 'ready' && last && !last.scene) {
@@ -330,8 +339,13 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     quality = enhanced,
     fast = false,
     autoPaper = false,
+    isolate = false,
   ) {
     if (interrupted) return
+    if (resting !== undefined) {
+      clearTimeout(resting)
+      resting = undefined
+    }
     active = fast
     enhanced = quality
     const doc = layout(p.scene)
@@ -443,7 +457,9 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     fill.intensity = quality && !doc ? 1.55 : 1.77
     rim.intensity = quality && !doc ? 1.26 : 1.53
 
-    floor.visible = !p.hand
+    // The room supplies its own shelf contact. A studio floor would carry
+    // a cropped shadow into the transparent edge of the saved cover.
+    floor.visible = !p.hand && !isolate
     floor.position.y = p.vessel === 'small' ? 5 : 0
     const cutId =
       p.hand && !original
@@ -503,7 +519,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         ) {
           const group = holder
           window.requestIdleCallback(() => {
-            if (group !== holder || interrupted || !last || active) return
+            if (group !== holder || interrupted || parked || !last || active) return
             const branch = last.stems[0]
             const mesh = branch && peekStem(branch, last)
             if (mesh) beginPaper(last, () => mesh, branch)(branch)
@@ -511,11 +527,15 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         }
       }
     }
+    const kept = new Set(p.stems.map((b) => b.id))
     for (const [i, m] of meshMap)
-      if (!p.stems.some((b) => b.id === i)) {
+      if (!kept.has(i)) {
         dispose(m)
         meshMap.delete(i)
       }
+    // Fast autofocus reprojects the most recent settled samples. Photos
+    // use the already evaluated lens. Neither consumes a new flower list.
+    const collectHeads = !square && !fast
     const heads = [],
       focusHeads = []
     const targets = []
@@ -616,22 +636,27 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         m.updateWorldMatrix(true, false)
         live.move(m, preview.prime(m), origin.get(id))
       }
-      if (authored) {
+      if (authored)
         relight(m, quality, previewing && b.id === id ? 0.9 : 1, c.light)
+      else standardLight(m, quality, c.light)
+      // target() already updated the transform. Avoid traversing ancestors
+      // again for every floret in the same inflorescence.
+      if (!collectLight) m.updateWorldMatrix(true, false)
+      if (!collectHeads) continue
+      if (authored) {
         for (const pos of authored.heads)
           heads.push([
             b.id,
-            m.localToWorld(new T.Vector3(...pos)),
+            new T.Vector3(...pos).applyMatrix4(m.matrixWorld),
             2.6 * m.scale.x,
           ])
         continue
       }
-      standardLight(m, quality, c.light)
       if (specimen(b.type)) {
         for (const pos of specimen(b.type).heads)
           heads.push([
             b.id,
-            m.localToWorld(new T.Vector3(...pos)),
+            new T.Vector3(...pos).applyMatrix4(m.matrixWorld),
             flowers[b.type][3],
           ])
         continue
@@ -641,18 +666,17 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
         for (const [i, pos] of data.focusHeads.entries()) {
           const item = [
             b.id,
-            m.localToWorld(pos.clone()),
+            pos.clone().applyMatrix4(m.matrixWorld),
             (data.focusRadii?.[i] || flowers[b.type][3]) * m.scale.x,
           ]
-          heads.push(item)
           focusHeads.push(item)
         }
         continue
       }
       const h = flowers[b.type][2] - b.cut
-      const head = m.localToWorld(new T.Vector3(0, h, 0))
+      const head = new T.Vector3(0, h, 0).applyMatrix4(m.matrixWorld)
       for (const pos of m.geometry.userData.focusHeads)
-        focusHeads.push([b.id, m.localToWorld(pos.clone()), flowers[b.type][3]])
+        focusHeads.push([b.id, pos.clone().applyMatrix4(m.matrixWorld), flowers[b.type][3]])
       if (b.type !== 5 && b.type < 53)
         heads.push([b.id, head, flowers[b.type][3]])
     }
@@ -790,17 +814,16 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       selector.cache()
       cacheOnRest = false
     }
-    if (square) lastGeometry = ''
     // A photograph uses the exact focus/aperture already evaluated at rest.
     // Its different drawing-buffer size must not select another surface.
     cam.updateMatrixWorld()
-    const candidates = heads
-      .filter(([id]) => !meshMap.get(id).geometry.userData.focusHeads)
-      .concat(focusHeads)
-    if (!square) visibleCandidates = candidates
+    if (collectHeads)
+      visibleCandidates = heads
+        .filter(([id]) => !meshMap.get(id).geometry.userData.focusHeads)
+        .concat(focusHeads)
     const opticsCamera = square
       ? af.info?.camera || c
-      : af.update(p, candidates, gate, doc, geometry, fast, framing)
+      : af.update(p, visibleCandidates, gate, doc, geometry, fast, framing)
     const slot = square ? 0 : selector.slot(id)
     renderer.setClearColor(0, 0)
     // Prime selection and movement with initialized shadow maps. The last
@@ -837,9 +860,12 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       !shaded && (changed || relit),
       quality,
       doc,
+      isolate,
     )
     if (shaping) lastContent = lastGeometry = ''
     if (!square && framing) showFocus?.(af.info)
+    if (touchScreen && !square && !fast && !springActive && !parked)
+      resting = setTimeout(rest, 12000)
     relit = false
   }
   // A separate meter samples the complete, uncropped sensor at photo
@@ -858,20 +884,26 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   function capture(width, height, run) {
     if (interrupted) throw Error('正在恢复画布')
     try {
+      preview.release()
       renderer.setSize(width, height, false)
       return run()
     } finally {
-      // Both the pick mask and optics buffer belong to the working viewport.
-      lastGeometry = ''
+      relit = true
       draw(last, selected)
     }
   }
-  function snapshot(size = formats(last)[1]) {
+  function snapshot(size = formats(last)[1], isolate = false) {
     if (interrupted) throw Error('正在恢复画布')
     try {
-      draw(last, selected, size)
+      preview.release()
+      draw(last, selected, size, enhanced, false, false, isolate)
+      // A cover keeps the subject's optical alpha from this same draw.
+      // Canvas falls back to transparent PNG when WebP is unavailable.
+      if (isolate) return canvas.toDataURL('image/webp', 0.9)
       return canvas.toDataURL('image/png')
     } finally {
+      // The export resized the colour target but never wrote the hit map.
+      relit = true
       draw(last, selected)
     }
   }
@@ -913,6 +945,8 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     const [w, h] = formats(last)
     return capture(w, h, () => {
       const shot = photoCamera()
+      // Only the gift meter overwrites the editor's selection target.
+      lastGeometry = ''
       selector.draw(scene, shot, meshMap, floor)
       const meter = autofocus(canvas, shot, meshMap, selector)
       meter.update(
@@ -966,7 +1000,6 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
   // Keep the finished canvas and the editable meshes. Recreate disposable
   // working attachments when returning from another app, without a new
   // camera pose or any change to the project/undo history.
-  let parked = false
   document.addEventListener('visibilitychange', () => {
     if (interrupted || !last) return
     if (document.hidden) {
@@ -975,6 +1008,11 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       preview.release()
       selector.release()
       paint.release()
+      if (key.shadow.map) {
+        key.shadow.map.dispose()
+        key.shadow.map = null
+        renderer.shadowMap.needsUpdate = true
+      }
       lastGeometry = ''
       parked = true
     } else if (parked) {
@@ -1007,7 +1045,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
       motionPixels: preview.pixels,
     }
   }
-  const observer = new ResizeObserver(() => last && draw(last, selected))
+  const observer = new ResizeObserver(() => last && !parked && draw(last, selected))
   observer.observe(canvas)
   return {
     draw,
@@ -1016,6 +1054,7 @@ export async function studio(canvas, notify, initialDoc, showFocus) {
     leaveProject() {
       clearTimeout(pressureTimer)
       heldPose = null
+      preview.release()
       if (last?.scene || last?.stems.length >= 7) lighting.retire(true)
     },
     finishBloom,

@@ -8,6 +8,7 @@ import { a2Design } from './a2-designs.js'
 import { a1Design } from './a1-designs.js'
 import { go, draftPrefix } from './navigation.js'
 import { saveWork, getWork } from './works.js'
+import { studyFor } from './room.js'
 import { instrument } from './instrument.js'
 import { missing, fetchParts } from './load-parts.js'
 import { newKey, recent, checkpoint } from './drafts.js'
@@ -354,11 +355,11 @@ function vesselCommit(refine) {
   commit(refine)
 }
 const displayLens = (v) => Number(v.toFixed(2)) + ' mm'
-function toast(s) {
+function toast(s, duration = 2500) {
   clearTimeout(timer)
   $('#notice').textContent = s
   $('#notice').classList.add('show')
-  timer = setTimeout(() => $('#notice').classList.remove('show'), 2500)
+  timer = setTimeout(() => $('#notice').classList.remove('show'), duration)
 }
 let queued, zoomEnd, latest
 function preview(kind) {
@@ -427,17 +428,20 @@ function render(fast = false) {
     }
   }
   const pitch = $('[data-range=pitch]')
-  if (pitch) {
+  const pitchText = p.camera.pitch.toFixed(1) + '°'
+  if (pitch && (pitch.valueAsNumber !== p.camera.pitch ||
+      pitch.parentNode.querySelector('output').textContent !== pitchText)) {
     pitch.value = p.camera.pitch
-    pitch.parentNode.querySelector('output').textContent =
-      p.camera.pitch.toFixed(1) + '°'
+    pitch.parentNode.querySelector('output').textContent = pitchText
     pitch.style.setProperty('--pc', (100 * (p.camera.pitch + 15)) / 104 + '%')
   }
   const zoom = Math.round(p.camera.zoom * 100) + '%'
   if ($('#zoom').textContent !== zoom) $('#zoom').textContent = zoom
-  if ($('#meter'))
-    $('#meter').textContent =
-      '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
+  const meterLabel = $('#meter')
+  if (meterLabel) {
+    const text = '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
+    if (meterLabel.textContent !== text) meterLabel.textContent = text
+  }
 }
 function commit(refine = false) {
   H.record(p, refine)
@@ -1137,14 +1141,22 @@ async function coverImage() {
   // Do not store a camera overlay, a transient spring pose or a high-DPR capture.
   if (!p.stems.length) return ''
   await view.settle()
+  const url = view.snapshot(512, true)
+  if (!/^data:image\/(webp|png);base64,/.test(url)) return ''
+  if (url.length < 500000) return url
+  // Very detailed PNG fallbacks can exceed the work card's character limit.
+  // Resample the existing transparent image, never render the scene twice.
   const source = new Image()
-  source.src = view.snapshot(512)
+  source.src = url
   await source.decode()
   const small = document.createElement('canvas')
-  small.width = source.naturalWidth
-  small.height = source.naturalHeight
-  small.getContext('2d').drawImage(source, 0, 0)
-  return small.toDataURL('image/jpeg', 0.86)
+  small.width = source.naturalWidth / 2
+  small.height = source.naturalHeight / 2
+  small.getContext('2d').drawImage(source, 0, 0, small.width, small.height)
+  const scaled = small.toDataURL('image/png')
+  return scaled.startsWith('data:image/png;') && scaled.length < 500000
+    ? scaled
+    : ''
 }
 let coverTask
 function storeDialog(where) {
@@ -1172,6 +1184,7 @@ function storeDialog(where) {
         const photo = new Image()
         photo.src = url
         photo.alt = '作品封面'
+        dest.style.backgroundColor = p.camera.bg
         dest.replaceChildren(photo)
       } else
         dest.textContent = p.stems.length
@@ -1222,13 +1235,17 @@ async function storeCurrent(copy) {
     show(
       '已保存到我的作品',
       '<div id="storePreview"></div>' +
-        btn('close', '继续创作', '', 'primary wide') +
+        (p.stems.length
+          ? btn('exhibit', '摆进花房', 'flower', 'primary wide')
+          : '') +
+        btn('close', '继续创作', '', 'wide') +
         btn('works', '查看我的作品', 'folder', 'wide'),
     )
     if (cover) {
       const photo = new Image()
       photo.src = cover
       photo.alt = '已保存的作品'
+      $('#storePreview').style.backgroundColor = p.camera.bg
       $('#storePreview').append(photo)
     } else $('#storePreview').textContent = title
   } catch (e) {
@@ -1805,7 +1822,14 @@ function action(code) {
       )
       return
     }
+    case 'exhibit':
+      if (savedWork && !dirty) {
+        modal.close()
+        go('room-' + savedWork.id, false)
+      }
+      return
     case 'home':
+    case 'room':
     case 'works':
       enterLibrary(a)
       return
@@ -1837,6 +1861,7 @@ function action(code) {
             btn('home', '返回首页', 'flower', 'wide'),
             btn('works', '我的作品', 'list', 'wide'),
           ) +
+          btn('room', '我的花房', 'flower', 'wide') +
           '<div id="recent"></div>' +
           gallery(),
       )
@@ -2349,7 +2374,11 @@ canvas.onpointerdown = (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
   if (pointers.size > 1) {
     if (drag?.orig) Object.assign(current(), drag.orig)
-    drag = { span: span(), zoom: p.camera.zoom }
+    drag = {
+      span: span(),
+      zoom: p.camera.zoom,
+      fromBranch: !!(drag?.orig || drag?.fromBranch),
+    }
     render()
     return
   }
@@ -2451,6 +2480,9 @@ function finish(e) {
     refresh()
     return
   }
+  // A camera-only move leaves the library, selection and project intact.
+  // A pinch that cancelled a stem drag still has to rebind its controls.
+  const cameraOnly = !orig && !drag.fromBranch && (drag.moved || drag.span)
   if (!orig && (drag.moved || drag.span)) {
     H.navigate(p.camera)
     remember()
@@ -2465,7 +2497,7 @@ function finish(e) {
     $('[data-act=redo]').disabled = true
   }
   if (glide) releaseGlide()
-  else if (mobile()) refresh()
+  else if (mobile() && !(cameraOnly && mode === 'adjust')) refresh()
   else render()
 }
 canvas.onpointerup =
@@ -2567,6 +2599,10 @@ async function startStudio() {
           ? '已贴好花信邮票 · 拍摄制卡后即可寄出'
           : '请在寄信时手动输入邮票码',
       )
+    if (new URLSearchParams(location.search).get('exercise') === '1') {
+      const task = studyFor(location.hash.slice(1))
+      if (task && !scan) toast(task, 9000)
+    }
     if (location.hash === '#import')
       show(
         '导入作品',

@@ -59,7 +59,7 @@ export function dampPose(current, target, dtMs, touch = false) {
   if (!(dtMs > 0)) return from
   // Direct manipulation responds in about one 60 Hz frame. The filter stays
   // exponential even at 120 Hz and never predicts past a pressure limit.
-  const fraction = -Math.expm1(-dtMs / (touch ? 17 : 28))
+  const fraction = -Math.expm1(-dtMs / (touch ? 13 : 28))
   const mix = (a, b) => a + fraction * (b - a)
   const angle = (a, b) => (a === b ? a : wrap(a + fraction * wrap(b - a)))
   const depth = mix(from.depth, to.depth),

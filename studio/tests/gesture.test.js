@@ -243,6 +243,8 @@ test('touch damping reduces lag at 60 and 120 Hz without overshooting a limit', 
   const first = dampPose(from, limit, frame, true)
   const half = dampPose(from, limit, frame / 2, true)
   const twice = dampPose(half, limit, frame / 2, true)
+  // Between 70% and 75% of a step at 60 Hz, independent of display rate.
+  assert.ok(first.depth > 13.5 && first.depth < 13.75)
   assert.ok(first.depth > dampPose(from, limit, frame).depth)
   assert.ok(first.depth < limit.depth && first.depth > half.depth)
   assert.ok(Math.abs(first.spin) >= 179)

@@ -5,6 +5,7 @@ import {
 } from './tools/plant-packs.mjs'
 import { newPlants } from './studio/src/plant-list.js'
 import { gallery } from './studio/src/gallery.js'
+import { roomPhotos } from './studio/src/room.js'
 import { splitPack } from './tools/flower-parts.mjs'
 import assets from './studio/src/assets.js'
 import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
@@ -26,6 +27,7 @@ const studioLicense =
   (await read('studio/vendor/fflate/LICENSE')) +
   '\n-->'
 const galleryFiles = new Set(gallery.map(({ slot }) => slot + '.jpg'))
+for (const name of Object.values(roomPhotos)) galleryFiles.add(name)
 const allowed = new Set([
   '.nojekyll',
   'design.md',
@@ -250,8 +252,16 @@ for (const { slot, photo: name } of gallery) {
   await writeFile('docs/gallery/' + slot + '.jpg', bytes)
   photos.push('data:image/jpeg;base64,' + bytes.toString('base64'))
 }
+const windowPhotos = {}
+for (const name of Object.values(roomPhotos)) {
+  const bytes = await readFile('media/' + name)
+  if (bytes.toString('ascii', 8, 12) !== 'WEBP' || bytes.length > 300000)
+    throw Error('Review room portrait ' + name)
+  await writeFile('docs/gallery/' + name, bytes)
+  windowPhotos[name] = 'data:image/webp;base64,' + bytes.toString('base64')
+}
 const brand = shell.match(/<h1[^>]*>(<svg.*?<\/svg>)/)[1]
-const homeStyle = await read('studio/src/home.css')
+const homeStyle = (await read('studio/src/home.css')) + '\n' + (await read('studio/src/room.css'))
 const homeApp = (await compile('studio/src/entry.js')).replace(
   '/*brand*/',
   () => brand,
@@ -314,9 +324,10 @@ const offline = shell
     '/*startup*/',
     () => `
 globalThis.FloraFoldOffline=true
-if (['','#home','#works','#new-vases'].includes(location.hash)){
+if (['','#home','#works','#new-vases','#room'].includes(location.hash)||/^#room-[a-f0-9]{32}$/.test(location.hash)){
  document.querySelector('style').textContent=${JSON.stringify(homeStyle)}
  document.body.replaceChildren()
+ globalThis.FloraFoldWindows=${JSON.stringify(windowPhotos)};
  globalThis.FloraFoldPhotos=${JSON.stringify(photos)};
  ${homeApp}
 }else{

@@ -1,0 +1,637 @@
+.room-heading,
+.room-switch,
+#roomSelection,
+.study-heading,
+.study-row,
+.mini,
+.room-plus {
+  display: flex;
+  align-items: center;
+}
+.room-heading,
+.study-heading {
+  justify-content: space-between;
+}
+.room-heading {
+  margin: 0 0 21px;
+}
+.room-heading h1 {
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+.room-switch {
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 30px;
+  gap: 3px;
+}
+.room-switch button {
+  font-size: 14px;
+  min-height: 38px;
+  min-width: 46px;
+  padding: 0 17px;
+  color: var(--muted);
+  border-radius: 30px;
+}
+.room-switch button[aria-pressed='true'] {
+  background: var(--active);
+  color: var(--ink);
+  box-shadow: 0 1px 6px #0002;
+}
+.room-switch svg,
+#exercise svg {
+  width: 19px;
+}
+#roomStage {
+  --wall: linear-gradient(
+    111deg,
+    #b1a087 0,
+    #e4d6c1 12%,
+    #e7dbc8 43%,
+    #d5ccb9 67%,
+    #aa9d86 100%
+  );
+  --sun: rgba(255, 249, 219, 0.78);
+  --board: linear-gradient(
+    112deg,
+    #a18a70 0%,
+    #ebd8bc 6%,
+    #ffefd4 27%,
+    #eddbc0 52%,
+    #c2ad8d 90%,
+    #ab9676
+  );
+  --rim: linear-gradient(104deg, #c1a687, #e5cdb1 26%, #bca689 67%, #978065);
+  --leaf: #635c46;
+  --shade: 0.37;
+  --shadow: #563e23;
+  --filter: sepia(0.06) saturate(0.94);
+  --grain: 0.075;
+  position: relative;
+  isolation: isolate;
+  height: clamp(312px, 38vw, 475px);
+  overflow: hidden;
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 55% 130%, #36251444, transparent 65%),
+    var(--wall);
+}
+#roomStage[data-light='dusk'] {
+  --wall: linear-gradient(
+    120deg,
+    #8f654e,
+    #ecb68b 21%,
+    #d29e85 56%,
+    #946c63 87%,
+    #795754
+  );
+  --board: linear-gradient(114deg, #c18c74, #ffdea4 28%, #d0966c 65%, #80544c);
+  --rim: linear-gradient(105deg, #bb8563, #dca374 24%, #855545 67%, #663f38);
+  --sun: #ffe1a3dc;
+  --shade: 0.53;
+  --leaf: #553834;
+  --shadow: #381720;
+  --filter: sepia(0.32) saturate(1.27) brightness(0.91);
+  --grain: 0.085;
+}
+#roomStage[data-light='night'] {
+  --wall: radial-gradient(
+    ellipse at 60% 55%,
+    #627086 0%,
+    #444c60 39%,
+    #232c41 82%,
+    #131928
+  );
+  --board: linear-gradient(106deg, #323947, #767477 44%, #737073 66%, #313746);
+  --rim: linear-gradient(106deg, #1d2133, #383848, #171c2b);
+  --sun: #a7c7ff38;
+  --leaf: #0c1425;
+  --shade: 0.45;
+  --shadow: #030813;
+  --filter: brightness(0.77) saturate(0.77);
+  --grain: 0.07;
+}
+.sunbeam,
+.sill,
+.grain,
+#pieces,
+.bough {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sunbeam {
+  inset: -14% -12%;
+  width: 124%;
+  height: 138%;
+  transform: skew(21deg) rotate(-8deg);
+  filter: blur(9px);
+  background: linear-gradient(
+    to right,
+    transparent 5%,
+    var(--sun) 5% 23%,
+    transparent 23% 25%,
+    var(--sun) 25% 46%,
+    transparent 46% 48%,
+    var(--sun) 48% 69%,
+    transparent 69%
+  );
+  mask-image: linear-gradient(
+    transparent,
+    black 4% 27%,
+    #0003 31.5%,
+    black 36% 81%,
+    transparent 89%
+  );
+  opacity: 0.84;
+}
+[data-light='dusk'] .sunbeam {
+  transform: skew(41deg) rotate(-11deg) translateX(-5%);
+  filter: blur(6px);
+}
+.bough {
+  color: var(--leaf);
+  filter: blur(11px);
+  opacity: var(--shade);
+  transform: scale(1.08);
+  transform-origin: top right;
+}
+.sill {
+  top: 77%;
+  height: 23%;
+  background:
+    linear-gradient(#59402128, transparent 9% 57%, #84643414 65%), var(--board);
+  box-shadow: 0 -2px 7px #4127051f;
+}
+.sill:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  filter: blur(3px);
+  background: linear-gradient(
+    114deg,
+    transparent 9%,
+    #46352820 10% 12%,
+    transparent 13% 43%,
+    #46352824 44% 46%,
+    transparent 47%
+  );
+  mask-image: linear-gradient(#000, transparent 80%);
+}
+.sill:after {
+  content: '';
+  position: absolute;
+  inset: 61% 0 0;
+  background: linear-gradient(#fff3, transparent 9%, #4533250b), var(--rim);
+  border-top: 1px solid #fffa;
+}
+.grain {
+  opacity: var(--grain);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.56' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='black' filter='url(%23a)' opacity='.95' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+#pieces {
+  display: flex;
+  align-items: stretch;
+  padding: 0 4%;
+  justify-content: space-between;
+}
+#pieces button {
+  flex: 1;
+  position: relative;
+  pointer-events: auto;
+  min-width: 0;
+  --footline: 15.5%;
+  --plant: 90%;
+  --max: 126%;
+}
+#pieces button:nth-child(2) {
+  --plant: 98%;
+  --footline: 16.4%;
+  --max: 132%;
+}
+#pieces button:nth-child(3) {
+  --plant: 94%;
+  --footline: 15%;
+}
+.specimen {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: var(--footline);
+  width: var(--max);
+  height: var(--plant);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.specimen:before,
+.specimen:after {
+  content: '';
+  position: absolute;
+  bottom: -1.6%;
+  height: 4%;
+  width: 35%;
+  left: 32.5%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--shadow) 12%,
+    transparent 71%
+  );
+  opacity: 0.66;
+  filter: blur(2px);
+}
+.specimen:after {
+  bottom: -2.2%;
+  height: 9%;
+  width: 74%;
+  left: 25%;
+  opacity: 0.34;
+  filter: blur(3px);
+}
+.specimen img {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform: translate(-50%, var(--foot));
+  filter: var(--filter);
+  z-index: 1;
+}
+.specimen > svg,
+.room-plus {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  transform: translate(-50%, -50%);
+}
+.specimen > svg {
+  color: #fff;
+  width: 52px;
+  height: 52px;
+}
+.specimen.framed {
+  width: 75%;
+  height: 57%;
+}
+.specimen.framed img {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  transform: translateX(-50%);
+  object-fit: contain;
+  border: 6px solid #fffaf1;
+  box-shadow:
+    2px 3px 15px #4632253b,
+    2px 0 #a79b89;
+  background: var(--mat);
+}
+.room-plus,
+#roomExpand,
+#roomMore,
+.room-secondary {
+  color: var(--ink);
+  min-width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border-radius: 24px;
+}
+#roomExpand,
+.room-plus {
+  background: #ffffffac;
+  color: #363634;
+  justify-content: center;
+  backdrop-filter: blur(12px);
+}
+#roomExpand {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+}
+#roomExpand svg {
+  width: 20px;
+}
+.room-plus {
+  top: 62%;
+}
+.room-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 3.7%;
+  width: 7px;
+  height: 7px;
+  background: #fff6;
+  box-shadow: 0 1px 4px #0002;
+  transform: translate(-50%, 50%);
+  border-radius: 10px;
+  transition: width 0.2s;
+}
+[aria-pressed='true'] > .room-dot {
+  width: 30px;
+  background: white;
+}
+#roomSelection {
+  gap: 10px;
+  padding: 20px 2px 26px;
+  border-bottom: 1px solid var(--rule);
+}
+.chosen {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+}
+#roomName {
+  font-size: 21px;
+  margin-bottom: 2px;
+}
+.room-secondary {
+  padding: 0 18px;
+  font-size: 15px;
+}
+#roomSelection button {
+  flex: none;
+}
+#roomMore svg {
+  stroke-width: 3;
+}
+#roomProblem:not(:empty) {
+  font-size: 14px;
+  margin-top: 10px;
+  color: var(--danger);
+}
+.study-heading {
+  margin: 18px 0 10px;
+}
+.study-heading h2 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.study-row {
+  gap: 21px;
+  background: var(--surface);
+  border-radius: 19px;
+  padding: 12px 22px 12px 12px;
+}
+.study-row img {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.study-row p {
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 15px;
+}
+.study-row button {
+  margin-left: auto;
+  flex: none;
+}
+.room-new {
+  margin-top: 14px;
+  width: 100%;
+}
+.option .mini {
+  flex: none;
+  justify-content: center;
+  margin: 8px 0;
+  width: 50px;
+  height: 54px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini + span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog h3 {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 0.5em;
+}
+dialog .option + p {
+  margin-top: 12px;
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  .room-heading h1 {
+    font-size: 28px;
+  }
+  .room-switch button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 740px) {
+  nav {
+    width: min(354px, 95vw);
+  }
+  nav a {
+    gap: 4px;
+    flex: auto;
+  }
+  .room-heading {
+    margin: 1px 0 14px;
+  }
+  .room-heading h1 {
+    font-size: 26px;
+    white-space: nowrap;
+  }
+  .room-switch {
+    gap: 1px;
+    padding: 3px;
+  }
+  .room-switch span {
+    display: none;
+  }
+  .room-switch button {
+    padding: 0;
+    min-width: 45px;
+  }
+  #roomStage {
+    height: clamp(207px, 63vw, 338px);
+    border-radius: 19px;
+  }
+  .sunbeam {
+    filter: blur(5px);
+  }
+  .bough {
+    filter: blur(7px);
+    transform: scale(0.74);
+    transform-origin: right top;
+  }
+  #pieces {
+    padding-inline: 1%;
+  }
+  #pieces button {
+    --max: 139%;
+    --plant: 90%;
+  }
+  #pieces button:nth-child(2) {
+    --max: 166%;
+    --plant: 100%;
+  }
+  #pieces button:nth-child(3) {
+    --max: 141%;
+  }
+  .specimen.framed img {
+    border-width: 3px;
+  }
+  .specimen.framed {
+    width: 87%;
+  }
+  #roomExpand {
+    top: 6px;
+    right: 6px;
+    background: transparent;
+    backdrop-filter: none;
+    color: white;
+    filter: drop-shadow(0px 1px 3px #0004);
+  }
+  #roomExpand svg {
+    width: 22px;
+  }
+  #roomSelection {
+    padding: 13px 0 17px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #roomSelection .primary,
+  .room-secondary {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  .chosen {
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  #roomName {
+    font-size: 19px;
+    min-width: 0;
+  }
+  .chosen small {
+    font-size: 13px;
+    flex: none;
+    max-width: 55%;
+  }
+  #roomMore {
+    margin-left: auto;
+  }
+  .study-heading {
+    margin: 10px 0 6px;
+  }
+  .study-heading h2 {
+    font-size: 20px;
+  }
+  .study-row {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    gap: 5px 14px;
+    border-radius: 15px;
+  }
+  .study-row img {
+    grid-row: span 2;
+    min-height: 113px;
+    width: 100%;
+    height: 100%;
+  }
+  .study-row b {
+    font-size: 16px;
+  }
+  .study-row p {
+    font-size: 14px;
+    margin-top: 3px;
+  }
+  .study-row .primary {
+    background: none;
+    color: var(--blue);
+    padding: 0;
+    margin: 0;
+    justify-self: start;
+  }
+}
+.admire {
+  overflow: hidden;
+  background: #141412;
+}
+.admire #home > header,
+.admire #home > footer,
+.admire .room > :not(#roomStage),
+.admire .room-dot {
+  display: none;
+}
+.admire #roomStage {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border-radius: 0;
+  width: 100%;
+  height: min(100dvh, 63vw);
+  z-index: 8;
+}
+.admire #pieces {
+  pointer-events: none;
+}
+.admire #pieces button {
+  pointer-events: none;
+}
+.admire .room-plus {
+  display: none;
+}
+@media (orientation: portrait) {
+  .admire #roomStage {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .admire #pieces button:not([aria-pressed='true']) {
+    display: none;
+  }
+  .admire #pieces button[aria-pressed='true'] {
+    --footline: 16.5%;
+    --plant: 89%;
+    --max: min(130vw, 90dvh);
+  }
+  .admire .specimen.framed {
+    width: min(82vw, 68dvh);
+  }
+  .admire .bough {
+    transform: translate(20%, -11%) scale(0.69);
+  }
+  .admire .sunbeam {
+    filter: blur(15px);
+  }
+  .admire #pieces {
+    touch-action: pan-y;
+    pointer-events: auto;
+  }
+  .admire #roomExpand {
+    background: #ffffffac;
+    color: #363634;
+    filter: none;
+  }
+}
+.admire #roomExpand {
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .specimen img {
+    transition: filter 0.45s;
+  }
+}

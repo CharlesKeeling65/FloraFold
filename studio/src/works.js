@@ -203,6 +203,22 @@ export function listWorks(limit = Infinity) {
   })
 }
 
+// The windowsill only needs the visible covers and, on arrival from a
+// save, the one being placed. Queue every read before yielding to Safari.
+export function getCards(ids) {
+  const keys = [...new Set(ids)].filter((id) => /^[a-f0-9]{32}$/.test(id))
+  if (!keys.length) return Promise.resolve([])
+  return transact('readonly', ({ cards, read, done }) => {
+    const list = []
+    let left = keys.length
+    for (const id of keys)
+      read(cards.get(id), (card) => {
+        if (card) list.push(card)
+        if (!--left) done(list)
+      })
+  })
+}
+
 function existing({ cards, projects, read }, id, revision, next) {
   requireValue(typeof id === 'string' && id)
   read(cards.get(id), (card) => {
@@ -244,6 +260,7 @@ function write(
     count: p.stems.length,
     hand: p.hand,
     vessel: p.vessel ?? 'vase',
+    bg: p.camera.bg,
     cover,
     favorite,
   }

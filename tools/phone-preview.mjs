@@ -1,5 +1,6 @@
 import { plantFiles } from './plant-packs.mjs'
 import { gallery } from '../studio/src/gallery.js'
+import { roomPhotos } from '../studio/src/room.js'
 // Deliberate opt-in, read-only local Wi-Fi preview. No desktop file API,
 // server credentials or user data. Never bind all interfaces.
 import { randomBytes } from 'node:crypto'
@@ -29,6 +30,7 @@ function add(name) {
 for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js'])
   add(page)
 for (const { slot: i } of gallery) add('gallery/' + i + '.jpg')
+for (const name of Object.values(roomPhotos)) add('gallery/' + name)
 for (const name of plantFiles) add('botany/' + name)
 for (const part of readdirSync(new URL('stems/', folder), {
   withFileTypes: true,

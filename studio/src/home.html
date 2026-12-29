@@ -12,7 +12,7 @@
 </head>
 <body>
 <script>
-if (!['','#home','#works','#new-vases'].includes(location.hash)) {
+if (!['','#home','#works','#new-vases','#room'].includes(location.hash) && !/^#room-[a-f0-9]{32}$/.test(location.hash)) {
  location.replace('./studio.html'+location.search+location.hash)
 } else {
  try {

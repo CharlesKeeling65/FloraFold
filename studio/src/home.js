@@ -1,5 +1,7 @@
 import { icon } from '../../src/icons.js'
 import licenseText from '../../LICENSE'
+import { createRoom, isRoom } from './room-ui.js'
+import { roomKey } from './room.js'
 import {
   listWorks,
   getWork,
@@ -39,7 +41,7 @@ const stamp = (t) =>
 const newButton = `<button data-new class="primary">${icon('plus')}新建</button>`
 document.body.innerHTML = `<div id="home">
 <header><div class="bar"><a href="#home" class="brand" aria-label="FloraFold 首页">/*brand*/FloraFold</a>
-<nav><a href="#home">${svg('M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z')}首页</a><a href="#works">${grid}我的作品</a></nav>
+<nav><a href="#home">${svg('M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z')}首页</a><a href="#room">${svg('M12 21v-7m0 3C6 17 3 14 3 9c5 0 8 2 9 6 1-4 4-6 9-6 0 5-3 8-9 8ZM9 10C8 7 10 4 12 2c2 2 4 5 3 8')}花房</a><a href="#works">${grid}我的作品</a></nav>
 <div class="actions"><label id="appearance"><select id="theme" aria-label="界面外观"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>${newButton}</div>
 </div></header><main></main>
 <footer><details class="license"><summary>个人非商业免费 · 使用许可</summary><div></div></details></footer>
@@ -71,6 +73,10 @@ function modal(title, body) {
 }
 const choice = (dest, label, ic) =>
   `<button class="option" data-start="${dest}">${icon(ic)}<span>${label}</span>${chevron}</button>`
+sheet.addEventListener('close', () => {
+  if (!sheet.open) sheet.replaceChildren()
+})
+const room = createRoom({ main, sheet, modal, toast, icon, svg, img, escape, cover })
 function create() {
   modal(
     '新建作品',
@@ -100,7 +106,7 @@ function hero() {
 }
 function cover(w) {
   return /^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(w.cover)
-    ? `<img src="${w.cover}" loading="lazy" alt="">`
+    ? `<img src="${w.cover}" loading="lazy" alt="" style="background-color:${/^#[a-f0-9]{6}$/i.test(w.bg) ? w.bg : 'var(--surface)'}">`
     : icon(w.hand ? 'wrap' : type(w) === '花篮' ? 'basket' : 'vase')
 }
 function recentRow(w, heading) {
@@ -186,6 +192,7 @@ function collection() {
   }
 }
 function display() {
+  if (isRoom()) return room.display(cards, warning)
   if ($('#recent')) {
     const w = [cards[0], drafts[0]]
       .filter(Boolean)
@@ -263,7 +270,7 @@ async function refresh() {
   let next = []
   let message = ''
   try {
-    next = await listWorks(library ? Infinity : 1)
+    next = await (isRoom() ? room.load() : listWorks(library ? Infinity : 1))
   } catch {
     message = '请检查浏览器的存储权限，或在工作室下载文件备份。'
   }
@@ -271,23 +278,26 @@ async function refresh() {
   cards = next.filter(
     (w) => /^[a-f0-9]{32}$/.test(w.id) && typeof w.title === 'string',
   )
-  drafts = draftList()
+  drafts = isRoom() ? [] : draftList()
   warning = message
   display()
 }
 function route() {
-  if (!['', '#home', '#works', '#new-vases'].includes(location.hash))
+  if (!isRoom() && !['', '#home', '#works', '#new-vases'].includes(location.hash))
     return go(location.hash.slice(1), true, true)
   photos?.disconnect()
   const lib = location.hash === '#works'
   if (sheet.open) sheet.close()
-  document.title = (lib ? '我的作品' : '花艺工作室') + ' · FloraFold'
+  document.title = (lib ? '我的作品' : isRoom() ? '我的花房' : '花艺工作室') + ' · FloraFold'
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === (lib ? '#works' : '#home'))
+    if (link.hash === (lib ? '#works' : isRoom() ? '#room' : '#home'))
       link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
+  active = null
+  room.leave()
   if (lib) collection()
+  else if (isRoom()) room.open()
   else landing()
   scrollTo(0, 0)
   refresh()
@@ -298,12 +308,17 @@ function manage(w) {
     `<button class="option" data-op="${key}">${icon(ic)}<span>${label}</span></button>`
   modal(
     nameOf(w),
-    `<p>${type(w)} · ${w.count} 枝 · ${stamp(w.updated)}</p>${op('edit', '继续创作', 'pen')}${op('rename', '重命名', 'tune')}${op('copy', '复制作品', 'copy')}${op('backup', '下载作品备份', 'down')}${op('delete', '删除作品', 'trash')}`,
+    `<p>${type(w)} · ${w.count} 枝 · ${stamp(w.updated)}</p>${op('edit', '继续创作', 'pen')}${w.count ? op('exhibit', '摆进花房', 'flower') : ''}${op('rename', '重命名', 'tune')}${op('copy', '复制作品', 'copy')}${op('backup', '下载作品备份', 'down')}${op('delete', '删除作品', 'trash')}`,
   )
 }
 async function perform(cmd, w) {
   if (!w) return
   const args = [w.id, w.revision]
+  if (cmd === 'exhibit') {
+    sheet.close()
+    location.hash = 'room-' + w.id
+    return
+  }
   if (cmd === 'edit') {
     sheet.close()
     return go('work-' + w.id)
@@ -365,11 +380,12 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button')
   if (!el || busy) return
   const d = el.dataset
+  if (isRoom() && room.handle(el)) return
   if ('new' in d) create()
   if ('close' in d) sheet.close()
   if (d.start) {
     if (sheet.open) sheet.close()
-    go(d.start)
+    go(d.start, true, false, el.id === 'roomStudy')
   }
   if (d.turn) turn(+d.turn)
   if (d.shelf && el.getAttribute('aria-pressed') !== 'true') {
@@ -390,6 +406,9 @@ document.addEventListener('click', (e) => {
   if (d.op) run(d.op, active)
 })
 window.addEventListener('hashchange', route)
+window.addEventListener('storage', (e) => {
+  if (isRoom() && (e.key === roomKey || e.key === null) && !sheet.open) refresh()
+})
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()
 })
