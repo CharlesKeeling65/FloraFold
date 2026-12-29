@@ -38,13 +38,23 @@ kill -0 "$emulator_pid"
 timeout 150 adb wait-for-device
 timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
 adb shell input keyevent 82
+adb shell wm size 720x1560
+adb shell wm density 320
+adb shell settings put system screen_off_timeout 600000
 adb shell cmd connectivity airplane-mode enable
-adb install "$build"/signed-FloraFold-*-unsigned.apk
-adb install "$build/signed-check.apk"
+adb install --no-incremental "$build"/signed-FloraFold-*-unsigned.apk
+adb install --no-incremental "$build/signed-check.apk"
+adb logcat -c
+adb logcat -v brief AndroidRuntime:E chromium:W ActivityManager:W WebViewFactory:I '*:S' >"$build/diagnostics" 2>&1 &
 for reopen in no yes; do
-  timeout 210 adb shell am instrument -w -e reopen "$reopen" io.github.charleskeeling65.florafold.test/.Offline | tee "$build/result"
+  echo "Check after restart: $reopen"
+  status=0
+  timeout 300 adb shell am instrument -w -r -e reopen "$reopen" io.github.charleskeeling65.florafold.test/.Offline | tee "$build/result" || status=$?
   if ! grep -q FLORAFOLD_OFFLINE_OK "$build/result"; then
-    adb logcat -d -t 2500 | grep -Ei 'AndroidRuntime|chromium|florafold' | tail -55 | cut -c1-320
+    echo "Instrumentation exited with $status"
+    adb devices
+    tail -40 "$build/diagnostics" | cut -c1-320
+    tail -75 "$build/emulator.log" | grep -iE 'fatal|crash|failed|error' || true
     exit 1
   fi
   adb shell am force-stop io.github.charleskeeling65.florafold

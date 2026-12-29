@@ -41,7 +41,10 @@ public final class Offline extends Instrumentation {
     }
 
     private void check(String expr) throws Exception {
-        long until = SystemClock.elapsedRealtime() + 55000;
+        Bundle progress = new Bundle();
+        progress.putString("condition", expr);
+        sendStatus(1, progress);
+        long until = SystemClock.elapsedRealtime() + 70000;
         do {
             if ("true".equals(evaluate("!!(" + expr + ")"))) return;
             SystemClock.sleep(260);
@@ -81,10 +84,10 @@ public final class Offline extends Instrumentation {
             click("[data-place=\"0\"]");
             check("document.querySelector('#roomEdit[data-start^=work-]')");
             result.putString("status", "FLORAFOLD_OFFLINE_OK");
-            finish(Activity.RESULT_OK, result);
+            finish(0, result);
         } catch(Exception error) {
             result.putString("error", error.toString());
-            finish(Activity.RESULT_CANCELED, result);
+            finish(1, result);
         }
     }
 }
