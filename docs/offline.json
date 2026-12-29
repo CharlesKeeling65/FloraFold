@@ -1,7 +1,7 @@
 {
   "version": "0.10.1",
-  "id": "4b483c20cbaddf2454b5",
-  "bytes": 45554752,
+  "id": "2dd1314099531bc6b67a",
+  "bytes": 45554748,
   "files": {
     "botany/B100.webp": "a9774128723aec93f221714557159649a7f9da0023ed6417ad37dea66c9ae7f5",
     "botany/B101.webp": "843ac88b00732dc23ce4828147705fee6c5a89d696418caf006c227930510afb",
@@ -211,7 +211,7 @@
     "gallery/window-coral.webp": "a975f48e7a9b5d956883596c568b182b7f7ce391830924296f6f0a7d1b265bfa",
     "gallery/window-freckle.webp": "139a548608c76407496badee95e432f12ccba3e4a49523cce0a93d71f87d541b",
     "gallery/window-lotus.webp": "6ae66d71cdf8166daab8fe75122560ce0db286b464843259e0e0722302b32635",
-    "index.html": "8d56058f12867591683a986f7edb06743ef29f1d4df09cdb648f7400362a5713",
+    "index.html": "554211d8f58f012be2ffd76ae357e4de28a0c164f8fb9506702eed2b1be00443",
     "stems/0-6.js": "429c18c4bf34f1eea7e0c0c29b8967fe6c0468c1026a07e4356a5692d6db23a7",
     "stems/0-7.js": "45b1a90da8054eaf8f65c57546424c1d3ccf1554514b0b4766e4429943408b84",
     "stems/0-8.js": "4b74e8dfb87f73e1ea7d7dd2849ff51ba0d162805657c401993e814f1fe9ad10",
@@ -260,7 +260,7 @@
     "stems/5-7.js": "1f591519e6d5b00563c9d3bb6f3976862cb83eb9060a63045fffa2afb19a15e7",
     "stems/5-8.js": "558f8e3973869aeeec51af320bb94eb37607c03c3290dab7f874f8765158182a",
     "stems/5-9.js": "600c873701ce78611d20ddf3390262e2a9233008d41205cde7c028dfc9ee2988",
-    "studio.html": "db734d115fba1fa591c309d5beb5a73962a97bc9daaa6957229aaeca819ee50b",
+    "studio.html": "45589f68fd04f5bc96030b71d38a94a89ce411551ec72ba1df5fbdd7f43ffd0a",
     "classic.html": "3da3fba378922492dcdbcf5c36d3cd387b67af7618e16fd4cc63a368e2ba394f",
     "install.html": "268464fa0431bf15baf3565400bb664a5e6b5a5a131571c42c36990f6d1dfb09",
     "studio.webmanifest": "2fe98b4b8e4e947f94484240deadb29abd1aaa50cd2d849bde59bbce4202098d",

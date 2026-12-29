@@ -9,13 +9,19 @@ android=$sdk/platforms/android-36/android.jar
 image='system-images;android-35;google_apis;x86_64'
 build=$(mktemp -d)
 mkdir -p "$build/classes" "$build/dex"
+export ANDROID_USER_HOME="$build/device"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
 if ! test -w /dev/kvm; then
   sudo chgrp "$(id -g)" /dev/kvm
   sudo chmod g+rw /dev/kvm
 fi
 sdkmanager "$image" > "$build/sdk.log"
-echo no | avdmanager create avd --name flora --package "$image" --device pixel_6
+echo no | avdmanager create avd --name flora --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/flower.avd"
+avdmanager list avd
+emulator -list-avds | grep -x flora
 emulator -avd flora -no-window -gpu swiftshader -no-audio -no-snapshot -no-boot-anim -cores 2 -memory 3072 > "$build/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'tail -20 "$build/emulator.log"; kill "$emulator_pid" || true' EXIT
@@ -28,6 +34,7 @@ keytool -genkeypair -keystore "$build/temp.p12" -alias smoke -keyalg RSA -storep
 for apk in dist/mobile/*-unsigned.apk "$build/check.apk"; do
   "$tools/apksigner" sign --ks "$build/temp.p12" --ks-pass pass:testing --out "$build/signed-$(basename "$apk")" "$apk" || exit 1
 done
+kill -0 "$emulator_pid"
 timeout 150 adb wait-for-device
 timeout 150 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
 adb shell input keyevent 82

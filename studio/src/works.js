@@ -120,7 +120,9 @@ function checkCover(cover) {
 
 function connect() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(database, 1)
+    // An older pinned Pages session can still open the common work stores
+    // after a later app adds optional object stores.
+    const request = indexedDB.open(database)
     let abandoned = false
     const stop = () => {
       abandoned = true

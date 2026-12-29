@@ -8,12 +8,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: mobile-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   android:
+    concurrency: android-${{ github.ref }}
     name: Android offline APK
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -45,9 +42,10 @@ jobs:
         run: bash mobile/android/test.sh
 
   ios:
+    concurrency: ios-${{ github.ref }}
     name: iOS device, Simulator and Xcode project
     runs-on: macos-26
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,19 +71,25 @@ jobs:
           retention-days: 3
           compression-level: 0
       - name: Test iPhone
-        timeout-minutes: 11
+        timeout-minutes: 19
         run: bash mobile/ios/test.sh iPhone
       - name: Test iPad
-        timeout-minutes: 11
+        timeout-minutes: 19
         run: bash mobile/ios/test.sh iPad
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: simulator-evidence
-          path: dist/iP*.png
+          path: |
+            dist/iP*.png
+            dist/iP*-shots/*.png
+            dist/iP*-shots/*.jpg
+            dist/iP*-shots/*.jpeg
+            dist/iP*-shots/manifest.json
           retention-days: 3
 
   publish:
+    concurrency: publish-${{ github.ref }}
     name: Verify signatures and publish the release
     if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'CharlesKeeling65/FloraFold'
     runs-on: ubuntu-24.04
