@@ -82,3 +82,44 @@ jobs:
           name: simulator-evidence
           path: dist/iP*.png
           retention-days: 3
+
+  publish:
+    name: Verify signatures and publish the release
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'CharlesKeeling65/FloraFold'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    needs: [android, ios]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a stable version on main
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-build
+          path: dist/mobile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios
+          path: dist/mobile
+      - name: Sign only if an Actions signing identity has been provisioned
+        env:
+          FLORAFOLD_KEYSTORE: ${{ secrets.FLORAFOLD_KEYSTORE }}
+          FLORAFOLD_KEY_PASSWORD: ${{ secrets.FLORAFOLD_KEY_PASSWORD }}
+        run: |
+          if test -n "${FLORAFOLD_KEYSTORE:-}"; then
+            bash mobile/android/sign.sh
+          else
+            echo "Using the offline signing path."
+          fi
+      - name: Check signed files against this run and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash mobile/publish.sh
