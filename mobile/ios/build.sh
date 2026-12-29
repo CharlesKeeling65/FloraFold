@@ -16,7 +16,7 @@ app="$derived/Build/Products/Release-iphoneos/FloraFold.app"
 test -x "$app/FloraFold"
 test ! -f "$app/embedded.mobileprovision"
 test -f "$app/Studio/index.html"
-xcrun lipo -verify_arch arm64 "$app/FloraFold"
+xcrun lipo "$app/FloraFold" -verify_arch arm64
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$version"
 out=$PWD/dist/mobile
 stage=$(mktemp -d)
