@@ -429,8 +429,11 @@ function render(fast = false) {
   }
   const pitch = $('[data-range=pitch]')
   const pitchText = p.camera.pitch.toFixed(1) + '°'
-  if (pitch && (pitch.valueAsNumber !== p.camera.pitch ||
-      pitch.parentNode.querySelector('output').textContent !== pitchText)) {
+  if (
+    pitch &&
+    (pitch.valueAsNumber !== p.camera.pitch ||
+      pitch.parentNode.querySelector('output').textContent !== pitchText)
+  ) {
     pitch.value = p.camera.pitch
     pitch.parentNode.querySelector('output').textContent = pitchText
     pitch.style.setProperty('--pc', (100 * (p.camera.pitch + 15)) / 104 + '%')
@@ -439,7 +442,8 @@ function render(fast = false) {
   if ($('#zoom').textContent !== zoom) $('#zoom').textContent = zoom
   const meterLabel = $('#meter')
   if (meterLabel) {
-    const text = '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
+    const text =
+      '1/' + meter(view.focus.info?.camera || p.camera).shutter + ' s'
     if (meterLabel.textContent !== text) meterLabel.textContent = text
   }
 }
@@ -1093,7 +1097,13 @@ function show(title, body) {
     row('<h2>' + title + '</h2>', btn('close', '', 'cross')) + body
   modal.showModal()
 }
+function exportFromDevice(body, ext) {
+  globalThis
+    .FloraFoldExport(body, ext.slice(1), p.title)
+    .catch(() => toast('未能导出，请检查存储空间后再试。'))
+}
 function download(url, ext) {
+  if (globalThis.FloraFoldExport) return exportFromDevice(url, ext)
   const a = document.createElement('a')
   a.download = p.title.replace(/[^a-z0-9\u3400-\u9fff._-]/gi, '_') + ext
   a.href = url
@@ -1101,6 +1111,7 @@ function download(url, ext) {
 }
 
 function downloadFile(file, extension) {
+  if (globalThis.FloraFoldExport) return exportFromDevice(file, extension)
   const url = URL.createObjectURL(file)
   download(url, extension)
   setTimeout(() => URL.revokeObjectURL(url), 10000)

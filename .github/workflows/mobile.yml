@@ -1,0 +1,51 @@
+name: Mobile packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/mobile-packages]
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: iOS device, Simulator and Xcode project
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Rebuild public resources
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          node mobile/package.mjs
+      - name: Compile the ARM64 app and Simulator app
+        run: bash mobile/ios/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios
+          path: dist/mobile/*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - name: Test iPhone
+        run: bash mobile/ios/test.sh iPhone
+      - name: Test iPad
+        run: bash mobile/ios/test.sh iPad
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulator-evidence
+          path: dist/iP*.png
+          retention-days: 3

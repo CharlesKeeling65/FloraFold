@@ -76,7 +76,17 @@ const choice = (dest, label, ic) =>
 sheet.addEventListener('close', () => {
   if (!sheet.open) sheet.replaceChildren()
 })
-const room = createRoom({ main, sheet, modal, toast, icon, svg, img, escape, cover })
+const room = createRoom({
+  main,
+  sheet,
+  modal,
+  toast,
+  icon,
+  svg,
+  img,
+  escape,
+  cover,
+})
 function create() {
   modal(
     '新建作品',
@@ -134,19 +144,29 @@ function setShelf(fresh) {
   lineup = next
   hero()
   for (const control of main.querySelectorAll('[data-shelf]'))
-    control.setAttribute('aria-pressed', String((control.dataset.shelf === 'new') === fresh))
+    control.setAttribute(
+      'aria-pressed',
+      String((control.dataset.shelf === 'new') === fresh),
+    )
   photos?.disconnect()
   const grid = $('#samples')
-  grid.innerHTML = chosen.map((n) => {
-    const { title, key, kind, tone, stems } = gallery[n - 1]
-    const [label, flowers] = vaseSlots.includes(n) ? title.split(' · ') : [title]
-    const summary = flowers
-      ? `<b class="named">${label}<span>${stems} 枝</span></b><small>${flowers}</small>`
-      : `<b>${label}</b><small>${kind} · ${stems} 枝</small>`
-    return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span>${summary}</button>`
-  }).join('')
-  if (!fresh) grid.insertAdjacentHTML('beforeend',
-    `<button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button>`)
+  grid.innerHTML = chosen
+    .map((n) => {
+      const { title, key, kind, tone, stems } = gallery[n - 1]
+      const [label, flowers] = vaseSlots.includes(n)
+        ? title.split(' · ')
+        : [title]
+      const summary = flowers
+        ? `<b class="named">${label}<span>${stems} 枝</span></b><small>${flowers}</small>`
+        : `<b>${label}</b><small>${kind} · ${stems} 枝</small>`
+      return `<button class="sample" data-start="${key}"><span class="tile" style="background:${tone}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span>${summary}</button>`
+    })
+    .join('')
+  if (!fresh)
+    grid.insertAdjacentHTML(
+      'beforeend',
+      `<button class="sample" data-start="starter"><span class="tile sketch">${icon('flower')}</span><b>三枝起手</b><small>从简单搭配开始</small></button>`,
+    )
   for (const image of grid.querySelectorAll('[data-photo]')) {
     if (photos) photos.observe(image)
     else image.src = img(Number(image.dataset.photo))
@@ -283,12 +303,16 @@ async function refresh() {
   display()
 }
 function route() {
-  if (!isRoom() && !['', '#home', '#works', '#new-vases'].includes(location.hash))
+  if (
+    !isRoom() &&
+    !['', '#home', '#works', '#new-vases'].includes(location.hash)
+  )
     return go(location.hash.slice(1), true, true)
   photos?.disconnect()
   const lib = location.hash === '#works'
   if (sheet.open) sheet.close()
-  document.title = (lib ? '我的作品' : isRoom() ? '我的花房' : '花艺工作室') + ' · FloraFold'
+  document.title =
+    (lib ? '我的作品' : isRoom() ? '我的花房' : '花艺工作室') + ' · FloraFold'
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === (lib ? '#works' : isRoom() ? '#room' : '#home'))
       link.setAttribute('aria-current', 'page')
@@ -343,14 +367,17 @@ async function perform(cmd, w) {
     )
   if (cmd === 'backup') {
     const record = await getWork(w.id)
-    const a = document.createElement('a')
-    a.download =
-      record.title.replace(/[^\w\u3400-\u9fff.-]/g, '_') + '.flower.json'
-    a.href = URL.createObjectURL(
-      new Blob([record.project], { type: 'application/json' }),
-    )
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    const file = new Blob([record.project], { type: 'application/json' })
+    if (globalThis.FloraFoldExport) {
+      await globalThis.FloraFoldExport(file, 'flower.json', record.title)
+    } else {
+      const a = document.createElement('a')
+      a.download =
+        record.title.replace(/[^\w\u3400-\u9fff.-]/g, '_') + '.flower.json'
+      a.href = URL.createObjectURL(file)
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+    }
   }
   if (cmd === 'confirm') {
     if (!$('#name').value.trim()) throw Error('请输入作品名称')
@@ -391,7 +418,9 @@ document.addEventListener('click', (e) => {
   if (d.shelf && el.getAttribute('aria-pressed') !== 'true') {
     const fresh = d.shelf === 'new'
     setShelf(fresh)
-    try { history.replaceState(null, '', fresh ? '#new-vases' : '#home') } catch {}
+    try {
+      history.replaceState(null, '', fresh ? '#new-vases' : '#home')
+    } catch {}
   }
   if (d.filter) {
     favorites = d.filter === 'star'
@@ -407,7 +436,8 @@ document.addEventListener('click', (e) => {
 })
 window.addEventListener('hashchange', route)
 window.addEventListener('storage', (e) => {
-  if (isRoom() && (e.key === roomKey || e.key === null) && !sheet.open) refresh()
+  if (isRoom() && (e.key === roomKey || e.key === null) && !sheet.open)
+    refresh()
 })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) refresh()

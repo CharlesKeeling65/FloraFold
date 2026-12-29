@@ -416,7 +416,9 @@ export function openGift(dialog, view, draft, autosave) {
           }
         }
         if (closed) return
-        saveBlob(blob, name + '.' + ext)
+        if (globalThis.FloraFoldExport)
+          await globalThis.FloraFoldExport(blob, ext, name)
+        else saveBlob(blob, name + '.' + ext)
         report(
           '已生成 ' +
             ext.toUpperCase() +

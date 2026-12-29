@@ -28,3 +28,17 @@ __pycache__/
 .local-gifts/
 
 *.receipt
+
+# Native build outputs and machine-specific signing material
+mobile/ios/Studio/
+*.xcuserstate
+xcuserdata/
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+*.keystore
+*.jks
+*.apk
+*.ipa
+*.aab
