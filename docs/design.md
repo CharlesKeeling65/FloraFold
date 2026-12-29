@@ -2,10 +2,18 @@
 
 **[个人非商业使用许可](https://github.com/CharlesKeeling65/FloraFold/blob/main/LICENSE)**　个人非商业创作、分享自己的成片和转发完整花信免费。使用成片接单、做广告或宣传推广须事先取得书面授权。花廊底部可展开许可全文，离线版也能查看。
 
-[首页](https://charleskeeling65.github.io/FloraFold/?v=0100) · [我的作品](https://charleskeeling65.github.io/FloraFold/?v=0100#works) · [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
+[首页](https://charleskeeling65.github.io/FloraFold/?v=0101) · [我的作品](https://charleskeeling65.github.io/FloraFold/?v=0101#works) · [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
+
+<a id="install"></a>
+## 安装、离线和备份
+
+1. 在 Safari 的分享菜单中选择「添加到主屏幕」。如提示「作为网页 App 打开」，请开启。在主屏幕图标里打开 [FloraFold](https://charleskeeling65.github.io/FloraFold/install.html)，下载离线资源。也可以在花房底部选「安装与离线使用」。
+2. 看到「离线工作室已就绪」后打开飞行模式，试试《荷风》、保存、摆进花房、关闭重开和摄影。下载失败时先检查空间与连接，再点重试。请在下载期间保持页面打开。
+3. 想用新版时联网打开同一个入口，检查更新。更新中断时仍可使用原来的完整资源。移除离线资源会保留本机作品。系统清理数据、移除 App 或浏览器清除站点数据可能使作品丢失，请先导出工程和成片。
+4. [移动应用下载](https://github.com/CharlesKeeling65/FloraFold/releases)提供 Android 签名包和 iOS 开发者文件。[iOS 真机签名方法](https://github.com/CharlesKeeling65/FloraFold/tree/main/mobile)需要 Mac 和自己的 Team，未签名 IPA 无法直接安装。
 
 <a id="room"></a>
-## [我的花房](https://charleskeeling65.github.io/FloraFold/?v=0100#room) · 0.10.0
+## [我的花房](https://charleskeeling65.github.io/FloraFold/?v=0101#room) · 0.10.0
 
 1. 从导航打开「花房」。点一束试摆的花，选「用这束创作」。也可以选择「今日练习」，看提示后点「去练习」。题目按设备日期更换，随时可以换题。
 2. 在工作室调整一枝花。点保存，给它起名，选「摆进花房」，挑一个位置。想保留两个版本时用「另存副本」。
@@ -17,22 +25,22 @@
 
 ## 用手机看透光和叶脉 · 0.9.8
 
-1. 在 Safari 打开[粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=0100#study-196)，双指拉近，轻拖花旁空白处转动视角。比较外瓣薄边与花心折叠处。再打开[珊瑚枝](https://charleskeeling65.github.io/FloraFold/?v=0100#coral-vase)，看同一枝在整束中的效果。
-2. 打开[荷风](https://charleskeeling65.github.io/FloraFold/?v=0100#lotus)，观察主脉与侧脉。再试[冬青叶](https://charleskeeling65.github.io/FloraFold/?v=0100#study-215)，转动叶片让高光从折面扫过。点选时高亮的轮廓不进入成片。
-3. 打开[绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/?v=0100#4)，轻调绣球并松手，确认小花与花枝相连、包装纸没有异常亮斑。选择「摄影」，依次试点选对焦和「整束清晰」，导出成片。保留旧作品时先另存一份。
+1. 在 Safari 打开[粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=0101#study-196)，双指拉近，轻拖花旁空白处转动视角。比较外瓣薄边与花心折叠处。再打开[珊瑚枝](https://charleskeeling65.github.io/FloraFold/?v=0101#coral-vase)，看同一枝在整束中的效果。
+2. 打开[荷风](https://charleskeeling65.github.io/FloraFold/?v=0101#lotus)，观察主脉与侧脉。再试[冬青叶](https://charleskeeling65.github.io/FloraFold/?v=0101#study-215)，转动叶片让高光从折面扫过。点选时高亮的轮廓不进入成片。
+3. 打开[绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/?v=0101#4)，轻调绣球并松手，确认小花与花枝相连、包装纸没有异常亮斑。选择「摄影」，依次试点选对焦和「整束清晰」，导出成片。保留旧作品时先另存一份。
 
 透光效果沿用工作室的双面光照，按花瓣厚薄和颜色变化。花茎、干棉壳与纸张保留各自的表面处理。新旧作品文件可以直接重开。手机上的实时速度、温升和内存表现需要用真机判断。
 
 ## 用一瓶花试试换叶与对焦 · 0.9.7
 
-用 iPhone 的 Safari 打开[新瓶插 20](https://charleskeeling65.github.io/FloraFold/?v=0100#new-vases)，或在首页「灵感花廊」中切到「新瓶插 20」。全库有 40 个示例。新作每瓶 4 至 7 枝，都能继续修改。
+用 iPhone 的 Safari 打开[新瓶插 20](https://charleskeeling65.github.io/FloraFold/?v=0101#new-vases)，或在首页「灵感花廊」中切到「新瓶插 20」。全库有 40 个示例。新作每瓶 4 至 7 枝，都能继续修改。
 
-1. 打开[绛雨](https://charleskeeling65.github.io/FloraFold/?v=0100#freckle-vase)。轻点左边的斑叶兰，确认整片叶子的轮廓高亮。叶片被挡住时，点底栏「已插」，从清单里选择。
+1. 打开[绛雨](https://charleskeeling65.github.io/FloraFold/?v=0101#freckle-vase)。轻点左边的斑叶兰，确认整片叶子的轮廓高亮。叶片被挡住时，点底栏「已插」，从清单里选择。
 2. 点「更换花型」，换成星点叶兰。拖动空白处环视，比较纵纹和星点与花瓣白边的搭配。撤销一次，恢复斑叶兰。
 3. 打开「摄影」，选「主体追焦」，点百合的洋红色花瓣。往前推近，检查白色边缘与花瓣上的小斑点，拍一张。换到「整束清晰」，再拍一张。
 4. 点磁盘图标存到「我的作品」，刷新后重开，确认花材、修剪与镜头。浏览器保存在当前设备，换设备前请下载 `.flower.json`。含 B169–B228 的作品请用 0.9.7 或更新版打开。
 
-想自己搭配，从[空瓶](https://charleskeeling65.github.io/FloraFold/?v=0100#blank)按名称或编号搜索[香水百合](https://charleskeeling65.github.io/FloraFold/?v=0100#study-186)、[粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=0100#study-196)、[薰衣草](https://charleskeeling65.github.io/FloraFold/?v=0100#study-208)。新枝按整枝编辑，保留花瓣和花苞各自的自然开度。三款叶兰都是独立的单叶枝型，可以剪短叶柄。
+想自己搭配，从[空瓶](https://charleskeeling65.github.io/FloraFold/?v=0101#blank)按名称或编号搜索[香水百合](https://charleskeeling65.github.io/FloraFold/?v=0101#study-186)、[粉牡丹](https://charleskeeling65.github.io/FloraFold/?v=0101#study-196)、[薰衣草](https://charleskeeling65.github.io/FloraFold/?v=0101#study-208)。新枝按整枝编辑，保留花瓣和花苞各自的自然开度。三款叶兰都是独立的单叶枝型，可以剪短叶柄。
 
 ## 冬枝与荷风 · 0.9.6
 
@@ -76,7 +84,7 @@
 
 ## 检查绑带附近的枝叶 · 0.8.6
 
-[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&guard=1&elastic=1#2) · [绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&guard=1&elastic=1#4)
+[花篮换手捧](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&guard=1&elastic=1#2) · [绣球换卷纸](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&guard=1&elastic=1#4)
 
 1. 在「调整 → 花间距」选「自动轻微避让」。从花篮切换到手捧花，或选择「自选包装 → 自由卷纸」。把画面转到侧面，再稍微仰视，查看绑带上方。
 2. 慢慢倾斜一枝花，或调整花朵开放度。拖动时观察纸口，松手后观察握点周围的纸面。纸张按需在局部留出空间，蝴蝶结随绑带平移。一次撤销同时还原这次编辑和包装变化。
@@ -86,7 +94,7 @@
 
 ## 让花瓣和包装留出空间
 
-[空瓶试插](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&guard=1&elastic=1#3) · [调整纸口](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&guard=1&elastic=1#7)
+[空瓶试插](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&guard=1&elastic=1#blank) · [切换卷纸](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&guard=1&elastic=1#3) · [调整纸口](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&guard=1&elastic=1#7)
 
 在「调整 → 花间距」选择「自动轻微避让」。点加新枝会先检查邻近的花朵和枝叶。拖动时只修正手里的花枝。只想自己决定落点、角度、开放度和纸口时，选「仅提醒」。
 
@@ -96,7 +104,7 @@
 
 ## iPhone 试用与草稿
 
-在 Safari 打开[空瓶](https://charleskeeling65.github.io/FloraFold/?v=0100#blank)、[鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=0100#2)或[开启回弹与限位的绣球](https://charleskeeling65.github.io/FloraFold/?v=0100&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
+在 Safari 打开[空瓶](https://charleskeeling65.github.io/FloraFold/?v=0101#blank)、[鸢尾花篮](https://charleskeeling65.github.io/FloraFold/?v=0101#2)或[开启回弹与限位的绣球](https://charleskeeling65.github.io/FloraFold/?v=0101&spacing=auto&elastic=1&guard=1#4)。点顶部的作品名改名，收起摄影后可退出摄影继续调整。画布上的「复位」回到这束花打开时的机位，「重置摄影参数」会还原整套初始摄影设置。
 
 在同一个浏览器点「新建」可以找回最近三份草稿和各自上一版。花礼寄语默认不留在本机。无痕浏览或清理站点数据可能丢失草稿，请把重要的作品另存为工程文件。旧文件的追焦花型若已失效，可在提示时选择打开修复副本，原文件会保留。
 
