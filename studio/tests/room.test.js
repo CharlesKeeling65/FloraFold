@@ -146,3 +146,22 @@ test('fourteen real studies turn over at local midnight and repeat after two wee
   first.task = ''
   assert.ok(dailyStudy(date(0)).task)
 })
+
+test('packaged room storage commits only a layout and reports write failures', () => {
+  const storage = local()
+  globalThis.FloraFoldRoom = storage
+  try {
+    const saved = { slots: [a, b, null], light: 'dusk' }
+    writeRoom({ ...saved, project: 'draft', cover: 'image' })
+    assert.deepEqual(JSON.parse(storage.getItem(roomKey)), saved)
+    assert.deepEqual(readRoom(), saved)
+    assert.deepEqual(readRoom(local()), initial)
+    storage.setItem = () => {
+      throw Error('disk full')
+    }
+    assert.throws(() => writeRoom(initial), /花房布置/)
+    assert.deepEqual(readRoom(), saved)
+  } finally {
+    delete globalThis.FloraFoldRoom
+  }
+})

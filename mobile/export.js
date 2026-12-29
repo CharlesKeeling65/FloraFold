@@ -3,6 +3,14 @@
 ;(() => {
   const api = globalThis.webkit?.messageHandlers?.flora
   if (globalThis.FloraAndroid?.appearance) {
+    globalThis.FloraFoldRoom = {
+      getItem(key) {
+        return FloraAndroid.readRoom() ?? localStorage.getItem(key)
+      },
+      setItem(key, value) {
+        if (!FloraAndroid.writeRoom(value)) throw Error('无法保存花房布置')
+      },
+    }
     const system = matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
       const manual = document.documentElement.dataset.theme

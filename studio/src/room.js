@@ -30,7 +30,8 @@ function clean(state) {
 export function readRoom(storage) {
   try {
     // Accessing localStorage itself can throw on a restricted origin.
-    if (storage === undefined) storage = globalThis.localStorage
+    if (storage === undefined)
+      storage = globalThis.FloraFoldRoom ?? globalThis.localStorage
     return clean(JSON.parse(storage.getItem(roomKey)))
   } catch {
     return clean()
@@ -39,7 +40,8 @@ export function readRoom(storage) {
 
 export function writeRoom(state, storage) {
   try {
-    if (storage === undefined) storage = globalThis.localStorage
+    if (storage === undefined)
+      storage = globalThis.FloraFoldRoom ?? globalThis.localStorage
     storage.setItem(roomKey, JSON.stringify(clean(state)))
   } catch {
     throw new Error('花房布置未能保存，请检查浏览器的存储权限和可用空间。')

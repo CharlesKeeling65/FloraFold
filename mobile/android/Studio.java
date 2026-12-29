@@ -204,6 +204,27 @@ public final class Studio extends Activity {
                 default: return null;
             }
         }
+        // WebView may batch localStorage writes. Commit the small room
+        // layout before confirming a placement, even on an immediate stop.
+        // No arbitrary preference names, paths, thumbnails or work data.
+        @JavascriptInterface public String readRoom() {
+            return getSharedPreferences("studio", MODE_PRIVATE).getString("room1", null);
+        }
+        @JavascriptInterface public boolean writeRoom(String value) {
+            if (value == null || value.length() > 256) return false;
+            try {
+                JSONObject room = new JSONObject(value);
+                if (room.length() != 2 || room.getJSONArray("slots").length() != 3 ||
+                        !room.getString("light").matches("day|dusk|night")) return false;
+                for (int i = 0; i < 3; i++) {
+                    if (!room.getJSONArray("slots").isNull(i) &&
+                            !room.getJSONArray("slots").getString(i).matches("[a-z0-9-]{1,32}"))
+                        return false;
+                }
+                return getSharedPreferences("studio", MODE_PRIVATE).edit()
+                    .putString("room1", value).commit();
+            } catch (Exception invalid) { return false; }
+        }
         @JavascriptInterface public void appearance(boolean dark) {
             runOnUiThread(() -> tone(dark));
         }

@@ -26,6 +26,8 @@ a4526a72793cab8ad9430d6f2d1a8dccf79faeb24758388fcdfade14b6f417b4
 
 安装前可以用 Android SDK 的 `apksigner verify --verbose --print-certs` 核对 APK。发布页的 `SHA256SUMS` 用于核对下载文件内容。签名证书指纹与文件摘要是两个不同的值。升级前请核对包名与证书，建议另存作品文件。参见 [Android 应用签名](https://developer.android.com/studio/publish/app-signing)。
 
+在 Android 上，作品保存在应用内的 IndexedDB 中。仅把三个陈列位的引用和光照写入应用私有偏好，确认摆放后可以立即退出。卸载会丢失本地数据，请先在作品库下载备份。
+
 <a id="release"></a>
 ## 持续构建与发布
 

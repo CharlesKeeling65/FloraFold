@@ -27,7 +27,15 @@ final class OfflineUITests: XCTestCase {
     func enter() {
       let room = app.links.matching(NSPredicate(format: "label CONTAINS %@", "花房")).firstMatch
       XCTAssertTrue(room.waitForExistence(timeout: 45), String(app.debugDescription.prefix(3200)))
+      // A cold iPad window can become accessible while its scene is
+      // still activating. Retry only the idempotent navigation link.
+      let prompt = app.descendants(matching: .any)
+        .matching(NSPredicate(format: "label CONTAINS %@", "今日练习")).firstMatch
       room.tap()
+      if !prompt.waitForExistence(timeout: 6) {
+        photograph("AfterFirstTap")
+        room.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      }
       _ = find("今日练习")
     }
 

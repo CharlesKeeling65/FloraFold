@@ -59,7 +59,10 @@ public final class Offline extends Instrumentation {
     }
 
     private void photograph(String scene) throws Exception {
-        SystemClock.sleep(750);
+        check("Array.from(document.querySelectorAll('#pieces img,#modal img')).every(i => i.naturalWidth > 0)");
+        evaluate("window.shotReady=false;requestAnimationFrame(()=>requestAnimationFrame(()=>window.shotReady=true))");
+        check("window.shotReady");
+        SystemClock.sleep(1200);
         android.graphics.Bitmap image = getUiAutomation().takeScreenshot();
         if (image == null) return;
         java.io.File location = new java.io.File(getTargetContext().getExternalFilesDir(null),
@@ -92,6 +95,7 @@ public final class Offline extends Instrumentation {
                 click("[data-act=write]");
                 click("[data-act=exhibit]");
                 click("[data-spot=\"0\"]");
+                check("JSON.parse(FloraAndroid.readRoom()).slots[0] === document.querySelector('#roomEdit').dataset.start.slice(5)");
             }
             check("document.querySelector('[data-room-light=dusk][aria-pressed=true]')");
             click("[data-place=\"0\"]");
