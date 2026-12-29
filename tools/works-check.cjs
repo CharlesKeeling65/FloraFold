@@ -4,9 +4,8 @@ const fs = require('node:fs')
 const { chromium } = require('playwright')
 
 async function check() {
-  const { initial, branch, serializeProject } = await import(
-    '../studio/src/state.js'
-  )
+  const { initial, branch, serializeProject } =
+    await import('../studio/src/state.js')
   const doc = initial(true)
   doc.stems.push(branch(1, 55))
   doc.title = '春日'
@@ -200,6 +199,25 @@ async function check() {
     assert.equal(
       await b.evaluate(() => localStorage.getItem('flora.studio.draft.1.test')),
       'old autosave',
+    )
+    await a.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open('flora.studio.works', 2)
+          request.onupgradeneeded = () =>
+            request.result.createObjectStore('future')
+          request.onsuccess = () => {
+            request.result.close()
+            resolve()
+          }
+          request.onerror = () => reject(request.error)
+        }),
+    )
+    assert.equal(await err(b, 'deleteWork', id, favorite.revision), 'newer')
+    assert.equal(await err(b, 'saveWork', favorite), 'newer')
+    assert.deepEqual(await call(b, 'getWork', id), favorite)
+    console.log(
+      'PASS older app can read a newer library without overwriting it',
     )
     assert.deepEqual(errors, [])
     console.log(

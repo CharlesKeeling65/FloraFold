@@ -7,6 +7,7 @@ const messages = {
   conflict: '作品已在别处更新，请重新打开或另存副本',
   missing: '找不到这份作品，可能已在别处删除',
   invalid: '作品数据不完整，未能保存',
+  newer: '作品库已由新版工作室更新，请先更新离线资源再修改。',
 }
 function problem(code) {
   return Object.assign(new Error(messages[code]), { code })
@@ -159,6 +160,9 @@ async function transact(mode, run) {
   let db
   try {
     db = await connect()
+    // Never let an older pinned app replace fields or delete only part of
+    // a work after a later version has upgraded the database.
+    if (db.version > 1 && mode === 'readwrite') throw problem('newer')
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(['cards', 'projects'], mode)
       let value, cause

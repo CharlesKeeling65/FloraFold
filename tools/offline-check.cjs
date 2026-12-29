@@ -21,6 +21,7 @@ const mime = {
   png: 'image/png',
 }
 const live = process.argv.includes('--pages')
+let flaky = 0
 let broken = false,
   count = 0
 const server = http.createServer((r, s) => {
@@ -29,7 +30,13 @@ const server = http.createServer((r, s) => {
   if (!pathname.startsWith('/FloraFold/') || !allowed.has(name))
     return s.writeHead(404).end()
   let data = fs.readFileSync('docs/' + name)
-  if (r.url.includes('?offline-file=')) count++
+  if (r.url.includes('?offline-file=')) {
+    count++
+    if (name === 'flowers.js' && flaky > 0) {
+      flaky--
+      return s.writeHead(503).end()
+    }
+  }
   if (broken && name === 'offline.json') {
     const changed = {
       ...catalog,
@@ -124,6 +131,7 @@ async function run() {
         0,
       )
     }
+    if (!live) flaky = 2
     await tap('#download')
     await page.waitForFunction(
       () =>
@@ -142,6 +150,8 @@ async function run() {
     assert.deepEqual(entries, [Object.keys(catalog.files).length])
     console.log('PASS explicit install', entries)
     if (!live) {
+      assert.equal(flaky, 0)
+      console.log('PASS per-file recovery after 2 temporary network failures')
       broken = true
       await tap('#check')
       await tap('#download')

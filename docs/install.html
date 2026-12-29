@@ -348,6 +348,38 @@ async function hash(body) {
     x.toString(16).padStart(2, '0'),
   ).join('')
 }
+// A phone may switch from Wi-Fi to cellular mid-install. Retry the
+// individual file, without discarding already verified assets. Each attempt
+// has its own deadline and the user can still cancel the entire install.
+async function downloadResource(url, expected, signal) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
+    const request = new AbortController()
+    const stop = () => request.abort()
+    const limit = setTimeout(stop, 45000)
+    signal.addEventListener('abort', stop, { once: true })
+    try {
+      const r = await fetch(url, {
+        cache: 'no-store',
+        redirect: 'error',
+        credentials: 'omit',
+        signal: request.signal,
+      })
+      if (!r.ok) throw Error()
+      const data = await r.arrayBuffer()
+      if ((await hash(data)) === expected)
+        return { data, type: r.headers.get('Content-Type') }
+    } catch {
+      if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
+    } finally {
+      clearTimeout(limit)
+      signal.removeEventListener('abort', stop)
+    }
+    if (attempt < 2)
+      await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)))
+  }
+  throw Error('无法校验离线资源')
+}
 async function install() {
   mode('busy')
   status.textContent = '正在准备离线工作室…'
@@ -383,19 +415,14 @@ async function install() {
             body = previous
         }
         if (!body) {
-          const r = await fetch(url + '?offline-file=' + info.id, {
-            cache: 'no-store',
-            redirect: 'error',
-            credentials: 'omit',
+          const { data, type } = await downloadResource(
+            url + '?offline-file=' + info.id,
+            expected,
             signal,
-          })
-          if (!r.ok) throw Error()
-          const data = await r.arrayBuffer()
-          if ((await hash(data)) !== expected) throw Error()
+          )
           body = new Response(data, {
             headers: {
-              'Content-Type':
-                r.headers.get('Content-Type') || 'application/octet-stream',
+              'Content-Type': type || 'application/octet-stream',
               'X-Content-Type-Options': 'nosniff',
             },
           })
