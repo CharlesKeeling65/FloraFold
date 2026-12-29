@@ -48,6 +48,17 @@ document.body.innerHTML = `<div id="home">
 <div id="status" role="status"></div>
 <dialog aria-labelledby="sheetTitle"></dialog></div>`
 $('.license div').textContent = licenseText
+if (
+  location.protocol === 'https:' ||
+  location.hostname === '127.0.0.1' ||
+  location.hostname === 'localhost'
+) {
+  if (!globalThis.FloraFoldExport && !globalThis.FloraFoldOffline)
+    $('footer').insertAdjacentHTML(
+      'afterbegin',
+      '<a class="installation" href="./install.html">安装与离线使用 →</a>',
+    )
+}
 // The shared theme module runs after the appearance picker exists.
 const main = $('main'),
   sheet = $('dialog')

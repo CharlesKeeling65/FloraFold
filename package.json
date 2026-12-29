@@ -28,7 +28,9 @@
     "test:arrangements": "node tools/arrangement-check.mjs",
     "test:room": "node tools/room-check.cjs && node tools/room-portraits.cjs",
     "test:works": "node tools/works-check.cjs",
-    "test:library": "node tools/library-flow.cjs"
+    "test:library": "node tools/library-flow.cjs",
+    "test:offline": "node tools/offline-check.cjs",
+    "build:mobile": "npm run build && node mobile/package.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

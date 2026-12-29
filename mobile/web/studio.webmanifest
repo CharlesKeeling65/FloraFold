@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "FloraFold 花艺工作室",
+  "short_name": "FloraFold",
+  "lang": "zh-CN",
+  "start_url": "./install.html?app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f6f4",
+  "theme_color": "#f6f6f4",
+  "icons": [
+    { "src": "./icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "./icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

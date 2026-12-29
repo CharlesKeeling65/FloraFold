@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="manifest" href="./studio.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>安装与离线使用 · FloraFold</title>
+    <style>
+      :root {
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Noto Sans CJK SC',
+          sans-serif;
+        --bg: #f6f6f4;
+        --card: #fff;
+        --ink: #1d1d1f;
+        --blue: #06c;
+        --muted: #626467;
+        --rule: #e5e5e7;
+        --alert: #bd3433;
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-text-size-adjust: 100%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111214;
+          --card: #212225;
+          --ink: #f5f5f7;
+          --muted: #bfc0c4;
+          --blue: #87c0ff;
+          --rule: #3b3d40;
+          --alert: #ff918d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        max-width: 640px;
+        padding: max(env(safe-area-inset-top), 16px) 20px
+          calc(env(safe-area-inset-bottom) + 32px);
+        margin: auto;
+      }
+      a,
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        cursor: pointer;
+        font: inherit;
+        color: var(--blue);
+        text-decoration: none;
+        background: none;
+        border: none;
+        padding: 0;
+        touch-action: manipulation;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      nav b {
+        font-size: 18px;
+        letter-spacing: -0.6px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 17px;
+        padding: 26px 0 22px;
+      }
+      header img {
+        border-radius: 22%;
+        width: min(19vw, 92px);
+        box-shadow: 0 6px 22px #35394411;
+      }
+      h1 {
+        font-size: clamp(24px, 6vw, 32px);
+        letter-spacing: -0.7px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p,
+      small {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      header p {
+        margin-top: 3px;
+      }
+      section {
+        border-radius: 22px;
+        background: var(--card);
+        padding: 20px;
+        margin: 0 0 12px;
+      }
+      section p {
+        margin: 7px 0;
+      }
+      .primary {
+        background: #076ad5;
+        color: #fff;
+        min-height: 48px;
+        border-radius: 14px;
+        font-weight: 570;
+        width: 100%;
+        margin-top: 12px;
+      }
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      #remove {
+        color: var(--alert);
+        font-size: 14px;
+      }
+      #stop {
+        width: 100%;
+      }
+      #status {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      summary {
+        min-height: 44px;
+        line-height: 44px;
+        font-size: 16px;
+        font-weight: 530;
+        cursor: pointer;
+      }
+      summary ~ p {
+        margin: 0 0 10px;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        accent-color: #076ad5;
+        margin: 15px 0 8px;
+      }
+      footer {
+        margin: 20px 5px;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <nav><b>FloraFold</b><a href="./#room">打开花房&nbsp; →</a></nav>
+    <header>
+      <img alt="" src="./icon-192.png" />
+      <div>
+        <h1>把花房带在身边</h1>
+        <p>离线插花、拍摄，随时回看自己的作品。</p>
+      </div>
+    </header>
+    <section id="pin">
+      <h2>先添加到主屏幕</h2>
+      <p>
+        在 iPhone 或 iPad 的 Safari
+        中轻点「分享」→「添加到主屏幕」。如有「作为网页 App
+        打开」，请保持开启。Android 浏览器可在菜单中选择安装。
+      </p>
+      <p>
+        从主屏幕打开
+        FloraFold，再下载离线资源。浏览器和桌面图标里的作品可能分别保存。
+      </p>
+    </section>
+    <section>
+      <h2>离线工作室</h2>
+      <p id="status" role="status">正在检查本机资源…</p>
+      <progress
+        hidden
+        aria-label="下载进度"
+        id="progress"
+        max="1"
+        value="0"
+      ></progress>
+      <button class="primary" hidden id="download">下载离线资源</button>
+      <button hidden id="stop">取消下载</button>
+      <a class="primary" href="./#room" hidden id="enter">进入我的花房</a>
+      <div class="links">
+        <button id="check" hidden>检查更新</button
+        ><button hidden id="remove">移除离线资源</button>
+      </div>
+      <small
+        >只缓存工作室、花材与示例。发信和收信需要联网。请定期下载作品备份，以免清理设备时丢失。</small
+      >
+    </section>
+    <section>
+      <h2>下载 App</h2>
+      <div class="links">
+        <a href="https://github.com/CharlesKeeling65/FloraFold/releases/latest"
+          >Android 安装包 ↗</a
+        >
+        <a href="https://github.com/CharlesKeeling65/FloraFold/tree/main/mobile"
+          >iOS 开发者说明 ↗</a
+        >
+      </div>
+      <small
+        >Android 请选择已签名的 APK。iOS
+        原生包需自行签名，无法从网页直接安装。</small
+      >
+    </section>
+    <footer>
+      <p>
+        仅供个人非商业使用。成片用于接单、广告或宣传推广须事先取得书面授权。
+      </p>
+    </footer>
+    <script type="module">
+      /*install*/
+    </script>
+  </body>
+</html>

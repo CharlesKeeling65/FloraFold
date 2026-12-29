@@ -180,6 +180,12 @@ main {
 footer {
   padding-bottom: calc(38px + env(safe-area-inset-bottom));
 }
+.installation {
+  width: fit-content;
+  margin-bottom: 10px;
+  color: var(--blue);
+  font-size: 15px;
+}
 .license {
   border-top: 1px solid var(--rule);
   padding-top: 12px;

@@ -3,6 +3,7 @@ import {
   writePacks,
   webCollection,
 } from './tools/plant-packs.mjs'
+import { installFiles, installHead, buildInstall } from './mobile/web/build.mjs'
 import { newPlants } from './studio/src/plant-list.js'
 import { gallery } from './studio/src/gallery.js'
 import { roomPhotos } from './studio/src/room.js'
@@ -29,6 +30,7 @@ const studioLicense =
 const galleryFiles = new Set(gallery.map(({ slot }) => slot + '.jpg'))
 for (const name of Object.values(roomPhotos)) galleryFiles.add(name)
 const allowed = new Set([
+  ...installFiles,
   '.nojekyll',
   'design.md',
   'index.html',
@@ -209,6 +211,7 @@ if(location.protocol !== 'file:' && !/^#(spring|meadow|peach)$/.test(location.ha
 const preview = JSON.stringify(await webCollection(collection))
 const web =
   shell
+    .replace('</head>', installHead + '</head>')
     .replace(
       'data:image/jpeg;base64,' + cover,
       './gallery/' + firstPhoto.slot + '.jpg',
@@ -271,7 +274,8 @@ if (!homeApp.includes(brand) || Buffer.byteLength(homeApp) > 65000)
 const home = (await read('studio/src/home.html'))
   .replace('/*homeStyle*/', () => homeStyle)
   .replace('/*homeApp*/', () => homeApp)
-await writeFile('docs/index.html', home)
+await writeFile('docs/index.html', home.replace('</head>', installHead + '</head>'))
+await buildInstall()
 await mkdir('dist', { recursive: true })
 const sentPage = (await read('studio/src/gift-sent.html')).replace(
   '/*mail-styles*/',

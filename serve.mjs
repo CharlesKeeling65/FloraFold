@@ -1,13 +1,17 @@
+import { installFiles } from './mobile/web/build.mjs'
 import { plantFiles } from './tools/plant-packs.mjs'
 import { gallery } from './studio/src/gallery.js'
 import { roomPhotos } from './studio/src/room.js'
 import http from 'node:http'
 import { readFileSync, readdirSync } from 'node:fs'
 const files = new Map(
-  ['index.html', 'studio.html', 'classic.html', 'flowers.js'].map((name) => [
-    '/' + name,
-    readFileSync('docs/' + name),
-  ]),
+  [
+    'index.html',
+    'studio.html',
+    'classic.html',
+    'flowers.js',
+    ...installFiles,
+  ].map((name) => ['/' + name, readFileSync('docs/' + name)]),
 )
 for (const { slot: i } of gallery) {
   const path = '/gallery/' + i + '.jpg'
@@ -105,16 +109,20 @@ http
     if (!page) return res.writeHead(404).end()
     res
       .writeHead(200, {
-        'Content-Type': path.endsWith('.mp4')
-          ? 'video/mp4'
-          : path.endsWith('.png')
-            ? 'image/png'
-            : path.endsWith('.webp')
-              ? 'image/webp'
-              : path.endsWith('.jpg')
-                ? 'image/jpeg'
-                : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
-                  '; charset=utf-8',
+        'Content-Type': path.endsWith('.webmanifest')
+          ? 'application/manifest+json'
+          : path.endsWith('.json')
+            ? 'application/json'
+            : path.endsWith('.mp4')
+              ? 'video/mp4'
+              : path.endsWith('.png')
+                ? 'image/png'
+                : path.endsWith('.webp')
+                  ? 'image/webp'
+                  : path.endsWith('.jpg')
+                    ? 'image/jpeg'
+                    : (path.endsWith('.js') ? 'text/javascript' : 'text/html') +
+                      '; charset=utf-8',
         'Cache-Control': 'no-store',
         'Content-Length': page.length,
       })
