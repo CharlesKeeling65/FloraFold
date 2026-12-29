@@ -66,7 +66,8 @@ for reopen in no yes; do
   fi
   if test "$reopen" = no; then scenes="window editor"; else scenes="reopened photo"; fi
   for scene in $scenes; do
-    adb pull "/sdcard/Android/data/io.github.charleskeeling65.florafold/files/android-$scene.png" dist/ || true
+    adb pull "/sdcard/Android/data/io.github.charleskeeling65.florafold/files/android-$scene.png" dist/
+    test -s "dist/android-$scene.png"
   done
   adb shell am force-stop io.github.charleskeeling65.florafold
 done

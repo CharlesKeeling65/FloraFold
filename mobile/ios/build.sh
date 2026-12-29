@@ -8,6 +8,10 @@ bundle="FloraFold-$version-iOS"
 derived=$PWD/dist/xcode
 common=(-project mobile/ios/FloraFold.xcodeproj -scheme FloraFold -derivedDataPath "$derived" CURRENT_PROJECT_VERSION="$build" MARKETING_VERSION="$version")
 test -e mobile/ios/Studio/files.json
+# Keep a separately opened Xcode source bundle at the release's exact version.
+project=mobile/ios/FloraFold.xcodeproj/project.pbxproj
+test "$(grep -Fc "MARKETING_VERSION = $version;" "$project")" = 2
+test "$(grep -Fc "CURRENT_PROJECT_VERSION = $build;" "$project")" = 2
 xcodebuild -version
 xcodebuild "${common[@]}" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 # These builds deliberately contain no identity or device profile. Users must

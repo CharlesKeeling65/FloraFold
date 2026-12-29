@@ -48,10 +48,14 @@ jobs:
           retention-days: 3
 
   ios:
-    concurrency: ios-${{ github.ref }}
-    name: iOS device, Simulator and Xcode project
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad]
+    concurrency: ios-${{ matrix.device }}-${{ github.ref }}
+    name: iOS offline app / ${{ matrix.device }}
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,26 +70,25 @@ jobs:
           npm run build
           node mobile/package.mjs
       - name: Compile the ARM64 app and Simulator app
+        if: matrix.device == 'iPhone'
         run: |
           bash mobile/ios/build.sh
           python3 mobile/validate.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.device == 'iPhone'
         with:
           name: ios
           path: dist/mobile/*
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
-      - name: Test iPhone
-        timeout-minutes: 19
-        run: bash mobile/ios/test.sh iPhone
-      - name: Test iPad
-        timeout-minutes: 19
-        run: bash mobile/ios/test.sh iPad
+      - name: Verify on ${{ matrix.device }}
+        timeout-minutes: 22
+        run: bash mobile/ios/test.sh ${{ matrix.device }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: simulator-evidence
+          name: simulator-evidence-${{ matrix.device }}
           path: |
             dist/iP*.png
             dist/iP*-shots/*.png

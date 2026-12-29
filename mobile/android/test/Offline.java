@@ -58,13 +58,39 @@ public final class Offline extends Instrumentation {
             "{ if(b.disabled || !b.getClientRects().length) return false; b.click(); return true })");
     }
 
+    // Some freshly booted virtual Pixels report a stalled system launcher.
+    // Wait only on that specific emulator dialog. Never hide an app ANR.
+    private void foreground() throws Exception {
+        long end = SystemClock.elapsedRealtime() + 18000;
+        while (SystemClock.elapsedRealtime() < end) {
+            android.view.accessibility.AccessibilityNodeInfo root =
+                getUiAutomation().getRootInActiveWindow();
+            if (root != null) {
+                String active = String.valueOf(root.getPackageName());
+                if (getTargetContext().getPackageName().equals(active)) return;
+                if ("android".equals(active) &&
+                        !root.findAccessibilityNodeInfosByText("Pixel Launcher").isEmpty()) {
+                    for (android.view.accessibility.AccessibilityNodeInfo wait :
+                            root.findAccessibilityNodeInfosByText("Wait")) {
+                        if (wait.isClickable() && "Wait".contentEquals(wait.getText()))
+                            wait.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+                    }
+                }
+            }
+            SystemClock.sleep(400);
+        }
+        throw new Exception("The app does not own the foreground window.");
+    }
+
     private void photograph(String scene) throws Exception {
         check("Array.from(document.querySelectorAll('#pieces img,#modal img')).every(i => i.naturalWidth > 0)");
         evaluate("window.shotReady=false;requestAnimationFrame(()=>requestAnimationFrame(()=>window.shotReady=true))");
         check("window.shotReady");
         SystemClock.sleep(1200);
+        foreground();
+        SystemClock.sleep(490);
         android.graphics.Bitmap image = getUiAutomation().takeScreenshot();
-        if (image == null) return;
+        if (image == null) throw new Exception("No display for " + scene);
         java.io.File location = new java.io.File(getTargetContext().getExternalFilesDir(null),
                 "android-" + scene + ".png");
         try (java.io.OutputStream out = new java.io.FileOutputStream(location)) {
@@ -80,6 +106,7 @@ public final class Offline extends Instrumentation {
                 .setClassName(id, id + ".Studio").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             runOnMainSync(() -> web = find(a.getWindow().getDecorView()));
             check("window.FloraAndroid && window.FloraFoldExport && window.indexedDB");
+            foreground();
             click("nav a[href=\"#room\"]");
             check("document.querySelector('#roomSelection .chosen')");
             if (!reopen) {
