@@ -58,6 +58,17 @@ public final class Offline extends Instrumentation {
             "{ if(b.disabled || !b.getClientRects().length) return false; b.click(); return true })");
     }
 
+    private void photograph(String scene) throws Exception {
+        SystemClock.sleep(750);
+        android.graphics.Bitmap image = getUiAutomation().takeScreenshot();
+        if (image == null) return;
+        java.io.File location = new java.io.File(getTargetContext().getExternalFilesDir(null),
+                "android-" + scene + ".png");
+        try (java.io.OutputStream out = new java.io.FileOutputStream(location)) {
+            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+        } finally { image.recycle(); }
+    }
+
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -71,9 +82,11 @@ public final class Offline extends Instrumentation {
             if (!reopen) {
                 click("[data-room-light=dusk]");
                 click("[data-place=\"1\"]");
+                photograph("window");
                 click("#roomEdit[data-start=lotus]");
                 check("document.querySelector('#lighting[data-state=ready]') && " +
                       "!document.querySelector('#boot,#stage[aria-busy=true]')");
+                photograph("editor");
                 click("[data-act=store]");
                 check("document.querySelector('#storePreview img')");
                 click("[data-act=write]");
@@ -83,6 +96,14 @@ public final class Offline extends Instrumentation {
             check("document.querySelector('[data-room-light=dusk][aria-pressed=true]')");
             click("[data-place=\"0\"]");
             check("document.querySelector('#roomEdit[data-start^=work-]')");
+            if (reopen) {
+                photograph("reopened");
+                click("#roomEdit[data-start^=work-]");
+                check("document.querySelector('#lighting[data-state=ready]') && !document.querySelector('#boot')");
+                click("[data-act=export]");
+                check("document.querySelector('#modal img')?.naturalWidth > 500");
+                photograph("photo");
+            }
             result.putString("status", "FLORAFOLD_OFFLINE_OK");
             finish(0, result);
         } catch(Exception error) {

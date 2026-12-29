@@ -7,6 +7,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.content.res.Configuration;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -50,6 +52,9 @@ public final class Studio extends Activity {
     }
 
     @Override public void onCreate(Bundle state) {
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+        if (dark) setTheme(android.R.style.Theme_Material_NoActionBar);
         super.onCreate(state);
         try (InputStream input = getAssets().open("files.json");
              ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
@@ -74,10 +79,28 @@ public final class Studio extends Activity {
             });
         }
         setContentView(layout);
+        tone(dark);
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         startStudio(HOME);
+    }
+
+    private void tone(boolean dark) {
+        if (isFinishing() || isDestroyed()) return;
+        int color = dark ? 0xff151619 : 0xffffffff;
+        layout.setBackgroundColor(color);
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController bars = getWindow().getInsetsController();
+            int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (bars != null) bars.setSystemBarsAppearance(dark ? 0 : mask, mask);
+        } else {
+            getWindow().setStatusBarColor(color);
+            getWindow().setNavigationBarColor(color);
+            getWindow().getDecorView().setSystemUiVisibility(dark ? 0 :
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
     }
 
     private void startStudio(String address) {
@@ -180,6 +203,9 @@ public final class Studio extends Activity {
                 case "webm": return "video/webm";
                 default: return null;
             }
+        }
+        @JavascriptInterface public void appearance(boolean dark) {
+            runOnUiThread(() -> tone(dark));
         }
         @JavascriptInterface public synchronized boolean send(String request) {
             if (closed || ready != null || request == null || request.length() > 206000) return false;

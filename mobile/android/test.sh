@@ -48,9 +48,6 @@ adb logcat -c
 adb logcat -v brief AndroidRuntime:E chromium:W ActivityManager:W WebViewFactory:I '*:S' >"$build/diagnostics" 2>&1 &
 for reopen in no yes; do
   echo "Check after restart: $reopen"
-  if test "$reopen" = no; then
-    (sleep 14; adb exec-out screencap -p >dist/android-editor.png) &
-  fi
   status=0
   timeout 300 adb shell am instrument -w -r -e reopen "$reopen" io.github.charleskeeling65.florafold.test/.Offline | tee "$build/result" || status=$?
   if ! grep -q FLORAFOLD_OFFLINE_OK "$build/result"; then
@@ -67,5 +64,9 @@ for reopen in no yes; do
     tail -75 "$build/emulator.log" | grep -iE 'fatal|crash|failed|error' || true
     exit 1
   fi
+  if test "$reopen" = no; then scenes="window editor"; else scenes="reopened photo"; fi
+  for scene in $scenes; do
+    adb pull "/sdcard/Android/data/io.github.charleskeeling65.florafold/files/android-$scene.png" dist/ || true
+  done
   adb shell am force-stop io.github.charleskeeling65.florafold
 done

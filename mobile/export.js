@@ -2,6 +2,19 @@
 // A native picker chooses the output location. Never accept a path from HTML.
 ;(() => {
   const api = globalThis.webkit?.messageHandlers?.flora
+  if (globalThis.FloraAndroid?.appearance) {
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      const manual = document.documentElement.dataset.theme
+      FloraAndroid.appearance(manual ? manual === 'dark' : system.matches)
+    }
+    new MutationObserver(sync).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    system.addEventListener?.('change', sync)
+    addEventListener('DOMContentLoaded', sync, { once: true })
+  }
   const send = async (request) => {
     const body = JSON.stringify(request)
     const ok = api
