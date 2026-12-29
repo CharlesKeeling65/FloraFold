@@ -14,11 +14,16 @@ import { createHash } from 'node:crypto'
 const read = (file) => readFile(file, 'utf8')
 const license =
   '\n<!--\n' + (await read('node_modules/three/LICENSE')) + '\n-->'
-const studioLicense =
+const qrLicense =
   license +
   '\n<!--\n' +
   (await read('studio/vendor/qr/NOTICE')) +
   (await read('studio/vendor/qr/LICENSE')) +
+  '\n-->'
+const studioLicense =
+  qrLicense +
+  '\n<!--\nfflate 0.8.2\n' +
+  (await read('studio/vendor/fflate/LICENSE')) +
   '\n-->'
 const galleryFiles = new Set(gallery.map(({ slot }) => slot + '.jpg'))
 const allowed = new Set([
@@ -265,7 +270,7 @@ const sentPage = (await read('studio/src/gift-sent.html')).replace(
 const sentScript = await compile('studio/src/gift-sent.js')
 await writeFile(
   'dist/sent.html',
-  sentPage.replace('/*sent*/', () => sentScript) + studioLicense,
+  sentPage.replace('/*sent*/', () => sentScript) + qrLicense,
 )
 const pagesSent = await compile('studio/src/gift-sent-pages.js')
 const postcardsCSS = await read('studio/src/postcards.css')
@@ -273,7 +278,7 @@ await writeFile(
   'docs/sent.html',
   sentPage
     .replace('</style>', () => postcardsCSS + '</style>')
-    .replace('/*sent*/', () => pagesSent) + studioLicense,
+    .replace('/*sent*/', () => pagesSent) + qrLicense,
 )
 const staticReader = await compile('studio/src/postcard-reader.js')
 await writeFile(
