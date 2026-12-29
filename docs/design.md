@@ -1,5 +1,7 @@
 # FloraFold 工作室指南
 
+**[个人非商业使用许可](https://github.com/CharlesKeeling65/FloraFold/blob/main/LICENSE)**　个人非商业创作、分享自己的成片和转发完整花信免费。使用成片接单、做广告或宣传推广须事先取得书面授权。花廊底部可展开许可全文，离线版也能查看。
+
 [首页](https://charleskeeling65.github.io/FloraFold/?v=098) · [我的作品](https://charleskeeling65.github.io/FloraFold/?v=098#works) · [飞燕草与奶油玫瑰](https://charleskeeling65.github.io/FloraFold/#1) · [绣球与铁线莲](https://charleskeeling65.github.io/FloraFold/#4) · [洋牡丹与雪柳](https://charleskeeling65.github.io/FloraFold/#5) · [空白花瓶](https://charleskeeling65.github.io/FloraFold/#blank) · [轻量版](https://charleskeeling65.github.io/FloraFold/classic.html)
 
 ## 用手机看透光和叶脉 · 0.9.8

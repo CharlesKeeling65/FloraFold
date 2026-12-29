@@ -745,7 +745,7 @@ function action(code) {
           '1600 × 1600' +
           ' px　' +
           (enhanced ? '动态光照' : '基础渲染') +
-          '</small>' +
+          '<br>个人非商业免费 · 商用与宣传须先获授权</small>' +
           btn('png', '下载图片', 'down', 'primary wide'),
       )
       $('#modal img').src = view.snapshot()

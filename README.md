@@ -10,6 +10,10 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 
 </div>
 
+**[使用许可](LICENSE)**　仅限个人非商业免费使用。使用成片接单、投放广告或宣传推广也须事先取得书面授权。
+
+[Personal, noncommercial use only](LICENSE). Prior written permission is required for commercial or promotional use, including exported images, videos and flower cards.
+
 ## 0.9.8 · 看一片花瓣怎样接住光
 
 <p align="center">
@@ -338,6 +342,21 @@ Arrange a bouquet in 3D, photograph it and make a two-sided flower card. No sign
 作品在浏览器中处理，关闭前请保存到自己的设备。在「我的作品 → 导入」或工作室的「新建 → 打开作品文件或花材配方」载入 `.flower.json`，也能读入[三枝配方](recipes/first-three.json)。配方按花材编号、位置与摄影参数快速组装，适合从一张花店参考照手工整理出第一稿。[配方说明](planning/development.md)
 
 工作室需要 WebGL 2。进入编辑器后按构图加载花材，第一次用到新枝型时可能需要等待。网络较慢时可用轻量版，保留了[春日来信](https://charleskeeling65.github.io/FloraFold/classic.html#spring)、[晴窗小雏菊](https://charleskeeling65.github.io/FloraFold/classic.html#meadow)和[蜜桃花礼](https://charleskeeling65.github.io/FloraFold/classic.html#peach)。轻量版的六种花材由代码生成，含工作室专用花枝的作品请在工作室打开。
+
+## 使用许可与授权申请
+
+FloraFold 公开源码，采用[个人非商业使用许可协议 1.0](LICENSE)。个人（包括以个人身份学习的学生）可以学习代码，在自己的设备上修改、构建和使用，也可以把自己制作的成片和完整花信发给朋友。个人日常分享无需添加水印。
+
+| 使用场景 | 授权范围 |
+|---|---|
+| 个人兴趣创作、非推广性质的作品展示、亲友间赠送及转发完整花信 | 免费 |
+| 个人接单、花店给顾客出方案、品牌宣传、广告、付费课程，包括只用导出图片的情况 | 须事先取得书面授权 |
+| 机构使用、公开部署修改版、嵌入其他产品、白标、批量生成或代发服务 | 须事先取得书面授权 |
+| 提取花材模型、贴图、卡纸或播放器，在其他项目复用或作为素材分发 | 须事先取得书面授权 |
+
+如需授权，请在 [GitHub Issues](https://github.com/CharlesKeeling65/FloraFold/issues) 简述计划用途和范围。请勿公开客户信息、个人联系方式或商业秘密。提交申请不等于获得授权。
+
+GitHub 平台允许的查看、Fork 等操作和第三方组件原有许可不受影响。你的原创内容仍归你。具体以 [LICENSE](LICENSE) 为准。
 
 ## 本地运行与离线使用
 

@@ -1917,7 +1917,7 @@ function action(code) {
           formats(p).join(' × ') +
           ' px　' +
           (enhanced ? '动态光照' : '基础渲染') +
-          '</small>' +
+          '<br>个人非商业免费 · 商用与宣传须先获授权</small>' +
           btn('png', '下载图片', 'down', 'primary wide') +
           btn('gift', '制作花礼', 'flower', 'outline wide'),
       )

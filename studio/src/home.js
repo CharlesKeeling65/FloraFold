@@ -1,4 +1,5 @@
 import { icon } from '../../src/icons.js'
+import licenseText from '../../LICENSE'
 import {
   listWorks,
   getWork,
@@ -40,8 +41,11 @@ document.body.innerHTML = `<div id="home">
 <header><div class="bar"><a href="#home" class="brand" aria-label="FloraFold 首页">/*brand*/FloraFold</a>
 <nav><a href="#home">${svg('M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z')}首页</a><a href="#works">${grid}我的作品</a></nav>
 <div class="actions"><label id="appearance"><select id="theme" aria-label="界面外观"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>${newButton}</div>
-</div></header><main></main><div id="status" role="status"></div>
+</div></header><main></main>
+<footer><details class="license"><summary>个人非商业免费 · 使用许可</summary><div></div></details></footer>
+<div id="status" role="status"></div>
 <dialog aria-labelledby="sheetTitle"></dialog></div>`
+$('.license div').textContent = licenseText
 // The shared theme module runs after the appearance picker exists.
 const main = $('main'),
   sheet = $('dialog')

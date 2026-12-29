@@ -103,7 +103,8 @@ header {
   border-bottom: 1px solid var(--rule);
 }
 .bar,
-main {
+main,
+footer {
   width: min(1152px, 100% - max(var(--pad), env(safe-area-inset-left)) * 2);
   margin-inline: auto;
 }
@@ -174,7 +175,27 @@ nav [aria-current] {
   outline: 2px solid var(--blue);
 }
 main {
-  padding: 30px 0 calc(68px + env(safe-area-inset-bottom));
+  padding: 30px 0;
+}
+footer {
+  padding-bottom: calc(38px + env(safe-area-inset-bottom));
+}
+.license {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.license summary {
+  cursor: pointer;
+  line-height: 44px;
+}
+.license div {
+  color: var(--ink);
+  max-width: 48rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 #feature {
   height: clamp(340px, 33vw, 445px);
@@ -662,7 +683,10 @@ form button.primary {
     background: var(--surface);
   }
   main {
-    padding: 16px 0 calc(105px + env(safe-area-inset-bottom));
+    padding: 16px 0 24px;
+  }
+  footer {
+    padding-bottom: calc(81px + env(safe-area-inset-bottom));
   }
   #feature {
     height: clamp(304px, 85vw, 430px);

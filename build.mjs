@@ -81,7 +81,7 @@ async function compile(entry, extra = []) {
     minify: true,
     write: false,
     metafile: true,
-    loader: { '.webp': 'dataurl' },
+    loader: { '.webp': 'dataurl', '': 'text' },
     legalComments: 'none',
     target: 'es2020',
     plugins: [
@@ -101,7 +101,7 @@ async function compile(entry, extra = []) {
   })
   for (const name of Object.keys(metafile.inputs)) {
     if (
-      !/^(?:(?:studio\/)?src\/[\w-]+\.js|studio\/vendor\/qr\/(?:index|QR\w+)\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
+      !/^(?:LICENSE|(?:studio\/)?src\/[\w-]+\.js|studio\/vendor\/qr\/(?:index|QR\w+)\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
         name,
       )
     )
