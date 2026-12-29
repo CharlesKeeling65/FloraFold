@@ -1,7 +1,7 @@
 {
   "version": "0.10.1",
-  "id": "5a69464ca96fda0af05f",
-  "bytes": 45556272,
+  "id": "a55e03613c590401790e",
+  "bytes": 45557537,
   "files": {
     "botany/B100.webp": "a9774128723aec93f221714557159649a7f9da0023ed6417ad37dea66c9ae7f5",
     "botany/B101.webp": "843ac88b00732dc23ce4828147705fee6c5a89d696418caf006c227930510afb",
@@ -262,7 +262,7 @@
     "stems/5-9.js": "600c873701ce78611d20ddf3390262e2a9233008d41205cde7c028dfc9ee2988",
     "studio.html": "9767264b65ed2f1a7bee42a6c011c1f717d1f7e26c391850997063513e9efb84",
     "classic.html": "3da3fba378922492dcdbcf5c36d3cd387b67af7618e16fd4cc63a368e2ba394f",
-    "install.html": "5f1f14a6684b35b031a38461aba315576001b41a5f32a41448ba6ae2a9606e5b",
+    "install.html": "306c5f313a51e473a63a2081ec83f7e67c74a9629e3f289f933d0234de860bdb",
     "studio.webmanifest": "2fe98b4b8e4e947f94484240deadb29abd1aaa50cd2d849bde59bbce4202098d",
     "icon-192.png": "79ef677924952ad3974a29cc36b326fcd0f55c127a6b53ebf18b42b11a1887a2",
     "icon-512.png": "c923a4d2bada99d7605e504b85e3fac719e89f03fbcd0e3753ab0fe56101d249"

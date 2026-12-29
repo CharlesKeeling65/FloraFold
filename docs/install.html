@@ -261,14 +261,39 @@ const mode = (action) => {
   stop.hidden = progress.hidden = action !== 'busy'
   check.textContent = current ? '检查更新' : '重新检查'
 }
-const size = (b) => (b / 1048576).toFixed(1) + ' MB'
+const size = (b) => (b / 1048576).toFixed(1) + ' MiB'
 
-async function complete() {
-  if (!current || !(await navigator.serviceWorker.getRegistration(root)))
+async function complete(copy = current) {
+  if (
+    !copy?.files?.['index.html'] ||
+    !copy.files['studio.html'] ||
+    !copy.files['install.html']
+  )
     return false
-  const cache = await caches.open(current.cache)
+  const reg = await navigator.serviceWorker.getRegistration(root)
+  if (reg?.scope !== root || !reg.active) return false
+  const cache = await caches.open(copy.cache)
   const saved = new Set((await cache.keys()).map((k) => k.url))
-  return Object.keys(current.files).every((p) => saved.has(root + p))
+  return Object.keys(copy.files).every((p) => saved.has(root + p))
+}
+function lostWrite() {
+  return new DOMException('无法读回本机离线资源', 'NotReadableError')
+}
+async function activate(copy) {
+  // Confirm the staging cache is enumerable through a fresh handle.
+  // This includes the three boot files required by a Home Screen launch.
+  if (!(await complete(copy))) throw lostWrite()
+  const manifest = await caches.open(base)
+  const put = (value) => manifest.put(key, new Response(JSON.stringify(value)))
+  await put(copy)
+  try {
+    const stored = await readMarker()
+    if (stored?.cache !== copy.cache || stored.id !== copy.id) throw lostWrite()
+  } catch (error) {
+    if (current) await put(current)
+    else await manifest.delete(key)
+    throw error
+  }
 }
 async function inspect(launch = false) {
   try {
@@ -429,6 +454,11 @@ async function install() {
           bytes += data.byteLength
         } else bytes += (await body.clone().arrayBuffer()).byteLength
         await bucket.put(url, body)
+        // Cache.put can resolve in a restricted or faulty WebKit profile
+        // without a readable entry. Never advertise an unchecked install.
+        const saved = await bucket.match(url)
+        if (!saved || (await hash(await saved.arrayBuffer())) !== expected)
+          throw lostWrite()
         progress.value = Math.min(1, bytes / info.bytes)
         status.textContent =
           '正在保存 · ' + size(bytes) + ' / ' + size(info.bytes)
@@ -447,8 +477,7 @@ async function install() {
     if (signal.aborted) throw new DOMException('Stopped', 'AbortError')
     if (bytes !== info.bytes) throw Error()
     const committed = { ...info, cache }
-    const manifest = await caches.open(base)
-    await manifest.put(key, new Response(JSON.stringify(committed)))
+    await activate(committed)
     current = committed
     await tidy(cache).catch(() => {})
     mode('ready')
@@ -460,9 +489,11 @@ async function install() {
     const reason =
       error.name === 'QuotaExceededError'
         ? '可用空间不足。'
-        : error.name === 'AbortError'
-          ? '已取消。'
-          : '下载或校验失败，请检查网络和剩余空间后重试。'
+        : error.name === 'NotReadableError'
+          ? '无法读回本机离线资源。请在普通窗口或从主屏幕重开，检查存储权限后再试。'
+          : error.name === 'AbortError'
+            ? '已取消。'
+            : '下载或校验失败，请检查网络和剩余空间后重试。'
     status.textContent =
       reason + (!enter.hidden ? '仍可使用上次下载的版本。' : '')
   } finally {

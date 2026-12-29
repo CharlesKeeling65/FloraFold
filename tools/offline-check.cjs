@@ -1,6 +1,8 @@
 // A real origin is required to test service worker scope, CacheStorage and
 // IndexedDB. Network is loopback only unless explicitly pointed at public Pages.
-const { chromium } = require('playwright')
+const { chromium, webkit } = require('playwright')
+const { tmpdir } = require('node:os')
+const { join } = require('node:path')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const http = require('node:http')
@@ -21,6 +23,8 @@ const mime = {
   png: 'image/png',
 }
 const live = process.argv.includes('--pages')
+const useWebKit = process.argv.includes('--webkit')
+assert(!live || !useWebKit, 'Use the loopback server for WebKit shutdown tests')
 let flaky = 0
 let broken = false,
   count = 0
@@ -64,36 +68,56 @@ async function run() {
   const base = live
     ? 'https://charleskeeling65.github.io/FloraFold/'
     : 'http://127.0.0.1:' + server.address().port + '/FloraFold/'
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROME_BIN,
-    chromiumSandbox: true,
-    args: process.env.VK_ICD_FILENAMES
-      ? [
-          '--disable-background-networking',
-          '--use-gl=angle',
-          '--use-angle=vulkan',
-          '--enable-gpu',
-          '--use-vulkan=native',
-          '--enable-features=Vulkan',
-          '--disable-software-rasterizer',
-        ]
-      : ['--enable-unsafe-swiftshader'],
-  })
-  const errors = []
-  const ctx = await browser.newContext({
+  const mobile = {
     locale: 'zh-CN',
     isMobile: true,
     hasTouch: true,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
-  })
-  const page = await ctx.newPage()
-  page.setDefaultTimeout(live ? 150000 : 32000)
-  page.on('pageerror', (err) => errors.push(err.message))
-  page.on('response', (r) => {
-    if (!r.ok() && r.status() >= 400)
-      console.log('HTTP', r.status(), r.url().slice(0, 100))
-  })
+  }
+  const temp = useWebKit
+    ? fs.mkdtempSync(join(tmpdir(), 'florafold-webkit-'))
+    : null
+  let browser = useWebKit
+    ? await webkit.launchPersistentContext(temp, mobile)
+    : await chromium.launch({
+        executablePath: process.env.CHROME_BIN,
+        chromiumSandbox: true,
+        args: process.env.VK_ICD_FILENAMES
+          ? [
+              '--disable-background-networking',
+              '--use-gl=angle',
+              '--use-angle=vulkan',
+              '--enable-gpu',
+              '--use-vulkan=native',
+              '--enable-features=Vulkan',
+              '--disable-software-rasterizer',
+            ]
+          : ['--enable-unsafe-swiftshader'],
+      })
+  const errors = []
+  const ctx = useWebKit ? browser : await browser.newContext(mobile)
+  async function tab(context) {
+    const page = await context.newPage()
+    page.setDefaultTimeout(live ? 150000 : 45000)
+    page.on('pageerror', (err) => errors.push(err.message))
+    page.on('response', (r) => {
+      if (!r.ok() && r.status() >= 400)
+        console.log('HTTP', r.status(), r.url().slice(0, 100))
+    })
+    return page
+  }
+  let page = await tab(ctx)
+  async function launchOffline() {
+    if (useWebKit) {
+      await browser.close()
+      browser = await webkit.launchPersistentContext(temp, mobile)
+      page = await tab(browser)
+      assert(!server.listening)
+      console.log('WebKit restarted with test origin closed')
+    }
+    await page.goto(install + '?app', { waitUntil: 'commit' })
+  }
   const tap = (q) => page.locator(q).first().tap()
   const act = (a) => tap('[data-act=' + a + ']:visible')
   const room = () =>
@@ -131,7 +155,29 @@ async function run() {
         0,
       )
     }
-    if (!live) flaky = 2
+    if (!live) {
+      // Simulate an engine that resolves a cache write but loses the entry.
+      await page.evaluate(() => {
+        const put = Cache.prototype.put
+        Cache.prototype.put = function (key, body) {
+          if (String(key).includes('botany/')) {
+            Cache.prototype.put = put
+            return Promise.resolve()
+          }
+          return put.call(this, key, body)
+        }
+      })
+      await tap('#download')
+      await page.locator('#download').waitFor()
+      assert.match(await page.locator('#status').innerText(), /无法读回/)
+      assert(await page.locator('#enter').isHidden())
+      assert.equal(
+        await page.evaluate(async () => (await caches.keys()).length),
+        0,
+      )
+      console.log('PASS rejected a successful but unreadable cache write')
+      flaky = 2
+    }
     await tap('#download')
     await page.waitForFunction(
       () =>
@@ -162,8 +208,16 @@ async function run() {
       broken = false
       console.log('PASS atomic update rollback and cancellation')
     }
-    await ctx.setOffline(true)
-    await page.goto(install + '?app')
+    if (live) await ctx.setOffline(true)
+    else {
+      await new Promise((resolve) => {
+        server.close(resolve)
+        server.closeAllConnections()
+      })
+      assert(!server.listening)
+      console.log('PASS local test origin closed')
+    }
+    await launchOffline()
     await room()
     await tap('[data-place="1"]')
     await tap('#roomEdit[data-start=lotus]')
@@ -179,7 +233,8 @@ async function run() {
         () => document.querySelector('#roomName')?.textContent === '断网荷风',
       )
     await saved()
-    await page.reload()
+    if (useWebKit) await launchOffline()
+    else await page.reload()
     await saved()
     await tap('#roomEdit')
     await ready()
@@ -190,7 +245,11 @@ async function run() {
     console.log('PASS offline launch, arrange, save, reload and photograph')
     await page.goto(install)
     await page.locator('#remove').waitFor()
-    await ctx.setOffline(false)
+    if (live) await ctx.setOffline(false)
+    else
+      await new Promise((resolve) =>
+        server.listen(Number(new URL(base).port), '127.0.0.1', resolve),
+      )
     page.once('dialog', (d) => d.accept())
     await tap('#remove')
     await page.locator('#download').waitFor()
@@ -220,6 +279,7 @@ async function run() {
     throw error
   } finally {
     await browser.close()
+    if (temp) fs.rmSync(temp, { recursive: true, force: true })
   }
 }
 run()

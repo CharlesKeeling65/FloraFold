@@ -271,7 +271,7 @@ node tools/studio-check.cjs
 <a id="t63"></a>
 ### T63　安装版与离线重启
 
-1. 构建后执行 `npm run test:offline`，用独立浏览器资料检查首次访问、取消、完整下载、错误校验回退、断网重开、保存、摄影与仅移除缓存。上线后再用 `node tools/offline-check.cjs --pages` 验证真实子路径。检查无个人数据上传。
+1. 构建后执行 `npm run test:offline`，在独立浏览器中验证取消、缓存写入后读不回、短时断连、完整安装与错误更新回退。使用带稳定版 WebKit 的 Playwright 环境时，另跑 `npm run test:offline -- --webkit`。本地测试关闭页面所在的服务器，再验证离线启动、保存、重开、摄影与仅移除缓存。上线后再用 `node tools/offline-check.cjs --pages` 验证真实子路径。检查无个人数据上传。
 2. 运行 [Mobile packages](../.github/workflows/mobile.yml)。核对三个 iOS 档案与 Android APK 中的资源摘要一致。模拟器进入花房、切换黄昏、打开《荷风》、保存、摆入、终止并再开。Android 另在飞行模式下从陈列重新拍摄。区分测试包和签名 Release。
 3. 在装有真实设备系统的手机上分别检查冷启动、全屏安全区、明暗图标、横竖切换、后台恢复、文件选择、分享、首次安装和保留作品升级。iOS 模拟器与 Chrome 触屏视口不能证明个人证书可安装或设备温度表现。
 4. 对照校验清单重验每个文件及 Android 证书指纹。若缺少签名、测试失败、清单不符或标签不属于主线，停止正式发布。
