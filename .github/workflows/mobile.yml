@@ -40,6 +40,12 @@ jobs:
 
       - name: Verify in airplane mode on the Android 15 emulator
         run: bash mobile/android/test.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-evidence
+          path: dist/android-*.png
+          retention-days: 3
 
   ios:
     concurrency: ios-${{ github.ref }}

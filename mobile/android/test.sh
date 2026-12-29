@@ -22,7 +22,7 @@ sdkmanager "$image" > "$build/sdk.log"
 echo no | avdmanager create avd --name flora --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/flower.avd"
 avdmanager list avd
 emulator -list-avds | grep -x flora
-emulator -avd flora -no-window -gpu swiftshader -no-audio -no-snapshot -no-boot-anim -cores 2 -memory 3072 > "$build/emulator.log" 2>&1 &
+emulator -avd flora -no-window -gpu lavapipe -no-audio -no-snapshot -no-boot-anim -cores 2 -memory 4096 > "$build/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'tail -20 "$build/emulator.log"; kill "$emulator_pid" || true' EXIT
 "$tools/aapt2" link -I "$android" --manifest mobile/android/test/AndroidManifest.xml -o "$build/check.apk"
@@ -48,11 +48,21 @@ adb logcat -c
 adb logcat -v brief AndroidRuntime:E chromium:W ActivityManager:W WebViewFactory:I '*:S' >"$build/diagnostics" 2>&1 &
 for reopen in no yes; do
   echo "Check after restart: $reopen"
+  if test "$reopen" = no; then
+    (sleep 14; adb exec-out screencap -p >dist/android-editor.png) &
+  fi
   status=0
   timeout 300 adb shell am instrument -w -r -e reopen "$reopen" io.github.charleskeeling65.florafold.test/.Offline | tee "$build/result" || status=$?
   if ! grep -q FLORAFOLD_OFFLINE_OK "$build/result"; then
     echo "Instrumentation exited with $status"
     adb devices
+    free -m
+    df -h "$build"
+    if ! kill -0 "$emulator_pid" 2>/dev/null; then
+      echo "The virtual device process stopped."
+    else
+      timeout 10 adb exec-out screencap -p >dist/android-current.png || true
+    fi
     tail -40 "$build/diagnostics" | cut -c1-320
     tail -75 "$build/emulator.log" | grep -iE 'fatal|crash|failed|error' || true
     exit 1
