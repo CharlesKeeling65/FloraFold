@@ -26,7 +26,7 @@ async function mobilePage(browser) {
     const file = 'docs' + pathname
     if (
       server === origin &&
-      /^\/(?:index\.html|studio\.html|flowers\.js|gallery\/\d+\.jpg|(?:stems|botany)\/[\w-]+\.(?:js|webp)|gallery\/window-(?:coral|lotus|freckle)\.webp)$/.test(
+      /^\/(?:index\.html|studio\.html|flowers\.js|gallery\/\d+\.jpg|(?:stems|botany)\/[\w-]+\.(?:js|webp)|gallery\/(?:window-(?:coral|lotus|freckle)|season-(?:spring|summer|autumn|winter))\.webp)$/.test(
         pathname,
       ) &&
       fs.existsSync(file) &&

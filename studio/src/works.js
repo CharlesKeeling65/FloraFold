@@ -1,5 +1,6 @@
 // The home screen must be able to open the library without a WebGL context,
 // a flower catalog or a live draft. Only an explicit save writes here.
+const albumStores = ['moments', 'portraits', 'versions']
 const database = 'flora.studio.works'
 const messages = {
   unavailable: '本机作品库暂不可用，请下载工程备份',
@@ -119,11 +120,12 @@ function checkCover(cover) {
   )
 }
 
-function connect() {
+const schema = 2
+function connect(version = schema) {
   return new Promise((resolve, reject) => {
-    // An older pinned Pages session can still open the common work stores
-    // after a later app adds optional object stores.
-    const request = indexedDB.open(database)
+    const request = version
+      ? indexedDB.open(database, version)
+      : indexedDB.open(database)
     let abandoned = false
     const stop = () => {
       abandoned = true
@@ -136,12 +138,22 @@ function connect() {
     request.onblocked = stop
     request.onerror = () => {
       clearTimeout(timer)
-      reject(failure(request.error))
+      if (!abandoned && version && request.error?.name === 'VersionError') {
+        // Read a newer library without downgrading it.
+        resolve(connect(null))
+      } else reject(failure(request.error))
     }
-    request.onupgradeneeded = () => {
-      const cards = request.result.createObjectStore('cards', { keyPath: 'id' })
-      cards.createIndex('updated', 'updated')
-      request.result.createObjectStore('projects')
+    request.onupgradeneeded = (event) => {
+      if (abandoned || !version) return request.transaction.abort()
+      const db = request.result
+      if (event.oldVersion < 1) {
+        const cards = db.createObjectStore('cards', { keyPath: 'id' })
+        cards.createIndex('updated', 'updated')
+        db.createObjectStore('projects')
+      }
+      // Upgrade without touching a single v1 work. The album can read dates,
+      // thumbnails and full 3D documents independently, using [work,sequence].
+      for (const name of albumStores) db.createObjectStore(name)
     }
     request.onsuccess = () => {
       clearTimeout(timer)
@@ -156,15 +168,18 @@ function connect() {
 // No async gaps between requests. Safari may close an idle transaction. Only
 // resolve after commit, including for writes that appear successful but hit
 // the quota when the browser flushes the transaction.
-async function transact(mode, run) {
+async function transact(mode, run, includeAlbum = mode === 'readwrite') {
   let db
   try {
     db = await connect()
     // Never let an older pinned app replace fields or delete only part of
     // a work after a later version has upgraded the database.
-    if (db.version > 1 && mode === 'readwrite') throw problem('newer')
+    if (db.version > schema && mode === 'readwrite') throw problem('newer')
     return await new Promise((resolve, reject) => {
-      const tx = db.transaction(['cards', 'projects'], mode)
+      const tx = db.transaction(
+        ['cards', 'projects', ...(includeAlbum ? albumStores : [])],
+        mode,
+      )
       let value, cause
       tx.oncomplete = () => resolve(value)
       tx.onabort = () => reject(failure(cause || tx.error))
@@ -185,6 +200,11 @@ async function transact(mode, run) {
       advance(run, {
         cards: tx.objectStore('cards'),
         projects: tx.objectStore('projects'),
+        ...(includeAlbum
+          ? Object.fromEntries(
+              albumStores.map((name) => [name, tx.objectStore(name)]),
+            )
+          : {}),
         read,
         done: (result) => {
           value = result
@@ -246,13 +266,23 @@ export function getWork(id) {
 }
 
 function write(
-  { cards, projects, read, done },
+  tx,
   old,
   p,
   cover,
-  favorite = old?.favorite ?? false,
+  {
+    favorite = old?.favorite ?? false,
+    capture = false,
+    previous,
+    journal,
+  } = {},
 ) {
+  const { cards, projects, read, done } = tx
   const project = JSON.stringify(p)
+  const at = Date.now()
+  const entry = journal
+    ? cleanJournal(journal)
+    : { day: localDay(new Date(at)), mood: '', note: '' }
   const id =
     old?.id ??
     [...crypto.getRandomValues(new Uint32Array(4))]
@@ -261,7 +291,11 @@ function write(
   const card = {
     id,
     revision: (old?.revision ?? 0) + 1,
-    updated: Date.now(),
+    updated: at,
+    createdDay: old ? (old.createdDay ?? '') : entry.day,
+    entries: old?.entries ?? 0,
+    lastEntry: old?.lastEntry ?? 0,
+    journalSeq: old?.journalSeq ?? 0,
     title: p.title,
     count: p.stems.length,
     hand: p.hand,
@@ -274,6 +308,37 @@ function write(
   // Serialize the sort order across tabs so “continue” finds the latest.
   read(cards.index('updated').openKeyCursor(null, 'prev'), (latest) => {
     if (latest) card.updated = Math.max(card.updated, latest.key + 1)
+    if (capture) {
+      const changed =
+        !previous || JSON.stringify({ ...previous, title: p.title }) !== project
+      // A v1 work's last update might have been a rename. Keep its old
+      // arrangement but do not present that timestamp as a creation date.
+      if (previous?.stems.length && !old?.journalSeq && changed) {
+        archive(
+          tx,
+          card,
+          old.revision,
+          previous,
+          old.cover,
+          { day: old.createdDay || '', mood: '', note: '' },
+          true,
+          old.updated,
+        )
+      }
+      if (p.stems.length && (changed || journal || !card.entries)) {
+        archive(
+          tx,
+          card,
+          card.revision,
+          p,
+          cover,
+          entry,
+          !old || (!card.createdDay && !card.entries),
+        )
+        if (!card.createdDay && card.entries === 1 && (!old || journal))
+          card.createdDay = entry.day
+      }
+    }
     if (old) cards.put(card)
     else cards.add(card)
     projects.put(project, id)
@@ -284,13 +349,16 @@ function write(
   })
 }
 
-export async function saveWork({ id, revision, project, cover = '' }) {
+export async function saveWork({ id, revision, project, cover = '', journal }) {
   const p = parseProject(project)
   checkCover(cover)
   return transact('readwrite', (tx) => {
-    if (id == null && revision == null) return write(tx, null, p, cover)
+    if (id == null && revision == null)
+      return write(tx, null, p, cover, { capture: true, journal })
     requireValue(revision != null)
-    existing(tx, id, revision, (card) => write(tx, card, p, cover))
+    existing(tx, id, revision, (card, previous) =>
+      write(tx, card, p, cover, { capture: true, previous, journal }),
+    )
   })
 }
 
@@ -303,7 +371,7 @@ function edit(id, revision, change) {
 export function duplicateWork(id, revision) {
   return edit(id, revision, (tx, card, p) => {
     p.title = copyTitle(p.title)
-    write(tx, null, p, card.cover)
+    write(tx, null, p, card.cover, { capture: true })
   })
 }
 export function renameWork(id, revision, title) {
@@ -314,12 +382,198 @@ export function renameWork(id, revision, title) {
 }
 export function toggleFavorite(id, revision) {
   return edit(id, revision, (tx, card, p) =>
-    write(tx, card, p, card.cover, !card.favorite),
+    write(tx, card, p, card.cover, { favorite: !card.favorite }),
   )
 }
 export function deleteWork(id, revision) {
   return edit(id, revision, (tx) => {
     tx.cards.delete(id)
     tx.projects.delete(id)
+    for (const name of albumStores) tx[name].delete(albumRange(id))
+  })
+}
+
+// Local dates are plain calendar days. Never parse them as UTC midnights.
+export const moods = ['平静', '愉悦', '期待', '想念', '疲惫', '低落']
+export function localDay(d = new Date()) {
+  return [
+    String(d.getFullYear()).padStart(4, '0'),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
+}
+export function validDay(value) {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d\d-\d\d$/.test(value) ||
+    value > localDay() ||
+    value < '0001-01-01'
+  )
+    return false
+  return localDay(new Date(value + 'T12:00:00')) === value
+}
+function cleanJournal({ day, mood = '', note = '' }) {
+  requireValue(
+    validDay(day) &&
+      (!mood || moods.includes(mood)) &&
+      typeof mood === 'string',
+  )
+  requireValue(typeof note === 'string' && note.length <= 160)
+  return { day, mood, note: note.trim() }
+}
+function albumRange(id) {
+  requireValue(typeof id === 'string' && /^[a-f0-9]{32}$/.test(id))
+  return IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER])
+}
+function archive(
+  tx,
+  card,
+  revision,
+  p,
+  cover,
+  entry,
+  origin,
+  at = card.updated,
+) {
+  checkCover(cover)
+  const number = (card.journalSeq = (card.journalSeq ?? 0) + 1)
+  const key = [card.id, number]
+  const row = {
+    ...entry,
+    number,
+    revision,
+    origin,
+    edits: 0,
+    title: p.title,
+    count: p.stems.length,
+    bg: p.camera.bg,
+    time: at,
+  }
+  tx.moments.add(row, key)
+  tx.portraits.add(cover, key)
+  tx.versions.add(JSON.stringify(p), key)
+  card.entries++
+  card.lastEntry = at
+}
+function readCard(tx, id, next) {
+  requireValue(typeof id === 'string' && /^[a-f0-9]{32}$/.test(id))
+  tx.read(tx.cards.get(id), (card) => {
+    if (!card) throw problem('missing')
+    next(card)
+  })
+}
+export function albumFor(id) {
+  return transact(
+    'readonly',
+    (tx) =>
+      readCard(tx, id, (card) => {
+        tx.read(tx.moments.getAll(albumRange(id)), (rows) =>
+          tx.done({ card, rows: rows.reverse() }),
+        )
+      }),
+    true,
+  )
+}
+export function portraitsFor(id, numbers) {
+  requireValue(
+    Array.isArray(numbers) &&
+      numbers.length <= 16 &&
+      numbers.every(Number.isSafeInteger),
+  )
+  return transact(
+    'readonly',
+    (tx) =>
+      readCard(tx, id, () => {
+        const shots = {}
+        for (const n of numbers)
+          tx.read(tx.portraits.get([id, n]), (src) => {
+            if (src !== undefined) {
+              checkCover(src)
+              shots[n] = src
+            }
+          })
+        tx.done(shots)
+      }),
+    true,
+  )
+}
+function moment(tx, id, n, edits, next) {
+  requireValue(Number.isSafeInteger(n) && Number.isSafeInteger(edits))
+  const key = [id, n]
+  readCard(tx, id, (card) => {
+    tx.read(tx.moments.get(key), (row) => {
+      if (!row) throw problem('missing')
+      if (edits !== row.edits) throw problem('conflict')
+      next(key, row, card)
+    })
+  })
+}
+export function editMoment(id, n, edits, input) {
+  return transact('readwrite', (tx) =>
+    moment(tx, id, n, edits, (key, row, card) => {
+      const entry = cleanJournal(input)
+      const revised = { ...row, ...entry, edits: row.edits + 1 }
+      tx.moments.put(revised, key)
+      if (row.origin && card.createdDay !== entry.day) {
+        card.createdDay = entry.day
+        tx.cards.put(card)
+      }
+      tx.done(revised)
+    }),
+  )
+}
+// Only used when the first recording was removed or a work predates
+// albums. If a first snapshot exists, its day is edited with that record.
+export function setCreationDay(id, expected, day) {
+  return transact('readwrite', (tx) =>
+    readCard(tx, id, (card) => {
+      requireValue(validDay(day))
+      if ((card.createdDay || '') !== expected) throw problem('conflict')
+      tx.read(tx.moments.openCursor(albumRange(id)), (first) => {
+        if (first?.value.origin) throw problem('conflict')
+        tx.cards.put({ ...card, createdDay: day })
+      })
+    }),
+  )
+}
+export function deleteMoment(id, n, edits) {
+  return transact('readwrite', (tx) =>
+    moment(tx, id, n, edits, (key, row, card) => {
+      for (const name of albumStores) tx[name].delete(key)
+      card.entries = Math.max(0, (card.entries ?? 1) - 1)
+      tx.read(tx.moments.openCursor(albumRange(id), 'prev'), (last) => {
+        card.lastEntry = last?.value.time || 0
+        tx.cards.put(card)
+      })
+    }),
+  )
+}
+// Reopening a selected moment as a distinct work is explicit. It never
+// modifies the current editor, the previous revision or the user's originals.
+export function copyMoment(id, n, edits) {
+  return transact('readwrite', (tx) =>
+    moment(tx, id, n, edits, (key) => {
+      tx.read(tx.versions.get(key), (doc) => {
+        const p = parseProject(doc)
+        tx.read(tx.portraits.get(key), (cover) => {
+          checkCover(cover)
+          p.title = copyTitle(p.title)
+          write(tx, null, p, cover, { capture: true })
+        })
+      })
+    }),
+  )
+}
+// A user can add a memory without touching the work revision, edit date,
+// placement or drafts. Reserve monotonic keys even between two explicit saves.
+export function recordMoment(id, revision, input) {
+  return edit(id, revision, (tx, card, p) => {
+    requireValue(p.stems.length > 0)
+    const entry = cleanJournal(input)
+    const origin = !card.entries && !card.createdDay
+    if (origin) card.createdDay = entry.day
+    archive(tx, card, card.revision, p, card.cover, entry, origin, Date.now())
+    tx.cards.put(card)
+    tx.done(card.journalSeq)
   })
 }

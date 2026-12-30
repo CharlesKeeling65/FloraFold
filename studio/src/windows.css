@@ -1,0 +1,486 @@
+/* Layer the landscape behind the same isolated arrangements. The three
+   architectural treatments share the original contact plane at 77%. */
+.window,
+.window > *,
+.fabric,
+.arches,
+.wood,
+.wood i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.window {
+  bottom: 23%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wall);
+}
+[data-interior='plaster'] .window,
+#roomStage:not([data-interior='plaster']) .sunbeam,
+#roomStage:not([data-interior='plaster']) .bough {
+  display: none;
+}
+#roomStage {
+  --haze:
+    radial-gradient(ellipse at 48% 100%, #fff8e686, transparent 70%),
+    linear-gradient(#fffcf31a, #f8f1df49);
+  --glass: blur(clamp(0.4px, 0.105vw, 1.55px)) saturate(0.89) brightness(0.99);
+  --linen: none;
+  --glow: #fff7db4d;
+}
+#roomStage[data-light='dusk'] {
+  --haze:
+    radial-gradient(
+      ellipse at 29% 57%,
+      #fff4bea1 0%,
+      #ffbc7838 34%,
+      transparent 72%
+    ),
+    linear-gradient(#7940453d, #ffbd6e61 56%, #75403967);
+  --glass: blur(clamp(0.54px, 0.13vw, 1.8px)) sepia(0.28) saturate(1.14)
+    brightness(0.83);
+  --linen: sepia(0.49) saturate(1.67) brightness(0.85);
+  --glow: #ffea9b54;
+}
+#roomStage[data-light='night'] {
+  --haze:
+    radial-gradient(ellipse at 72% 12%, #9fcaf12f, transparent 58%),
+    linear-gradient(#111f458c, #15355657 57%, #0618328c);
+  --glass: blur(clamp(0.45px, 0.115vw, 1.6px)) saturate(0.65) brightness(0.58);
+  --filter: brightness(0.91) saturate(0.94);
+  --linen: brightness(0.54) saturate(0.47);
+  --glow: #a3b5ec1f;
+}
+.window .outside {
+  inset: -7px;
+  filter: var(--glass);
+  background-position: center 34%;
+  background-size: cover;
+}
+.window .sky {
+  box-shadow: inset 0 0 27px #36211930;
+  background: var(--haze);
+}
+[data-light='night'] .sky::before {
+  position: absolute;
+  content: '';
+  left: 62%;
+  top: 22%;
+  width: clamp(13px, 2.1vw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffceecc;
+  box-shadow:
+    0 0 4px #fffdea,
+    0 0 17px 6px #ebeff8a8,
+    0 0 50px 18px #afb8c75c;
+  filter: blur(1.05px);
+}
+#roomStage[data-season='winter'] .sky::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  opacity: 0.58;
+  background:
+    radial-gradient(1.6px 1.6px at 43% 70%, #fffe, transparent) 0 0 / 67px 105px,
+    radial-gradient(1.4px 1.4px at 6% 30%, #ffff, transparent) 0 0 / 50px 71px,
+    radial-gradient(2px 2px at 83% 65%, #fffe, transparent) 0 0 / 136px 88px,
+    radial-gradient(3px 3px at 15% 40%, #fffb, transparent) 0 0 / 169px 126px;
+}
+.window .inside,
+.window .casing {
+  filter: var(--linen);
+}
+.window .casing {
+  height: 3%;
+  top: auto;
+  background: linear-gradient(
+    #dfd4c0,
+    #f7f0e0 14%,
+    #e8deca 45%,
+    #cbbdaa 78%,
+    #b3a592
+  );
+  box-shadow: 0 -2px 8px #49454115;
+}
+.fabric,
+.wood,
+.arches {
+  display: none;
+}
+[data-interior='veil'] .casing {
+  height: 1.6%;
+}
+[data-interior='veil'] .fabric {
+  display: block;
+  --thread: #fffdf5;
+  width: 17%;
+  right: auto;
+  bottom: -3%;
+  clip-path: polygon(0 0, 100% 0, 82% 37%, 62% 68%, 53% 96%, 54% 100%, 0 100%);
+  transform-origin: 0 100%;
+  background: linear-gradient(130deg, #b5a58e57, #fffef83d 48%, #fffbf08a);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.fabric.right {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+  transform-origin: 50% 0;
+}
+.fabric::before,
+.fabric::after {
+  content: '';
+  position: absolute;
+  inset: -12% -35% -16% -20%;
+  border-radius: 0 0 65% 0;
+  transform: skewX(-10deg);
+  background:
+    linear-gradient(
+      90deg,
+      #847361b3,
+      #e7e2d5bf 7%,
+      #fffdfbe8 13%,
+      #ede6d9d5 18%,
+      #ac9b858c 23%,
+      #fffef1dc 30%,
+      #f6ede398 35%,
+      #fffefbdb 38%,
+      #baada07f 42%,
+      #fffef686 46%,
+      #fffcf2da 55%,
+      #d5c6aa7d 63%,
+      #fffdf3ce 67%,
+      #fffcf15d 75%,
+      #faf6eedd 82%
+    ),
+    repeating-linear-gradient(
+      88deg,
+      #fff3,
+      #eee2 1px,
+      #88705e1e 2px,
+      transparent 3px
+    );
+}
+.fabric::after {
+  inset: -1% 16% -10% -40%;
+  opacity: 0.5;
+  transform: skewX(-16deg);
+  background: linear-gradient(
+    96deg,
+    #fff7e919 32%,
+    #7d645f72 57%,
+    #faf5ecd3 63%,
+    #fff4d73d 66%,
+    #fffefa 84%,
+    #fdfbf1d4 99%
+  );
+}
+#roomStage[data-interior='veil'] .sill {
+  background:
+    linear-gradient(110deg, #ae98784a, transparent 24% 68%, #58472f24),
+    linear-gradient(#967b562e, transparent 9%), var(--board);
+}
+#roomStage[data-interior='veil'] .sill:after {
+  background: linear-gradient(#fff4, transparent 7%, #4f3c230c), var(--rim);
+}
+[data-interior='cedar'] .wood {
+  display: block;
+  border-block: clamp(6px, 0.86vw, 13px) solid #543325;
+  box-shadow:
+    inset 0 7px 12px #592f0d3d,
+    inset 0 -4px #7c5039;
+}
+.wood i {
+  --rail: linear-gradient(
+    90deg,
+    #2a180f,
+    #6d412a 13%,
+    #9e6744 19%,
+    #8f5735 25%,
+    #74442e 75%,
+    #451f11 85%,
+    #62341c 94%,
+    #b47c52
+  );
+  width: 1.2%;
+  left: 34%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(85deg, #552a121c 0 1px, transparent 2px 4px),
+    var(--rail);
+  box-shadow:
+    0 0 0 1px #4e311b,
+    2px 0 5px #4e311b25;
+}
+.wood i:nth-child(2) {
+  left: auto;
+  right: 34%;
+}
+.wood i:nth-child(3) {
+  left: 0;
+  width: 4.7%;
+}
+.wood i:nth-child(4) {
+  left: auto;
+  right: 0;
+  width: 4.7%;
+}
+.wood::before,
+.wood::after {
+  content: '';
+  position: absolute;
+  inset: 0 1% auto;
+  height: 12%;
+  border-bottom: clamp(3px, 0.5vw, 9px) solid #77472c;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0% 3.5%,
+    #59301d 3.5%,
+    #926644 3.9%,
+    transparent 4.04% 6.65%,
+    #5c361e 6.65%,
+    #956145 7.1%,
+    transparent 7.18% 8%
+  );
+  box-shadow:
+    0 1px #bc9674,
+    0 3px 5px #2e170a42;
+}
+.wood::after {
+  height: 4%;
+  inset: 0 3% auto;
+  border-bottom-width: 3px;
+  background: none;
+}
+[data-interior='cedar'] .casing {
+  height: 4%;
+  background: linear-gradient(
+    #583621,
+    #996a49 13%,
+    #875237 49%,
+    #57351c 54%,
+    #6c4229 77%,
+    #3e2212
+  );
+}
+#roomStage[data-interior='cedar'] .sill {
+  background:
+    repeating-linear-gradient(
+      1.5deg,
+      #53290c1a 0px,
+      transparent 1px 4px,
+      #d38d4b19 6px
+    ),
+    linear-gradient(109deg, #562f21b3, transparent 30% 57%, #3c1d1080),
+    linear-gradient(#552f1e, #b78051 8%, #b4865c 21%, #a4744c 60%, #4d2816 62%);
+  filter: var(--linen);
+}
+#roomStage[data-interior='cedar'] .sill:after {
+  border-top: 1px solid #d2a878;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #421c0f0d,
+      transparent 3px,
+      #2e1c0c20 4px,
+      transparent 8px
+    ),
+    linear-gradient(
+      90deg,
+      #462519,
+      #7d4e35 20%,
+      #966644 48%,
+      #623d27 80%,
+      #361e15
+    );
+}
+[data-interior='arches'] .arches {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 3px #64452136);
+}
+#roomStage[data-interior='arches'] .sill {
+  background:
+    radial-gradient(ellipse at 22% 56%, #fff4de88, transparent 30%),
+    linear-gradient(#cfbca9, #efdfc7 6%, #ffefda 45%, #ddc9af 62%);
+  filter: var(--linen);
+}
+#roomStage[data-interior='arches'] .sill:after {
+  background:
+    linear-gradient(#fff5, transparent 10%, #83695533),
+    linear-gradient(96deg, #b69a7d, #e3caa7 25%, #c7ab8a 70%, #ba9871);
+}
+#roomStage:not([data-interior='plaster']) .sill:before {
+  background:
+    linear-gradient(
+      117deg,
+      transparent 0% 34%,
+      #3f230e30 34% 36%,
+      transparent 36% 64%,
+      #3f230e26 64% 66%,
+      transparent 66%
+    ),
+    linear-gradient(
+      106deg,
+      #4833163b,
+      transparent 19%,
+      var(--glow) 50%,
+      transparent 78%,
+      #29140032
+    );
+}
+#windowToggle {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  background: #fffdf4cd;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #292923;
+  box-shadow: 0 2px 9px #241c1112;
+  padding: 0 13px;
+  font-size: 14px;
+  gap: 7px;
+  border-radius: 23px;
+}
+#windowToggle svg:first-child {
+  width: 18px;
+}
+#windowToggle svg:last-child {
+  width: 13px;
+  stroke-width: 2.6;
+}
+#windowToggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+#roomChoices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#roomChoices > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#roomChoices b {
+  margin-right: 11px;
+  font-size: 15px;
+}
+#roomChoices button {
+  color: var(--muted);
+  padding: 0 11px;
+  font-size: 15px;
+  min-height: 44px;
+  border-radius: 13px;
+}
+#roomChoices button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--surface);
+  font-weight: 600;
+}
+#roomChoices #windowDone {
+  margin-left: auto;
+  color: var(--blue);
+}
+.admire #windowToggle {
+  display: none;
+}
+@media (max-width: 1050px) {
+  #roomChoices {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 0;
+  }
+  #roomChoices .choose-interior {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 720px) {
+  #roomChoices {
+    padding: 8px 0;
+    gap: 3px;
+  }
+  #roomChoices > div {
+    gap: 1px;
+    justify-content: space-between;
+  }
+  #roomChoices b {
+    display: none;
+  }
+  #roomChoices button {
+    font-size: 14px;
+    padding: 0 7px;
+    justify-content: center;
+    flex: 1;
+    white-space: nowrap;
+  }
+  #roomChoices #windowDone {
+    padding-right: 4px;
+  }
+  body:not(.admire) #roomStage #roomExpand,
+  #windowToggle {
+    top: 6px;
+    background: #fffdf4c9;
+    color: #3c352c;
+    filter: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  #windowToggle {
+    left: 6px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 12px;
+  }
+  #roomStage .outside {
+    filter: var(--glass);
+    background-size: 100% 100%;
+  }
+  [data-interior='veil'] .fabric {
+    width: 14%;
+  }
+  #roomStage:not([data-interior='plaster']) .bough {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #roomChoices button {
+    font-size: 13px;
+    padding: 0 5px;
+  }
+}
+@media (orientation: portrait) {
+  .admire #roomStage .outside {
+    background-size: cover;
+  }
+  .admire [data-interior='arches'] .arches {
+    width: 300%;
+    left: -100%;
+  }
+  .admire .wood i:nth-child(-n + 2) {
+    display: none;
+  }
+  .admire .wood:before {
+    background-size: 400%;
+  }
+  .admire .fabric {
+    width: 25%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outside,
+  .window .inside,
+  .window .casing,
+  .sill {
+    transition: filter 0.38s;
+  }
+}

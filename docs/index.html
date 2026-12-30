@@ -1487,99 +1487,1309 @@ dialog .option + p {
     transition: filter 0.45s;
   }
 }
+
+/* Layer the landscape behind the same isolated arrangements. The three
+   architectural treatments share the original contact plane at 77%. */
+.window,
+.window > *,
+.fabric,
+.arches,
+.wood,
+.wood i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.window {
+  bottom: 23%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wall);
+}
+[data-interior='plaster'] .window,
+#roomStage:not([data-interior='plaster']) .sunbeam,
+#roomStage:not([data-interior='plaster']) .bough {
+  display: none;
+}
+#roomStage {
+  --haze:
+    radial-gradient(ellipse at 48% 100%, #fff8e686, transparent 70%),
+    linear-gradient(#fffcf31a, #f8f1df49);
+  --glass: blur(clamp(0.4px, 0.105vw, 1.55px)) saturate(0.89) brightness(0.99);
+  --linen: none;
+  --glow: #fff7db4d;
+}
+#roomStage[data-light='dusk'] {
+  --haze:
+    radial-gradient(
+      ellipse at 29% 57%,
+      #fff4bea1 0%,
+      #ffbc7838 34%,
+      transparent 72%
+    ),
+    linear-gradient(#7940453d, #ffbd6e61 56%, #75403967);
+  --glass: blur(clamp(0.54px, 0.13vw, 1.8px)) sepia(0.28) saturate(1.14)
+    brightness(0.83);
+  --linen: sepia(0.49) saturate(1.67) brightness(0.85);
+  --glow: #ffea9b54;
+}
+#roomStage[data-light='night'] {
+  --haze:
+    radial-gradient(ellipse at 72% 12%, #9fcaf12f, transparent 58%),
+    linear-gradient(#111f458c, #15355657 57%, #0618328c);
+  --glass: blur(clamp(0.45px, 0.115vw, 1.6px)) saturate(0.65) brightness(0.58);
+  --filter: brightness(0.91) saturate(0.94);
+  --linen: brightness(0.54) saturate(0.47);
+  --glow: #a3b5ec1f;
+}
+.window .outside {
+  inset: -7px;
+  filter: var(--glass);
+  background-position: center 34%;
+  background-size: cover;
+}
+.window .sky {
+  box-shadow: inset 0 0 27px #36211930;
+  background: var(--haze);
+}
+[data-light='night'] .sky::before {
+  position: absolute;
+  content: '';
+  left: 62%;
+  top: 22%;
+  width: clamp(13px, 2.1vw, 34px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffceecc;
+  box-shadow:
+    0 0 4px #fffdea,
+    0 0 17px 6px #ebeff8a8,
+    0 0 50px 18px #afb8c75c;
+  filter: blur(1.05px);
+}
+#roomStage[data-season='winter'] .sky::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  opacity: 0.58;
+  background:
+    radial-gradient(1.6px 1.6px at 43% 70%, #fffe, transparent) 0 0 / 67px 105px,
+    radial-gradient(1.4px 1.4px at 6% 30%, #ffff, transparent) 0 0 / 50px 71px,
+    radial-gradient(2px 2px at 83% 65%, #fffe, transparent) 0 0 / 136px 88px,
+    radial-gradient(3px 3px at 15% 40%, #fffb, transparent) 0 0 / 169px 126px;
+}
+.window .inside,
+.window .casing {
+  filter: var(--linen);
+}
+.window .casing {
+  height: 3%;
+  top: auto;
+  background: linear-gradient(
+    #dfd4c0,
+    #f7f0e0 14%,
+    #e8deca 45%,
+    #cbbdaa 78%,
+    #b3a592
+  );
+  box-shadow: 0 -2px 8px #49454115;
+}
+.fabric,
+.wood,
+.arches {
+  display: none;
+}
+[data-interior='veil'] .casing {
+  height: 1.6%;
+}
+[data-interior='veil'] .fabric {
+  display: block;
+  --thread: #fffdf5;
+  width: 17%;
+  right: auto;
+  bottom: -3%;
+  clip-path: polygon(0 0, 100% 0, 82% 37%, 62% 68%, 53% 96%, 54% 100%, 0 100%);
+  transform-origin: 0 100%;
+  background: linear-gradient(130deg, #b5a58e57, #fffef83d 48%, #fffbf08a);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.fabric.right {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+  transform-origin: 50% 0;
+}
+.fabric::before,
+.fabric::after {
+  content: '';
+  position: absolute;
+  inset: -12% -35% -16% -20%;
+  border-radius: 0 0 65% 0;
+  transform: skewX(-10deg);
+  background:
+    linear-gradient(
+      90deg,
+      #847361b3,
+      #e7e2d5bf 7%,
+      #fffdfbe8 13%,
+      #ede6d9d5 18%,
+      #ac9b858c 23%,
+      #fffef1dc 30%,
+      #f6ede398 35%,
+      #fffefbdb 38%,
+      #baada07f 42%,
+      #fffef686 46%,
+      #fffcf2da 55%,
+      #d5c6aa7d 63%,
+      #fffdf3ce 67%,
+      #fffcf15d 75%,
+      #faf6eedd 82%
+    ),
+    repeating-linear-gradient(
+      88deg,
+      #fff3,
+      #eee2 1px,
+      #88705e1e 2px,
+      transparent 3px
+    );
+}
+.fabric::after {
+  inset: -1% 16% -10% -40%;
+  opacity: 0.5;
+  transform: skewX(-16deg);
+  background: linear-gradient(
+    96deg,
+    #fff7e919 32%,
+    #7d645f72 57%,
+    #faf5ecd3 63%,
+    #fff4d73d 66%,
+    #fffefa 84%,
+    #fdfbf1d4 99%
+  );
+}
+#roomStage[data-interior='veil'] .sill {
+  background:
+    linear-gradient(110deg, #ae98784a, transparent 24% 68%, #58472f24),
+    linear-gradient(#967b562e, transparent 9%), var(--board);
+}
+#roomStage[data-interior='veil'] .sill:after {
+  background: linear-gradient(#fff4, transparent 7%, #4f3c230c), var(--rim);
+}
+[data-interior='cedar'] .wood {
+  display: block;
+  border-block: clamp(6px, 0.86vw, 13px) solid #543325;
+  box-shadow:
+    inset 0 7px 12px #592f0d3d,
+    inset 0 -4px #7c5039;
+}
+.wood i {
+  --rail: linear-gradient(
+    90deg,
+    #2a180f,
+    #6d412a 13%,
+    #9e6744 19%,
+    #8f5735 25%,
+    #74442e 75%,
+    #451f11 85%,
+    #62341c 94%,
+    #b47c52
+  );
+  width: 1.2%;
+  left: 34%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(85deg, #552a121c 0 1px, transparent 2px 4px),
+    var(--rail);
+  box-shadow:
+    0 0 0 1px #4e311b,
+    2px 0 5px #4e311b25;
+}
+.wood i:nth-child(2) {
+  left: auto;
+  right: 34%;
+}
+.wood i:nth-child(3) {
+  left: 0;
+  width: 4.7%;
+}
+.wood i:nth-child(4) {
+  left: auto;
+  right: 0;
+  width: 4.7%;
+}
+.wood::before,
+.wood::after {
+  content: '';
+  position: absolute;
+  inset: 0 1% auto;
+  height: 12%;
+  border-bottom: clamp(3px, 0.5vw, 9px) solid #77472c;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0% 3.5%,
+    #59301d 3.5%,
+    #926644 3.9%,
+    transparent 4.04% 6.65%,
+    #5c361e 6.65%,
+    #956145 7.1%,
+    transparent 7.18% 8%
+  );
+  box-shadow:
+    0 1px #bc9674,
+    0 3px 5px #2e170a42;
+}
+.wood::after {
+  height: 4%;
+  inset: 0 3% auto;
+  border-bottom-width: 3px;
+  background: none;
+}
+[data-interior='cedar'] .casing {
+  height: 4%;
+  background: linear-gradient(
+    #583621,
+    #996a49 13%,
+    #875237 49%,
+    #57351c 54%,
+    #6c4229 77%,
+    #3e2212
+  );
+}
+#roomStage[data-interior='cedar'] .sill {
+  background:
+    repeating-linear-gradient(
+      1.5deg,
+      #53290c1a 0px,
+      transparent 1px 4px,
+      #d38d4b19 6px
+    ),
+    linear-gradient(109deg, #562f21b3, transparent 30% 57%, #3c1d1080),
+    linear-gradient(#552f1e, #b78051 8%, #b4865c 21%, #a4744c 60%, #4d2816 62%);
+  filter: var(--linen);
+}
+#roomStage[data-interior='cedar'] .sill:after {
+  border-top: 1px solid #d2a878;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #421c0f0d,
+      transparent 3px,
+      #2e1c0c20 4px,
+      transparent 8px
+    ),
+    linear-gradient(
+      90deg,
+      #462519,
+      #7d4e35 20%,
+      #966644 48%,
+      #623d27 80%,
+      #361e15
+    );
+}
+[data-interior='arches'] .arches {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 3px #64452136);
+}
+#roomStage[data-interior='arches'] .sill {
+  background:
+    radial-gradient(ellipse at 22% 56%, #fff4de88, transparent 30%),
+    linear-gradient(#cfbca9, #efdfc7 6%, #ffefda 45%, #ddc9af 62%);
+  filter: var(--linen);
+}
+#roomStage[data-interior='arches'] .sill:after {
+  background:
+    linear-gradient(#fff5, transparent 10%, #83695533),
+    linear-gradient(96deg, #b69a7d, #e3caa7 25%, #c7ab8a 70%, #ba9871);
+}
+#roomStage:not([data-interior='plaster']) .sill:before {
+  background:
+    linear-gradient(
+      117deg,
+      transparent 0% 34%,
+      #3f230e30 34% 36%,
+      transparent 36% 64%,
+      #3f230e26 64% 66%,
+      transparent 66%
+    ),
+    linear-gradient(
+      106deg,
+      #4833163b,
+      transparent 19%,
+      var(--glow) 50%,
+      transparent 78%,
+      #29140032
+    );
+}
+#windowToggle {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  background: #fffdf4cd;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #292923;
+  box-shadow: 0 2px 9px #241c1112;
+  padding: 0 13px;
+  font-size: 14px;
+  gap: 7px;
+  border-radius: 23px;
+}
+#windowToggle svg:first-child {
+  width: 18px;
+}
+#windowToggle svg:last-child {
+  width: 13px;
+  stroke-width: 2.6;
+}
+#windowToggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+#roomChoices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#roomChoices > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#roomChoices b {
+  margin-right: 11px;
+  font-size: 15px;
+}
+#roomChoices button {
+  color: var(--muted);
+  padding: 0 11px;
+  font-size: 15px;
+  min-height: 44px;
+  border-radius: 13px;
+}
+#roomChoices button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--surface);
+  font-weight: 600;
+}
+#roomChoices #windowDone {
+  margin-left: auto;
+  color: var(--blue);
+}
+.admire #windowToggle {
+  display: none;
+}
+@media (max-width: 1050px) {
+  #roomChoices {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 0;
+  }
+  #roomChoices .choose-interior {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 720px) {
+  #roomChoices {
+    padding: 8px 0;
+    gap: 3px;
+  }
+  #roomChoices > div {
+    gap: 1px;
+    justify-content: space-between;
+  }
+  #roomChoices b {
+    display: none;
+  }
+  #roomChoices button {
+    font-size: 14px;
+    padding: 0 7px;
+    justify-content: center;
+    flex: 1;
+    white-space: nowrap;
+  }
+  #roomChoices #windowDone {
+    padding-right: 4px;
+  }
+  body:not(.admire) #roomStage #roomExpand,
+  #windowToggle {
+    top: 6px;
+    background: #fffdf4c9;
+    color: #3c352c;
+    filter: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  #windowToggle {
+    left: 6px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 12px;
+  }
+  #roomStage .outside {
+    filter: var(--glass);
+    background-size: 100% 100%;
+  }
+  [data-interior='veil'] .fabric {
+    width: 14%;
+  }
+  #roomStage:not([data-interior='plaster']) .bough {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #roomChoices button {
+    font-size: 13px;
+    padding: 0 5px;
+  }
+}
+@media (orientation: portrait) {
+  .admire #roomStage .outside {
+    background-size: cover;
+  }
+  .admire [data-interior='arches'] .arches {
+    width: 300%;
+    left: -100%;
+  }
+  .admire .wood i:nth-child(-n + 2) {
+    display: none;
+  }
+  .admire .wood:before {
+    background-size: 400%;
+  }
+  .admire .fabric {
+    width: 25%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outside,
+  .window .inside,
+  .window .casing,
+  .sill {
+    transition: filter 0.38s;
+  }
+}
+
+.memory {
+  margin: 10px 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  min-width: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.memory label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.memory #memoryDay,
+.memory #memoryNote {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--rule, var(--line));
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  resize: vertical;
+  margin: 0;
+  min-width: 0;
+}
+.memory #memoryDay {
+  width: min(67%, 178px);
+  line-height: 1.25;
+}
+.memory #memoryNote {
+  width: 100%;
+  line-height: 1.6;
+  max-height: 28dvh;
+}
+#memoryNote::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+.memory small,
+dialog .memory small {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.memory .feelings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.memory [data-feeling] {
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+  min-height: 44px;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  border: 0;
+  box-shadow: none;
+  padding: 0 4px;
+  border-radius: 13px;
+  margin: 0;
+}
+.memory [data-feeling][aria-pressed='true'] {
+  box-shadow: 0 0 0 1.5px var(--blue, var(--accent)) inset;
+  color: var(--blue, var(--accent));
+  font-weight: 600;
+}
+.moodMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.moodMark::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+#storeMemory summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 44px;
+  color: var(--blue, var(--accent));
+}
+#storeMemory summary::-webkit-details-marker {
+  display: none;
+}
+#storeMemory summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+}
+#storeMemory[open] summary::after {
+  transform: translateY(-2px) rotate(45deg);
+}
+#modal #storeMemory[open] + small.save-privacy {
+  display: none;
+}
+#storeMemory {
+  margin: 0 0 5px;
+}
+#storeMemory .memory {
+  margin-top: 3px;
+}
+#modal:has(#storeMemory[open]) #storePreview img {
+  height: min(18dvh, 135px);
+}
+#modal:has(#storeMemory) #storeMessage:empty {
+  display: none;
+}
+#modal:has(#storeMemory) small {
+  display: block;
+  line-height: 1.55;
+  color: var(--muted);
+}
+@media (max-height: 700px) {
+  #modal:has(#storeMemory[open]) #storePreview {
+    display: none;
+  }
+}
+
+.album-row,
+.album-actions,
+.album-title,
+.entry-heading,
+.memory-actions,
+.history-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.album-actions {
+  gap: 20px;
+}
+.album-title,
+.entry-heading {
+  justify-content: space-between;
+}
+.album-title h1 {
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  line-height: 1.27;
+  overflow-wrap: anywhere;
+}
+.album-title > div {
+  min-width: 0;
+}
+.album-title .primary,
+.entry-heading .link {
+  flex: none;
+}
+.album-title {
+  margin: 0 0 12px;
+}
+.album-back {
+  justify-content: start;
+  width: fit-content;
+  margin: -10px 0 10px;
+  gap: 0;
+}
+.album-back svg {
+  width: 18px;
+}
+.album-row {
+  justify-content: start;
+  min-height: 57px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+}
+.album-row > svg:first-child {
+  color: var(--blue);
+}
+.album-row > svg:last-child {
+  color: var(--muted);
+  width: 16px;
+}
+.album-row > span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 26px 18px;
+  margin: 25px 0;
+}
+.album-book {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: start;
+  min-width: 0;
+}
+.album-book b,
+.album-book small {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.album-book small,
+.history-list small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.album-book .album-art {
+  aspect-ratio: 1;
+  border-radius: 19px;
+  margin-bottom: 8px;
+}
+.album-art {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+}
+.album-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.album-art .no-shot {
+  font-size: 14px;
+  color: var(--muted);
+}
+.album-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+  gap: clamp(20px, 4vw, 64px);
+  align-items: center;
+  margin-top: 22px;
+}
+.album-page > .album-art,
+.album-photo .album-art {
+  height: clamp(320px, 35vw, 480px);
+  border-radius: 21px;
+}
+.album-photo {
+  position: relative;
+}
+.album-photo figure {
+  min-width: 0;
+  position: relative;
+  margin: 0;
+}
+.album-photo figcaption,
+[data-album='compare'] {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #fffefaeb;
+  color: #272520;
+  font-size: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 0 14px;
+  min-height: 36px;
+  white-space: nowrap;
+  border-radius: 30px;
+}
+.album-photo figcaption {
+  top: auto;
+  bottom: 16px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+[data-album='compare'] {
+  left: auto;
+  right: 12px;
+  top: 12px;
+  min-height: 44px;
+}
+[data-album='compare'] svg {
+  width: 18px;
+}
+.album-photo.paired {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.paired figure:first-child .album-art {
+  border-radius: 21px 5px 5px 21px;
+}
+.paired figure + figure .album-art {
+  border-radius: 5px 21px 21px 5px;
+}
+.paired figcaption {
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  padding: 0 10px;
+}
+.memory-info {
+  min-width: 0;
+}
+.memory-info > p {
+  margin: 16px 0;
+}
+.memory-info .memory-copy {
+  font-size: 18px;
+  line-height: 1.95;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.memory-info .moodMark {
+  font-size: 15px;
+  margin-top: 10px;
+}
+.memory-actions {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 14px;
+}
+.memory-actions button {
+  gap: 8px;
+  font-size: 15px;
+  color: var(--blue);
+}
+.memory-actions svg {
+  width: 19px;
+}
+.memory-actions [data-album='remove'] {
+  width: 44px;
+  color: var(--muted);
+}
+.history-heading {
+  margin: 24px 0 8px;
+}
+.history-heading h2 {
+  margin-right: auto;
+  letter-spacing: -0.03em;
+  font-size: 22px;
+}
+.history-heading button {
+  font-size: 15px;
+}
+.history-list {
+  display: flex;
+  overflow: auto;
+  gap: 12px;
+  padding: 4px 4px 12px;
+  margin-inline: -4px;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.history-list button {
+  flex: none;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  width: 120px;
+  touch-action: pan-x pan-y;
+}
+.history-list .album-art {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.history-list [aria-pressed='true'] b {
+  color: var(--blue);
+}
+.history-list [aria-pressed='true'] .album-art {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.album-foot {
+  margin-top: 20px;
+  max-width: 630px;
+}
+[data-confirm-album] {
+  width: 100%;
+  border-radius: 14px;
+}
+dialog .album-commit {
+  margin-top: 12px;
+}
+@media (max-width: 940px) {
+  .album-page {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .album-photo .album-art,
+  .album-page > .album-art {
+    height: clamp(300px, 46vw, 405px);
+  }
+  .memory-info .memory-copy {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .memory-info h2 {
+    font-size: 22px;
+  }
+  .memory-info > p {
+    margin: 7px 0;
+  }
+  .memory-info .moodMark {
+    margin-top: 2px;
+  }
+  .memory-actions {
+    margin-top: 9px;
+    padding-top: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .album-actions {
+    gap: 14px;
+  }
+  .album-title h1 {
+    font-size: 26px;
+  }
+  .album-title .note {
+    font-size: 13px;
+  }
+  .album-title .primary {
+    padding-inline: 14px;
+  }
+  .album-back {
+    margin: -8px 0 8px;
+  }
+  .album-row {
+    font-size: 15px;
+    gap: 7px;
+    min-height: 52px;
+  }
+  .album-row > span {
+    font-size: 13px;
+  }
+  .albums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 13px;
+    margin-top: 18px;
+  }
+  .album-book b {
+    font-size: 15px;
+  }
+  .album-book small {
+    font-size: 12px;
+  }
+  .album-page {
+    margin-top: 15px;
+    gap: 10px;
+  }
+  .memory-info h2,
+  .history-heading h2 {
+    font-size: 20px;
+  }
+  .album-photo .album-art,
+  .album-page > .album-art {
+    height: clamp(230px, 32dvh, 340px);
+    border-radius: 17px;
+  }
+  .album-photo figcaption {
+    bottom: 9px;
+    left: 9px;
+    padding: 0 10px;
+    min-height: 29px;
+    font-size: 12px;
+  }
+  .album-photo.paired figcaption {
+    left: 50%;
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .paired .album-art {
+    min-height: 224px;
+  }
+  .album-photo [data-album='compare'] {
+    font-size: 13px;
+    top: 7px;
+    right: 7px;
+    padding: 0 10px;
+  }
+  .history-heading {
+    margin: 9px 0 6px;
+  }
+  .history-list button {
+    width: 104px;
+  }
+  .album-foot {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .album-actions {
+    gap: 8px;
+  }
+  .album-actions svg {
+    display: none;
+  }
+  .paired figcaption {
+    font-size: 11px !important;
+    letter-spacing: -0.02em;
+  }
+  .history-heading {
+    gap: 7px;
+  }
+  .history-heading button {
+    font-size: 13px;
+  }
+  .album-title h1 {
+    font-size: 22px;
+  }
+  .album-title .note {
+    font-size: 12px;
+  }
+}
+
+.album-title .created,
+.created button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.created button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  gap: 2px;
+}
+.created button:hover {
+  color: var(--blue);
+}
+.created svg {
+  width: 14px;
+  height: 14px;
+}
+.paired .current figcaption {
+  color: white;
+  background: #055ebc;
+}
+.album-title .created {
+  margin: -2px 0 -10px;
+}
+@media (max-width: 940px) {
+  /* Bring the version selector next to the photo, within a phone's reach. */
+  .album {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .album > .album-title {
+    margin-bottom: 14px;
+  }
+  #albumBody,
+  .album-page {
+    display: contents;
+  }
+  .memory-info {
+    order: 1;
+  }
+  .album-foot {
+    order: 2;
+  }
+  #albumTimeline:not(:empty) {
+    margin: 10px 0 1px;
+  }
+  #albumTimeline:not(.paged) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #albumTimeline:not(.paged) .history-heading {
+    order: 1;
+    flex: none;
+    margin: 0;
+  }
+  #albumTimeline:not(.paged) h2 {
+    display: none;
+  }
+  .history-heading {
+    margin: 0 0 5px;
+  }
+  .history-list {
+    position: relative;
+    flex: 1;
+    gap: 10px;
+    margin: 0 -3px;
+    padding: 4px 3px;
+  }
+  .history-list button {
+    display: grid;
+    grid-template-columns: 44px auto;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 8px;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+    width: auto;
+    min-width: 119px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .history-list small {
+    font-size: 12px;
+  }
+  .history-list .album-art {
+    width: 43px;
+    margin: 0;
+    grid-row: 1 / -1;
+    border-radius: 10px;
+  }
+  .memory-info {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .history-list button {
+    grid-template-columns: 38px auto;
+    min-width: 105px;
+    font-size: 12px;
+  }
+  .history-list .album-art {
+    width: 38px;
+  }
+  .history-list {
+    gap: 6px;
+  }
+  .created button {
+    font-size: 12px;
+  }
+}
 </style>
 <!--pwa:start--><link rel="manifest" href="./studio.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="FloraFold"><!--pwa:end--></head>
 <body>
 <script>
-if (!['','#home','#works','#new-vases','#room'].includes(location.hash) && !/^#room-[a-f0-9]{32}$/.test(location.hash)) {
+if (!['','#home','#works','#new-vases','#room'].includes(location.hash) && !/^#(?:room|album)(?:-[a-f0-9]{32})?$/.test(location.hash)) {
  location.replace('./studio.html'+location.search+location.hash)
 } else {
  try {
   const mode=localStorage.getItem('florafold.theme')
   if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode
  } catch {}
- (()=>{var Se={system:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 3v18M15 6.5v11M17.6 9v6",light:"M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5",dark:"M20.7 14.6A9.2 9.2 0 0 1 9.4 3.3a9.1 9.1 0 1 0 11.3 11.3Z",plus:"M5 12h14M12 5v14",minus:"M5 12h14",pen:"m4 16 12-12 4 4-12 12H4zM14 6l4 4",undo:"M9 5 3 11l6 6M3 11h12q6 0 6 8",redo:"m15 5 6 6-6 6m6-6H9q-6 0-6 8",camera:"M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",folder:"M3 19V5h7l2 3h9v11zM3 10h18",save:"M4 20V4h13l3 3v13ZM8 4v6h8V4m-8 16v-6h8v6",vase:"M7 3h10c-4 6 4 10 1 16l-2 2H8l-2-2C3 13 11 9 7 3ZM8 7h8",basket:"M2.5 10h19l-2 9a2 2 0 0 1-2 1.5h-11a2 2 0 0 1-2-1.5ZM6 10C6 0 18 0 18 10M8 14l.5 3M12 14v3M16 14l-.5 3",chevron:"M5 9l7 7 7-7",wrap:"m5 9 6 12h2l6-12-7 4ZM12 12V5M7 8C2 8 2 2 7 5l2 4M15 9l2-4c5-3 5 3 0 3M10 17h4M9 5Q12-2 15 5",full:"M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5",reset:"M3 10a9 9 0 1 1 1 7M3 4v6h6",top:"M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",mouse:"M5 9a7 7 0 1 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4",tune:"M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4v4m9 2v4M7 16v4",cut:"M10 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 10l11 9M9 15 20 4",leaf:"M4 19C0 6 13 7 20 3c0 11-4 20-14 16Zm-2 3 13-13",copy:"M8 8h12v12H8zM4 16V4h12",trash:"M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7",list:"M4 5h1m3 0h12M4 12h1m3 0h12M4 19h1m3 0h12",cross:"M5 5l14 14M5 19 19 5",search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",check:"M4 12l6 6L20 6",down:"M12 3v18M5 14l7 7 7-7",up:"M12 21V3m-7 7 7-7 7 7",flower:"M12 7c-6-10-12 3-5 5-9 5 3 13 5 5 4 10 14-2 5-5 9-4-2-14-5-5Zm2 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0"},$=t=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+Se[t]+'"/></svg>';var Wt=`FloraFold \u4E2A\u4EBA\u975E\u5546\u4E1A\u4F7F\u7528\u8BB8\u53EF\u534F\u8BAE 1.0
+ (()=>{var ho={system:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 3v18M15 6.5v11M17.6 9v6",light:"M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5",dark:"M20.7 14.6A9.2 9.2 0 0 1 9.4 3.3a9.1 9.1 0 1 0 11.3 11.3Z",plus:"M5 12h14M12 5v14",minus:"M5 12h14",pen:"m4 16 12-12 4 4-12 12H4zM14 6l4 4",undo:"M9 5 3 11l6 6M3 11h12q6 0 6 8",redo:"m15 5 6 6-6 6m6-6H9q-6 0-6 8",camera:"M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",folder:"M3 19V5h7l2 3h9v11zM3 10h18",save:"M4 20V4h13l3 3v13ZM8 4v6h8V4m-8 16v-6h8v6",vase:"M7 3h10c-4 6 4 10 1 16l-2 2H8l-2-2C3 13 11 9 7 3ZM8 7h8",basket:"M2.5 10h19l-2 9a2 2 0 0 1-2 1.5h-11a2 2 0 0 1-2-1.5ZM6 10C6 0 18 0 18 10M8 14l.5 3M12 14v3M16 14l-.5 3",chevron:"M5 9l7 7 7-7",wrap:"m5 9 6 12h2l6-12-7 4ZM12 12V5M7 8C2 8 2 2 7 5l2 4M15 9l2-4c5-3 5 3 0 3M10 17h4M9 5Q12-2 15 5",full:"M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5",reset:"M3 10a9 9 0 1 1 1 7M3 4v6h6",top:"M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",mouse:"M5 9a7 7 0 1 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4",tune:"M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M8 4v4m9 2v4M7 16v4",cut:"M10 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 10l11 9M9 15 20 4",leaf:"M4 19C0 6 13 7 20 3c0 11-4 20-14 16Zm-2 3 13-13",copy:"M8 8h12v12H8zM4 16V4h12",trash:"M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7",list:"M4 5h1m3 0h12M4 12h1m3 0h12M4 19h1m3 0h12",cross:"M5 5l14 14M5 19 19 5",search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",check:"M4 12l6 6L20 6",down:"M12 3v18M5 14l7 7 7-7",up:"M12 21V3m-7 7 7-7 7 7",flower:"M12 7c-6-10-12 3-5 5-9 5 3 13 5 5 4 10 14-2 5-5 9-4-2-14-5-5Zm2 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0"},H=e=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ho[e]+'"/></svg>';var yt=`FloraFold 个人非商业使用许可协议 1.0
 FloraFold Personal Noncommercial License 1.0
 
-\u4E2A\u4EBA\u975E\u5546\u4E1A\u4F7F\u7528\u514D\u8D39\u3002\u5C06\u8F6F\u4EF6\u6216\u6210\u7247\u7528\u4E8E\u63A5\u5355\u3001\u5E7F\u544A\u3001\u5BA3\u4F20\u63A8\u5E7F\u7B49\u7528\u9014\uFF0C\u987B\u4E8B\u5148\u53D6\u5F97\u6743\u5229\u4EBA\u7684\u4E66\u9762\u6388\u6743\u3002\u4E2A\u4EBA\u65E5\u5E38\u5206\u4EAB\u81EA\u5DF1\u7684\u521B\u4F5C\u4E0D\u5C5E\u4E8E\u8FD9\u91CC\u7684\u5BA3\u4F20\u63A8\u5E7F\u3002
+个人非商业使用免费。将软件或成片用于接单、广告、宣传推广等用途，须事先取得权利人的书面授权。个人日常分享自己的创作不属于这里的宣传推广。
 
-1. \u9002\u7528\u8303\u56F4
+1. 适用范围
 
-\u672C\u534F\u8BAE\u9002\u7528\u4E8E\u9644\u6709\u672C\u534F\u8BAE\u7684 FloraFold \u7248\u672C\u4E2D\uFF0C\u76F8\u5173\u6743\u5229\u4EBA\u6709\u6743\u8BB8\u53EF\u7684\u539F\u521B\u4EE3\u7801\u3001\u6784\u5EFA\u4EA7\u7269\u3001\u6587\u6863\u3001\u6A21\u578B\u3001\u7F8E\u672F\u7D20\u6750\u3001\u793A\u4F8B\u548C\u6A21\u677F\u3002\u5404\u6743\u5229\u4EBA\u4EC5\u5728\u5176\u6709\u6743\u8BB8\u53EF\u7684\u8303\u56F4\u5185\u6388\u4E88\u4E0B\u8FF0\u6743\u5229\u3002\u672C\u534F\u8BAE\u4E0D\u8FFD\u6EAF\u53D8\u66F4\u65E7\u7248\u672C\u5DF2\u6709\u7684\u8BB8\u53EF\u6216\u53E6\u884C\u7B7E\u8BA2\u7684\u534F\u8BAE\u3002
+本协议适用于附有本协议的 FloraFold 版本中，相关权利人有权许可的原创代码、构建产物、文档、模型、美术素材、示例和模板。各权利人仅在其有权许可的范围内授予下述权利。本协议不追溯变更旧版本已有的许可或另行签订的协议。
 
-\u7B2C\u4E09\u65B9\u4EE3\u7801\u3001\u7D20\u6750\u53CA\u5176\u4FEE\u6539\u90E8\u5206\u6309\u5404\u81EA\u9002\u7528\u7684\u8BB8\u53EF\u6267\u884C\u3002\u4FDD\u7559\u76F8\u5E94\u7684\u7248\u6743\u3001\u8BB8\u53EF\u53CA\u7F72\u540D\u58F0\u660E\u3002\u4F60\u5BF9\u81EA\u5DF1\u539F\u521B\u7684\u6587\u5B57\u3001\u56FE\u7247\u3001\u7F16\u6392\u53CA\u5176\u4ED6\u5185\u5BB9\u4F9D\u6CD5\u4EAB\u6709\u7684\u6743\u5229\u4ECD\u5F52\u4F60\u3002\u672C\u534F\u8BAE\u4E0D\u9650\u5236\u6CD5\u5F8B\u8D4B\u4E88\u4F7F\u7528\u8005\u7684\u6743\u5229\uFF0C\u4E5F\u4E0D\u9650\u5236\u4F9D GitHub \u670D\u52A1\u6761\u6B3E\u5728\u5E73\u53F0\u5185\u67E5\u770B\u3001Fork \u7B49\u64CD\u4F5C\u7684\u6743\u5229\u3002
+第三方代码、素材及其修改部分按各自适用的许可执行。保留相应的版权、许可及署名声明。你对自己原创的文字、图片、编排及其他内容依法享有的权利仍归你。本协议不限制法律赋予使用者的权利，也不限制依 GitHub 服务条款在平台内查看、Fork 等操作的权利。
 
-2. \u4E2A\u4EBA\u53EF\u4EE5\u514D\u8D39\u505A\u4EC0\u4E48
+2. 个人可以免费做什么
 
-\u81EA\u7136\u4EBA\u4EE5\u4E2A\u4EBA\u8EAB\u4EFD\u3001\u4E3A\u975E\u5546\u4E1A\u76EE\u7684\uFF0C\u9075\u5B88\u672C\u534F\u8BAE\u65F6\uFF0C\u5728\u5168\u7403\u8303\u56F4\u5185\u83B7\u5F97\u514D\u8D39\u3001\u975E\u72EC\u5360\u3001\u4E0D\u53EF\u8F6C\u8BA9\u3001\u4E0D\u53EF\u8F6C\u6388\u6743\u7684\u8BB8\u53EF\uFF0C\u5728\u76F8\u5E94\u6743\u5229\u4FDD\u62A4\u671F\u5185\u53EF\u4EE5\uFF1A
+自然人以个人身份、为非商业目的，遵守本协议时，在全球范围内获得免费、非独占、不可转让、不可转授权的许可，在相应权利保护期内可以：
 
-\uFF081\uFF09\u4E0B\u8F7D\u3001\u590D\u5236\u3001\u5B89\u88C5\u3001\u8FD0\u884C\u548C\u5907\u4EFD\u672C\u9879\u76EE\uFF0C\u5728\u672C\u4EBA\u63A7\u5236\u7684\u8BBE\u5907\u53CA\u975E\u516C\u5F00\u73AF\u5883\u4E2D\u5B66\u4E60\u3001\u7814\u7A76\u3001\u4FEE\u6539\u3001\u6784\u5EFA\u548C\u6D4B\u8BD5\uFF0C\u5411\u539F\u9879\u76EE\u63D0\u4EA4\u53CD\u9988\u548C\u8865\u4E01\u3002\u4FDD\u7559\u968F\u9644\u7684\u7248\u6743\u548C\u8BB8\u53EF\u58F0\u660E\u3002
-\uFF082\uFF09\u4F7F\u7528\u82B1\u6750\u3001\u793A\u4F8B\u548C\u6A21\u677F\u521B\u4F5C\uFF0C\u4FDD\u5B58\u3001\u6253\u5370\u3001\u5C55\u793A\u548C\u5206\u4EAB\u4E2A\u4EBA\u5236\u4F5C\u7684\u56FE\u7247\u3001\u89C6\u9891\u3001\u82B1\u675F\u914D\u65B9\u548C\u4F5C\u54C1\u6587\u4EF6\uFF0C\u5305\u62EC\u5728\u4E2A\u4EBA\u793E\u4EA4\u8D26\u53F7\u53D1\u5E03\u975E\u63A8\u5E7F\u6027\u8D28\u7684\u4F5C\u54C1\u3002
-\uFF083\uFF09\u5236\u4F5C\u5E76\u8D60\u9001\u5B8C\u6574\u82B1\u4FE1\u3002\u6536\u4EF6\u4EBA\u4E5F\u53EF\u4F9D\u672C\u534F\u8BAE\u4E3A\u4E2A\u4EBA\u975E\u5546\u4E1A\u76EE\u7684\u6253\u5F00\u3001\u64AD\u653E\u3001\u4FDD\u5B58\u548C\u8F6C\u53D1\u5B8C\u6574\u82B1\u4FE1\u3002\u4E3A\u4E0A\u8FF0\u7528\u9014\uFF0C\u5141\u8BB8\u968F\u5B8C\u6574\u82B1\u4FE1\u4E00\u5E76\u590D\u5236\u548C\u4F20\u9012\u5176\u4E2D\u7684\u64AD\u653E\u5668\u3001\u811A\u672C\u3001\u56FE\u5C42\u53CA\u5361\u7EB8\u7B49\u5FC5\u8981\u5185\u5BB9\u3002
+（1）下载、复制、安装、运行和备份本项目，在本人控制的设备及非公开环境中学习、研究、修改、构建和测试，向原项目提交反馈和补丁。保留随附的版权和许可声明。
+（2）使用花材、示例和模板创作，保存、打印、展示和分享个人制作的图片、视频、花束配方和作品文件，包括在个人社交账号发布非推广性质的作品。
+（3）制作并赠送完整花信。收件人也可依本协议为个人非商业目的打开、播放、保存和转发完整花信。为上述用途，允许随完整花信一并复制和传递其中的播放器、脚本、图层及卡纸等必要内容。
 
-\u65E0\u9700\u4E3A\u4E2A\u4EBA\u975E\u5546\u4E1A\u6210\u7247\u6DFB\u52A0\u6C34\u5370\u3002\u672C\u8BB8\u53EF\u4E0D\u5305\u542B\u5BF9\u4EFB\u4F55\u5728\u7EBF\u670D\u52A1\u7684\u53EF\u7528\u6027\u3001\u5B58\u50A8\u671F\u9650\u3001\u53D1\u4FE1\u989D\u5EA6\u6216\u514D\u8D39\u8FD0\u8425\u7684\u627F\u8BFA\u3002
+无需为个人非商业成片添加水印。本许可不包含对任何在线服务的可用性、存储期限、发信额度或免费运营的承诺。
 
-3. \u54EA\u4E9B\u7528\u9014\u9700\u8981\u53E6\u884C\u6388\u6743
+3. 哪些用途需要另行授权
 
-\u4EE5\u4E0B\u7528\u9014\u4E0D\u5728\u514D\u8D39\u8BB8\u53EF\u5185\uFF0C\u65E0\u8BBA\u4F7F\u7528\u8005\u4EBA\u6570\u3001\u8425\u4E1A\u89C4\u6A21\u3001\u4F5C\u54C1\u6570\u91CF\u3001\u662F\u5426\u5355\u72EC\u6536\u53D6\u8BBE\u8BA1\u8D39\uFF0C\u5747\u987B\u4E8B\u5148\u53D6\u5F97\u76F8\u5173\u6743\u5229\u4EBA\u7684\u4E66\u9762\u6388\u6743\uFF1A
+以下用途不在免费许可内，无论使用者人数、营业规模、作品数量、是否单独收取设计费，均须事先取得相关权利人的书面授权：
 
-\uFF081\uFF09\u5546\u4E1A\u4F7F\u7528\u8F6F\u4EF6\u6216\u5229\u7528\u672C\u9879\u76EE\u5236\u4F5C\u7684\u6210\u7247\u3001\u89C6\u9891\u3001\u914D\u65B9\u3001\u4F5C\u54C1\u6587\u4EF6\u3001\u82B1\u4FE1\u7B49\u63A5\u5355\u3001\u62A5\u4EF7\u3001\u5411\u5BA2\u6237\u63D0\u6848\u6216\u4EA4\u4ED8\u3001\u520A\u767B\u5E7F\u544A\u3001\u5BA3\u4F20\u63A8\u5E7F\u3001\u4ED8\u8D39\u6559\u5B66\u3001\u9500\u552E\u6216\u53D8\u73B0\u3002\u4E2A\u4EBA\u63A5\u5355\u3001\u5355\u5E97\u5BA3\u4F20\u3001\u514D\u8D39\u4E3A\u54C1\u724C\u5F15\u6D41\u540C\u6837\u9002\u7528\u3002
-\uFF082\uFF09\u4EE3\u8868\u4F01\u4E1A\u3001\u5546\u5BB6\u3001\u5B66\u6821\u3001\u793E\u56E2\u7B49\u7EC4\u7EC7\u4F7F\u7528\uFF0C\u6216\u4E3A\u5176\u4ED6\u673A\u6784\u548C\u4E2A\u4EBA\u7ECF\u8425\u76F8\u5173\u670D\u52A1\u3002
-\uFF083\uFF09\u5411\u7B2C\u4E09\u65B9\u5206\u53D1\u3001\u53D1\u5E03\u6216\u516C\u5F00\u90E8\u7F72\u672C\u9879\u76EE\u6216\u4FEE\u6539\u7248\uFF0C\u63D0\u4F9B\u955C\u50CF\u3001\u5B89\u88C5\u5305\u3001\u5D4C\u5165\u5F0F\u7F16\u8F91\u5668\u3001\u6362\u724C\u670D\u52A1\u3001\u63A5\u53E3\u3001\u6279\u91CF\u751F\u6210\u6216\u4EE3\u53D1\u670D\u52A1\u3002\u7B2C 1\u30012 \u6761\u5141\u8BB8\u7684\u5E73\u53F0\u64CD\u4F5C\u3001\u63D0\u4EA4\u8865\u4E01\u3001\u5206\u4EAB\u4E2A\u4EBA\u4F5C\u54C1\uFF0C\u4EE5\u53CA\u8D60\u9001\u3001\u63A5\u6536\u548C\u8F6C\u53D1\u5B8C\u6574\u82B1\u4FE1\u7684\u884C\u4E3A\u9664\u5916\u3002
-\uFF084\uFF09\u5C06\u6A21\u578B\u3001\u7F51\u683C\u3001\u7EB9\u7406\u3001\u82B1\u6750\u3001\u5361\u7EB8\u3001\u793A\u4F8B\u3001\u64AD\u653E\u5668\u6216\u5176\u4ED6\u9879\u76EE\u7D20\u6750\uFF0C\u4EE5\u539F\u6587\u4EF6\u3001\u62C6\u5206\u3001\u8F6C\u6362\u7B49\u5F62\u5F0F\u8131\u79BB\u672C\u9879\u76EE\u5355\u72EC\u4F7F\u7528\u3001\u79FB\u690D\u81F3\u5176\u4ED6\u9879\u76EE\u3001\u5236\u4F5C\u7D20\u6750\u5E93\u3001\u5206\u53D1\u6216\u51FA\u552E\u3002\u7B2C 2 \u6761\u5141\u8BB8\u7684\u9879\u76EE\u8FD0\u884C\u3001\u5B66\u4E60\u3001\u4FEE\u6539\u3001\u6D4B\u8BD5\u53CA\u4E2A\u4EBA\u4F5C\u54C1\u521B\u4F5C\u4E0E\u5206\u4EAB\u9664\u5916\u3002
+（1）商业使用软件或利用本项目制作的成片、视频、配方、作品文件、花信等接单、报价、向客户提案或交付、刊登广告、宣传推广、付费教学、销售或变现。个人接单、单店宣传、免费为品牌引流同样适用。
+（2）代表企业、商家、学校、社团等组织使用，或为其他机构和个人经营相关服务。
+（3）向第三方分发、发布或公开部署本项目或修改版，提供镜像、安装包、嵌入式编辑器、换牌服务、接口、批量生成或代发服务。第 1、2 条允许的平台操作、提交补丁、分享个人作品，以及赠送、接收和转发完整花信的行为除外。
+（4）将模型、网格、纹理、花材、卡纸、示例、播放器或其他项目素材，以原文件、拆分、转换等形式脱离本项目单独使用、移植至其他项目、制作素材库、分发或出售。第 2 条允许的项目运行、学习、修改、测试及个人作品创作与分享除外。
 
-\u4E0A\u8FF0\u9650\u5236\u9002\u7528\u4E8E\u5BF9\u672C\u9879\u76EE\u53CA\u5176\u53D7\u4FDD\u62A4\u5185\u5BB9\u7684\u4F7F\u7528\uFF0C\u4E0D\u5C06\u4F60\u72EC\u7ACB\u521B\u4F5C\u3001\u4E0E\u672C\u9879\u76EE\u65E0\u5173\u7684\u5185\u5BB9\u7EB3\u5165\u672C\u8BB8\u53EF\u3002\u9664\u660E\u786E\u6388\u4E88\u7684\u6743\u5229\u5916\uFF0C\u5176\u4ED6\u6743\u5229\u7531\u76F8\u5E94\u6743\u5229\u4EBA\u4FDD\u7559\u3002\u672C\u8BB8\u53EF\u4E0D\u6388\u6743\u5192\u7528\u9879\u76EE\u540D\u79F0\u3001\u6807\u8BC6\u6216\u58F0\u79F0\u83B7\u5F97\u5B98\u65B9\u80CC\u4E66\u3002
+上述限制适用于对本项目及其受保护内容的使用，不将你独立创作、与本项目无关的内容纳入本许可。除明确授予的权利外，其他权利由相应权利人保留。本许可不授权冒用项目名称、标识或声称获得官方背书。
 
-4. \u7533\u8BF7\u6388\u6743\u4E0E\u5176\u4ED6\u4E8B\u9879
+4. 申请授权与其他事项
 
-\u53EF\u901A\u8FC7 https://github.com/CharlesKeeling65/FloraFold/issues \u8054\u7CFB\u7EF4\u62A4\u8005\uFF0C\u7B80\u8FF0\u7528\u9014\u4E0E\u8303\u56F4\u3002\u516C\u5F00\u7559\u8A00\u8BF7\u52FF\u5305\u542B\u4E2A\u4EBA\u8D44\u6599\u3001\u5BA2\u6237\u4FE1\u606F\u6216\u5546\u4E1A\u79D8\u5BC6\u3002\u63D0\u4EA4\u7533\u8BF7\u3001\u672A\u83B7\u7B54\u590D\u6216\u80FD\u591F\u4E0B\u8F7D\u76F8\u5173\u6587\u4EF6\uFF0C\u5747\u4E0D\u8868\u793A\u83B7\u51C6\u4F7F\u7528\u3002\u5546\u4E1A\u8BB8\u53EF\u7684\u8D39\u7528\u3001\u8303\u56F4\u3001\u671F\u9650\u548C\u4EA4\u4ED8\u6761\u4EF6\u53E6\u884C\u4E66\u9762\u7EA6\u5B9A\u3002
+可通过 https://github.com/CharlesKeeling65/FloraFold/issues 联系维护者，简述用途与范围。公开留言请勿包含个人资料、客户信息或商业秘密。提交申请、未获答复或能够下载相关文件，均不表示获准使用。商业许可的费用、范围、期限和交付条件另行书面约定。
 
-\u4F7F\u7528\u81EA\u884C\u5BFC\u5165\u7684\u7167\u7247\u3001\u6587\u5B57\u3001\u97F3\u4E50\u6216\u5176\u4ED6\u6750\u6599\u65F6\uFF0C\u8BF7\u786E\u8BA4\u5DF2\u53D6\u5F97\u6240\u9700\u6743\u5229\u3002\u8D85\u51FA\u8BB8\u53EF\u8303\u56F4\u6216\u8FDD\u53CD\u8BB8\u53EF\u6761\u4EF6\u65F6\uFF0C\u5E94\u505C\u6B62\u4E0D\u83B7\u8BB8\u53EF\u7684\u4F7F\u7528\u3002\u6CD5\u5F8B\u5141\u8BB8\u7684\u8303\u56F4\u5185\uFF0C\u9879\u76EE\u6309\u73B0\u72B6\u63D0\u4F9B\uFF0C\u4E0D\u4FDD\u8BC1\u9002\u5408\u7279\u5B9A\u76EE\u7684\u3002\u672C\u534F\u8BAE\u4E0D\u6392\u9664\u4F9D\u6CD5\u4E0D\u5F97\u514D\u9664\u6216\u9650\u5236\u7684\u8D23\u4EFB\u3002
-`;var Te="flora.studio.works",Nt={unavailable:"\u672C\u673A\u4F5C\u54C1\u5E93\u6682\u4E0D\u53EF\u7528\uFF0C\u8BF7\u4E0B\u8F7D\u5DE5\u7A0B\u5907\u4EFD",quota:"\u672C\u673A\u7A7A\u95F4\u4E0D\u8DB3\uFF0C\u8BF7\u4E0B\u8F7D\u5DE5\u7A0B\u5907\u4EFD\u540E\u518D\u8BD5",conflict:"\u4F5C\u54C1\u5DF2\u5728\u522B\u5904\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u6216\u53E6\u5B58\u526F\u672C",missing:"\u627E\u4E0D\u5230\u8FD9\u4EFD\u4F5C\u54C1\uFF0C\u53EF\u80FD\u5DF2\u5728\u522B\u5904\u5220\u9664",invalid:"\u4F5C\u54C1\u6570\u636E\u4E0D\u5B8C\u6574\uFF0C\u672A\u80FD\u4FDD\u5B58",newer:"\u4F5C\u54C1\u5E93\u5DF2\u7531\u65B0\u7248\u5DE5\u4F5C\u5BA4\u66F4\u65B0\uFF0C\u8BF7\u5148\u66F4\u65B0\u79BB\u7EBF\u8D44\u6E90\u518D\u4FEE\u6539\u3002"};function H(t){return Object.assign(new Error(Nt[t]),{code:t})}function gt(t){return t?.code&&Object.hasOwn(Nt,t.code)?t:H(t?.name==="QuotaExceededError"?"quota":"unavailable")}function M(t){if(!t)throw H("invalid")}function C(t,e,o=[]){M(t&&typeof t=="object"&&!Array.isArray(t));let a=e.split(" ");for(let[s,r]of Object.entries(t))M(a.includes(s)),o.includes(s)||M(typeof r=="number"||typeof r=="boolean"||typeof r=="string"&&["format","title","wrapShape","vessel","silk","focusMode","bg","color"].includes(s))}function Fe(t){M(typeof t=="string"&&t.length<=2e5);let e;try{e=JSON.parse(t)}catch{throw H("invalid")}C(e,"format scene originalWrap wrapShape vessel spread title hand stems layers ribbon silk camera drape",["stems","layers","camera"]),M(e.format==="FloraFold/1"&&typeof e.title=="string"&&e.title.length<=48&&typeof e.hand=="boolean"&&Array.isArray(e.stems)&&e.stems.length<=32&&Array.isArray(e.layers)&&e.layers.length<=6),C(e.camera,"yaw nativeDOF focusMode target pitch lift zoom lens light focus aperture bg manual iso shutter ev",["target"]),e.camera.target!=null&&(C(e.camera.target,"id type point cut",["point"]),M(Array.isArray(e.camera.target.point)&&e.camera.target.point.every(Number.isFinite)));for(let o of e.stems)C(o,"id type tilt az spin depth x z cut removed seat bloom petals legacyPetals",["removed","petals","legacyPetals"]),M(Array.isArray(o.removed)&&o.removed.every(Number.isInteger)),o.petals&&C(o.petals,"color scale"),o.legacyPetals&&C(o.legacyPetals,"color scale");for(let o of e.layers)C(o,"color mat");return e}function Ae(t){return M(typeof t=="string"&&t.trim()&&t.trim().length<=48),t.trim()}function je(t){return(t.trim()||"\u672A\u547D\u540D\u82B1\u675F").slice(0,45).replace(/[\uD800-\uDBFF]$/,"").trimEnd()+" \u526F\u672C"}function Ee(){return new Promise((t,e)=>{let o=indexedDB.open(Te),a=!1,s=()=>{a=!0,clearTimeout(r),e(H("unavailable"))},r=setTimeout(s,6e3);o.onblocked=s,o.onerror=()=>{clearTimeout(r),e(gt(o.error))},o.onupgradeneeded=()=>{o.result.createObjectStore("cards",{keyPath:"id"}).createIndex("updated","updated"),o.result.createObjectStore("projects")},o.onsuccess=()=>{clearTimeout(r);let d=o.result;if(a)return d.close();d.onversionchange=()=>d.close(),t(d)}})}async function et(t,e){let o;try{if(o=await Ee(),o.version>1&&t==="readwrite")throw H("newer");return await new Promise((a,s)=>{let r=o.transaction(["cards","projects"],t),d,p;r.oncomplete=()=>a(d),r.onabort=()=>s(gt(p||r.error)),r.onerror=i=>{p??(p=i.target.error)};function u(i,v){try{i(v)}catch(h){p=h,r.abort()}}function f(i,v){i.onsuccess=()=>u(v,i.result)}u(e,{cards:r.objectStore("cards"),projects:r.objectStore("projects"),read:f,done:i=>{d=i}})})}catch(a){throw gt(a)}finally{o?.close()}}function ot(t=1/0){return et("readonly",({cards:e,read:o,done:a})=>{let s=[];o(e.index("updated").openCursor(null,"prev"),r=>{r&&s.length<t&&s.push(r.value),!r||s.length>=t?a(s):r.continue()})})}function zt(t){let e=[...new Set(t)].filter(o=>/^[a-f0-9]{32}$/.test(o));return e.length?et("readonly",({cards:o,read:a,done:s})=>{let r=[],d=e.length;for(let p of e)a(o.get(p),u=>{u&&r.push(u),--d||s(r)})}):Promise.resolve([])}function Vt({cards:t,projects:e,read:o},a,s,r){M(typeof a=="string"&&a),o(t.get(a),d=>{if(!d)throw H("missing");if(s!==null&&s!==d.revision)throw H("conflict");o(e.get(a),p=>{let u=Fe(p);M(u.title===d.title&&u.stems.length===d.count),r(d,u,p)})})}function Qt(t){return et("readonly",e=>Vt(e,t,null,(o,a,s)=>e.done({...o,project:s})))}function yt({cards:t,projects:e,read:o,done:a},s,r,d,p=s?.favorite??!1){let u=JSON.stringify(r),f=s?.id??[...crypto.getRandomValues(new Uint32Array(4))].map(v=>v.toString(16).padStart(8,"0")).join(""),i={id:f,revision:(s?.revision??0)+1,updated:Date.now(),title:r.title,count:r.stems.length,hand:r.hand,vessel:r.vessel??"vase",bg:r.camera.bg,cover:d,favorite:p};o(t.index("updated").openKeyCursor(null,"prev"),v=>{v&&(i.updated=Math.max(i.updated,v.key+1)),s?t.put(i):t.add(i),e.put(u,f),o(e.get(f),h=>{M(h===u),a({...i,project:u})})})}function at(t,e,o){return et("readwrite",a=>{M(e!=null),Vt(a,t,e,(s,r)=>o(a,s,r))})}function Bt(t,e){return at(t,e,(o,a,s)=>{s.title=je(s.title),yt(o,null,s,a.cover)})}function Yt(t,e,o){return at(t,e,(a,s,r)=>{r.title=Ae(o),yt(a,s,r,s.cover)})}function Ut(t,e){return at(t,e,(o,a,s)=>yt(o,a,s,a.cover,!a.favorite))}function Jt(t,e){return at(t,e,o=>{o.cards.delete(t),o.projects.delete(t)})}var V=[["delphinium",1,"\u98DE\u71D5\u8349\u4E0E\u5976\u6CB9\u73AB\u7470","\u624B\u6367\u82B1",22,"#a29e95"],["iris",2,"\u9E22\u5C3E\u4E0E\u84DD\u7D2B\u7EE3\u7403","\u82B1\u7BEE",25,"#878787"],["bluestar",3,"\u84DD\u661F\u82B1\u4E0E\u767D\u90C1\u91D1\u9999","\u624B\u6367\u82B1",10,"#393534"],["hydrangea",4,"\u7EE3\u7403\u4E0E\u94C1\u7EBF\u83B2","\u624B\u6367\u82B1",7,"#a5a2a9"],["ranunculus",5,"\u6D0B\u7261\u4E39\u4E0E\u96EA\u67F3","\u624B\u6367\u82B1",15,"#90968c"],["clematis",6,"\u7D2B\u94C3\u4E0E\u857E\u4E1D\u82B1","\u624B\u6367\u82B1",25,"#a8a197"],["gerbera",7,"\u971E\u7C89\u975E\u6D32\u83CA\u4E0E\u767D\u5251\u5170","\u624B\u6367\u82B1",17,"#c5c2bb"],["ivy-basket","ivy-basket","\u5E38\u6625\u85E4\u4E0E\u5976\u6CB9\u9EC4\u73AB\u7470","\u82B1\u7BEE",13,"#9ca59a"],["star-bouquet","star-bouquet","\u6EE1\u5929\u661F\u4E0E\u5976\u6CB9\u9EC4\u73AB\u7470","\u624B\u6367\u82B1",13,"#a39b93"],["lance-blue","lance-blue","\u5C16\u53F6\u5C24\u52A0\u5229\u4E0E\u84DD\u661F\u82B1","\u624B\u6367\u82B1",11,"#383534"],["anthurium-leaf","anthurium-leaf","\u767D\u82B1\u70DB\u4E0E\u9F9F\u80CC\u828B","\u74F6\u63D2",4,"#b4ad9b"],["sun-trio","sun-trio","\u5411\u65E5\u8475\u4E0E\u6EE1\u5929\u661F","\u74F6\u63D2",3,"#92a69a"],["bell-trio","bell-trio","\u98CE\u94C3\u8349\u4E0E\u5976\u6CB9\u9EC4\u73AB\u7470","\u74F6\u63D2",3,"#bcb3b6"],["carnation-trio","carnation-trio","\u5EB7\u4E43\u99A8\u4E0E\u5976\u674F\u591A\u5934\u5C0F\u73AB\u7470","\u74F6\u63D2",3,"#8c9f96"],["lisianthus-trio","lisianthus-trio","\u6D0B\u6854\u6897\u4E0E\u6D45\u7D2B\u94C1\u7EBF\u83B2","\u74F6\u63D2",3,"#939199"],["calla-vase","calla-vase","\u767D\u8272\u6D77\u828B\u4E0E\u9F9F\u80CC\u828B","\u74F6\u63D2",4,"#829695"],["bird-vase","bird-vase","\u5929\u5802\u9E1F\u4E0E\u767D\u82B1\u70DB","\u74F6\u63D2",4,"#c4b6a6"],["cotton-vase","cotton-vase","\u68C9\u82B1\u4E0E\u94F6\u67F3","\u74F6\u63D2",5,"#a89c8e"],["winter-vase","winter-vase","\u51AC\u9752\u679C\u4E0E\u96EA\u677E","\u74F6\u63D2",6,"#89968d"],["lotus","lotus","\u8377\u98CE \xB7 \u4E00\u82B1\u4E00\u53F6\u4E00\u84EC","\u74F6\u63D2",3,"#6f8080"],["cloth-vase","cloth-vase","\u98CE\u8D77 \xB7 \u7F42\u7C9F\u4E0E\u9ED1\u79CD\u8349","\u74F6\u63D2",7,"#7c906c"],["rime-vase","rime-vase","\u971C\u5E8F \xB7 \u745E\u4E91\u6BBF\u4E0E\u814A\u6885","\u74F6\u63D2",5,"#566a69"],["dusk-vase","dusk-vase","\u521D\u9701 \xB7 \u94F6\u83B2\u82B1\u4E0E\u8461\u8404\u98CE\u4FE1\u5B50","\u74F6\u63D2",7,"#747e8e"],["rouge-vase","rouge-vase","\u7EEF\u8272 \xB7 \u5927\u7406\u82B1\u4E0E\u72FC\u5C3E","\u74F6\u63D2",6,"#707970"],["freckle-vase","freckle-vase","\u7EDB\u96E8 \xB7 \u9999\u6C34\u767E\u5408\u4E0E\u6591\u53F6\u5170","\u74F6\u63D2",6,"#797f78"],["arc-vase","arc-vase","\u6D41\u5149 \xB7 \u6D77\u828B\u4E0E\u6625\u5170\u53F6","\u74F6\u63D2",5,"#586e74"],["sheaf-vase","sheaf-vase","\u9EA6\u79CB \xB7 \u5927\u83CA\u4E0E\u9EA6\u7A57","\u74F6\u63D2",7,"#7b775d"],["plume-vase","plume-vase","\u70DF\u971E \xB7 \u70DF\u706B\u83CA\u4E0E\u5343\u65E5\u7EA2","\u74F6\u63D2",5,"#605761"],["celadon-vase","celadon-vase","\u7C89\u9752 \xB7 \u7261\u4E39\u83CA\u4E0E\u59EC\u5C0F\u83CA","\u74F6\u63D2",6,"#7d8c89"],["apricot-vase","apricot-vase","\u674F\u4E91 \xB7 \u76D8\u578B\u5927\u7406\u82B1\u4E0E\u91D1\u9C7C\u8349","\u74F6\u63D2",4,"#757b69"],["meadow-vase","meadow-vase","\u82B1\u5F84 \xB7 \u6CE2\u65AF\u83CA\u4E0E\u6D0B\u7518\u83CA","\u74F6\u63D2",6,"#7b8879"],["flame-vase","flame-vase","\u6A59\u7130 \xB7 \u4E9A\u6D32\u767E\u5408\u4E0E\u718A\u8349","\u74F6\u63D2",5,"#4d6260"],["altar-vase","altar-vase","\u7D20\u767D \xB7 \u767E\u5408\u82B1\u4E0E\u4F2F\u5229\u6052\u4E4B\u661F","\u74F6\u63D2",4,"#657470"],["bough-vase","bough-vase","\u7167\u96EA \xB7 \u56DB\u7167\u82B1\u4E0E\u661F\u70B9\u53F6\u5170","\u74F6\u63D2",4,"#6c8178"],["lacquer-vase","lacquer-vase","\u80ED\u8102 \xB7 \u7261\u4E39\u4E0E\u828D\u836F","\u74F6\u63D2",5,"#786e71"],["coral-vase","coral-vase","\u73CA\u745A\u679D \xB7 \u7C89\u7261\u4E39\u4E0E\u7FE0\u73E0","\u74F6\u63D2",6,"#6c807f"],["ember-vase","ember-vase","\u6674\u96EA \xB7 \u5C71\u8336\u82B1\u4E0E\u814A\u6885","\u74F6\u63D2",6,"#5a6867"],["violet-vase","violet-vase","\u7D2B\u96FE \xB7 \u6D0B\u6854\u6897\u4E0E\u5361\u65AF\u6BD4\u96C5","\u74F6\u63D2",6,"#827e85"],["indigo-vase","indigo-vase","\u84DD\u8C03 \xB7 \u6854\u6897\u4E0E\u9E22\u5C3E\u53F6","\u74F6\u63D2",6,"#7d8d89"],["shell-vase","shell-vase","\u8D1D\u58F3\u7C89 \xB7 \u5EB7\u4E43\u99A8\u4E0E\u5927\u5706\u53F6","\u74F6\u63D2",6,"#988985"]].map(([t,e,o,a,s,r],d)=>({slot:d+1,photo:t,key:e,title:o,kind:a,stems:s,tone:r})),S=[25,36,23,21,22,24,26,27,28,29,30,31,32,33,34,35,37,38,39,40],$t=[5,1,4,25,36,23,2,7,3,6,8,9,10,11,12,13,14,15,16,17,18,19,20,...S.slice(3)],Mt=[...S.slice(0,3),18,19,20,1,4,7,2,3,6,5,16,17,14,15,12,13,10,11,8,9,...S.slice(3)];var st="flora.studio.room.1",Y={"coral-vase":"window-coral.webp",lotus:"window-lotus.webp","freckle-vase":"window-freckle.webp"},Q=Object.keys(Y),Xt=t=>t===null||Q.includes(t)||typeof t=="string"&&/^[a-f0-9]{32}$/.test(t);function B(t){let e=t?.slots,o=Array.isArray(e)&&e.length===Q.length?Q.map((s,r)=>Xt(e[r])&&e.indexOf(e[r])===r?e[r]:null):[...Q],a=["day","dusk","night"].includes(t?.light)?t.light:"day";return{slots:o,light:a}}function wt(t){try{return t===void 0&&(t=globalThis.FloraFoldRoom??globalThis.localStorage),B(JSON.parse(t.getItem(st)))}catch{return B()}}function _t(t,e){try{e===void 0&&(e=globalThis.FloraFoldRoom??globalThis.localStorage),e.setItem(st,JSON.stringify(B(t)))}catch{throw new Error("\u82B1\u623F\u5E03\u7F6E\u672A\u80FD\u4FDD\u5B58\uFF0C\u8BF7\u68C0\u67E5\u6D4F\u89C8\u5668\u7684\u5B58\u50A8\u6743\u9650\u548C\u53EF\u7528\u7A7A\u95F4\u3002")}}function Gt(t,e,o){let a=B(t),{slots:s}=a;if(!Number.isInteger(e)||e<0||e>=s.length||!Xt(o))throw new RangeError("\u8BF7\u9009\u62E9\u6709\u6548\u7684\u6446\u653E\u4F4D\u7F6E\u548C\u4F5C\u54C1\u3002");let r=o===null?-1:s.indexOf(o);return r>=0&&(s[r]=s[e]),s[e]=o,a}function te(t,e){let o=B(t);return o.slots=o.slots.map(a=>Q.includes(a)||a&&e.some(s=>s.id===a&&s.count>0)?a:null),o}var Kt=[["lotus","\u5728\u82B1\u53F6\u95F4\u7559\u767D","\u8F7B\u8F6C\u8377\u53F6\uFF0C\u8BA9\u82B1\u74E3\u548C\u53F6\u7F18\u4E4B\u95F4\u9732\u51FA\u4E00\u5C0F\u7247\u80CC\u666F\u3002"],["ivy-basket","\u8BA9\u7EFF\u610F\u5782\u4E0B","\u9009\u4E00\u679D\u5E38\u6625\u85E4\uFF0C\u8F7B\u8C03\u503E\u659C\u89D2\u5EA6\uFF0C\u8BA9\u85E4\u68A2\u8D8A\u8FC7\u7BEE\u6CBF\u3002"],["freckle-vase","\u628A\u7126\u70B9\u4EA4\u7ED9\u53F6\u7247","\u8FDB\u5165\u6444\u5F71\uFF0C\u5148\u70B9\u767E\u5408\u82B1\u74E3\uFF0C\u518D\u70B9\u6591\u53F6\u5170\uFF0C\u770B\u770B\u54EA\u91CC\u53D8\u6E05\u6670\u3002"],["sun-trio","\u9519\u843D\u7684\u82B1\u5934","\u628A\u5411\u65E5\u8475\u8F7B\u8F7B\u63D0\u8D77\uFF0C\u8BA9\u6EE1\u5929\u661F\u7559\u5728\u82B1\u76D8\u4E0B\u65B9\u3002"],["calla-vase","\u5BFB\u627E\u4FA7\u5F71","\u62D6\u52A8\u7A7A\u767D\u5904\u73AF\u89C6\uFF0C\u8BA9\u6D77\u828B\u7684\u5F27\u7EBF\u843D\u5728\u9F9F\u80CC\u828B\u7684\u8F6E\u5ED3\u4E4B\u5916\u3002"],["coral-vase","\u7528\u5C0F\u82B1\u886C\u6258\u4E3B\u82B1","\u628A\u4E00\u679D\u7FE0\u73E0\u79FB\u5230\u7C89\u7261\u4E39\u65C1\u8FB9\uFF0C\u7559\u4E0B\u534A\u6735\u82B1\u7684\u8DDD\u79BB\u3002"],["winter-vase","\u4E00\u675F\u82B1\u4E24\u79CD\u5149","\u5728\u6444\u5F71\u7684\u300C\u706F\u5149\u8272\u6E29\u300D\u91CC\u5207\u6362 3200 K \u548C 5500 K\uFF0C\u6BD4\u8F83\u51AC\u9752\u679C\u7684\u7EA2\u8272\u3002"],["bell-trio","\u82B1\u95F4\u7684\u9AD8\u4F4E","\u628A\u5976\u6CB9\u9EC4\u73AB\u7470\u63D2\u6DF1\u4E00\u70B9\uFF0C\u9732\u51FA\u98CE\u94C3\u8349\u7684\u82B1\u7A57\u3002"],["bird-vase","\u987A\u7740\u82B1\u5C16\u770B","\u8F7B\u8F6C\u5929\u5802\u9E1F\uFF0C\u8BA9\u82B1\u5C16\u671D\u5411\u753B\u9762\u7559\u767D\u8F83\u591A\u7684\u4E00\u8FB9\u3002"],["meadow-vase","\u82B1\u4E1B\u91CC\u7684\u4E3B\u89D2","\u5728\u6444\u5F71\u91CC\u70B9\u4E00\u6735\u6CE2\u65AF\u83CA\uFF0C\u518D\u5207\u5230\u6574\u675F\u6E05\u6670\uFF0C\u6BD4\u8F83\u6D0B\u7518\u83CA\u7684\u7EC6\u8282\u3002"],["cotton-vase","\u679D\u6761\u7684\u8D70\u5411","\u628A\u4E00\u679D\u94F6\u67F3\u5411\u5916\u503E\u659C\uFF0C\u8BA9\u679D\u68A2\u548C\u68C9\u82B1\u62C9\u5F00\u8DDD\u79BB\u3002"],["star-bouquet","\u8DDF\u7740\u73AB\u7470\u8F6C","\u5728\u6444\u5F71\u91CC\u9009\u300C\u4E3B\u4F53\u8FFD\u7126\u300D\uFF0C\u70B9\u4E00\u6735\u73AB\u7470\uFF0C\u62D6\u52A8\u7A7A\u767D\u5904\u73AF\u89C6\u3002"],["flame-vase","\u7ED9\u767E\u5408\u753B\u5F27","\u8F6C\u52A8\u4E00\u679D\u718A\u8349\uFF0C\u8BA9\u5F27\u7EBF\u7ED5\u8FC7\u767E\u5408\u7684\u82B1\u5FC3\u3002"],["rime-vase","\u4ECE\u9AD8\u5904\u770B\u82B1","\u5728\u6444\u5F71\u91CC\u589E\u5927\u76F8\u673A\u4FEF\u89D2\uFF0C\u770B\u770B\u814A\u6885\u4E0E\u745E\u4E91\u6BBF\u600E\u6837\u4EA4\u53E0\u3002"]];function ee(t=new Date){let e=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5,o=Kt.length,[a,s,r]=Kt[(e%o+o)%o];return{key:a,title:s,task:r}}var nt=["\u5DE6\u4FA7","\u4E2D\u95F4","\u53F3\u4FA7"],T=Object.keys(Y),se=/^#room(?:-([a-f0-9]{32}))?$/,w=()=>se.test(location.hash),Ce=[["day","\u6674\u65E5","M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"],["dusk","\u9EC4\u660F","M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 4v3M3 8l2 2m14 0 2-2"],["night","\u5165\u591C","M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"]],oe=t=>V.find(e=>e.key===t),He=t=>globalThis.FloraFoldWindows?.[Y[t]]||"./gallery/"+Y[t],Oe=t=>/^data:image\/(webp|jpeg|png);base64,[a-z0-9+/]+=*$/i.test(t);function ae(t){let e=t.parentElement;if(!e)return;let o=document.createElement("canvas");o.width=o.height=100;let a=o.getContext("2d");if(!a)return;a.drawImage(t,0,0,100,100);let s=a.getImageData(0,0,100,100).data,r=(u,f)=>s[(100*f+u)*4+3]>115,d=!1;for(let u=0;u<100;u++)if(r(u,0)||r(0,u)||r(99,u)){d=!0;break}let p=99;for(;p>=0;p--){let u=0;for(let f=0;f<100;f++)r(f,p)&&u++;if(u>=2){p===99||d||p<50?e.classList.add("framed"):e.style.setProperty("--foot",99-p+"%");return}}}function Re(){return`<svg class="bough" viewBox="0 0 800 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-    <defs><g id="sprig">${'<path d="M0 0Q15 49 10 115" fill="none" stroke="currentColor" stroke-width="2"/>'+Array.from({length:9},(e,o)=>{let a=.65+.45*Math.sin(o*.48);return`<path transform="translate(${Math.min(o*2,12)} ${o*12+4}) rotate(${o%2?18:-38}) scale(${o%2?a:-a} ${a})" d="M0 0Q4 33 38 36Q31 6 0 0"/>`}).join("")}</g></defs>
-    <g fill="currentColor"><path d="M860 7Q685 -5 499 132Q649 5 852 -15M829 93Q682 134 624 253Q674 137 823 75"/>
-    ${[[785,-20,25,1.3],[675,25,56,.95],[612,60,30,1.1],[544,100,42,.82],[768,95,-4,1.6],[693,153,56,1.2],[658,203,22,1.1],[788,196,12,1.7],[605,-45,57,1.3]].map(([e,o,a,s])=>`<use href="#sprig" transform="translate(${e} ${o}) rotate(${a}) scale(${s})"/>`).join("")}
-    </g></svg>`}function ne({main:t,sheet:e,modal:o,toast:a,icon:s,svg:r,img:d,escape:p,cover:u}){let f=n=>t.querySelector(n),i,v=[],h=0,O,Ht,A,G=0,j="",mt,R=n=>T.includes(n)?oe(n):v.find(l=>l.id===n),q=n=>p(R(n)?.title||"\u7A7A\u4F4D"),Ot=(n,l,c)=>`<button id="${n}" class="option">${s(c)}<span>${l}</span></button>`;function ye(){O=se.exec(location.hash)?.[1],O&&history.replaceState(null,"","#room"),G=0,t.innerHTML=`<section class="room" aria-label="\u6211\u7684\u82B1\u623F">
-      <div class="room-heading"><h1>\u6211\u7684\u82B1\u623F</h1>
-      <div class="room-switch" role="group" aria-label="\u82B1\u623F\u5149\u7EBF">${Ce.map(([n,l,c])=>`<button data-room-light="${n}" aria-label="${l}" title="${l}">${r(c)}<span>${l}</span></button>`).join("")}</div></div>
-      <div id="roomStage" data-light="day" role="group" aria-label="\u7A97\u8FB9\u4E09\u5904\u9648\u5217\uFF0C\u70B9\u9009\u4E00\u675F\u82B1">
-        <div class="sunbeam"></div>${Re()}<div class="sill"></div><div class="grain"></div>
-        <div id="pieces"></div>
-        <button id="roomExpand" aria-label="\u9759\u9759\u6B23\u8D4F">${r("M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5")}</button>
+使用自行导入的照片、文字、音乐或其他材料时，请确认已取得所需权利。超出许可范围或违反许可条件时，应停止不获许可的使用。法律允许的范围内，项目按现状提供，不保证适合特定目的。本协议不排除依法不得免除或限制的责任。
+`;var be=["moments","portraits","versions"],$t="flora.studio.works",Mt={unavailable:"本机作品库暂不可用，请下载工程备份",quota:"本机空间不足，请下载工程备份后再试",conflict:"作品已在别处更新，请重新打开或另存副本",missing:"找不到这份作品，可能已在别处删除",invalid:"作品数据不完整，未能保存",newer:"作品库已由新版工作室更新，请先更新离线资源再修改。"};function R(e){return Object.assign(new Error(Mt[e]),{code:e})}function Ke(e){return e?.code&&Object.hasOwn(Mt,e.code)?e:R(e?.name==="QuotaExceededError"?"quota":"unavailable")}function j(e){if(!e)throw R("invalid")}function U(e,t,o=[]){j(e&&typeof e=="object"&&!Array.isArray(e));let a=t.split(" ");for(let[n,s]of Object.entries(e))j(a.includes(n)),o.includes(n)||j(typeof s=="number"||typeof s=="boolean"||typeof s=="string"&&["format","title","wrapShape","vessel","silk","focusMode","bg","color"].includes(n))}function wt(e){j(typeof e=="string"&&e.length<=2e5);let t;try{t=JSON.parse(e)}catch{throw R("invalid")}U(t,"format scene originalWrap wrapShape vessel spread title hand stems layers ribbon silk camera drape",["stems","layers","camera"]),j(t.format==="FloraFold/1"&&typeof t.title=="string"&&t.title.length<=48&&typeof t.hand=="boolean"&&Array.isArray(t.stems)&&t.stems.length<=32&&Array.isArray(t.layers)&&t.layers.length<=6),U(t.camera,"yaw nativeDOF focusMode target pitch lift zoom lens light focus aperture bg manual iso shutter ev",["target"]),t.camera.target!=null&&(U(t.camera.target,"id type point cut",["point"]),j(Array.isArray(t.camera.target.point)&&t.camera.target.point.every(Number.isFinite)));for(let o of t.stems)U(o,"id type tilt az spin depth x z cut removed seat bloom petals legacyPetals",["removed","petals","legacyPetals"]),j(Array.isArray(o.removed)&&o.removed.every(Number.isInteger)),o.petals&&U(o.petals,"color scale"),o.legacyPetals&&U(o.legacyPetals,"color scale");for(let o of t.layers)U(o,"color mat");return t}function vo(e){return j(typeof e=="string"&&e.trim()&&e.trim().length<=48),e.trim()}function kt(e){return(e.trim()||"未命名花束").slice(0,45).replace(/[\uD800-\uDBFF]$/,"").trimEnd()+" 副本"}function Ge(e){j(typeof e=="string"&&e.length<=5e5&&(!e||/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(e)))}var St=2;function xt(e=St){return new Promise((t,o)=>{let a=e?indexedDB.open($t,e):indexedDB.open($t),n=!1,s=()=>{n=!0,clearTimeout(i),o(R("unavailable"))},i=setTimeout(s,6e3);a.onblocked=s,a.onerror=()=>{clearTimeout(i),!n&&e&&a.error?.name==="VersionError"?t(xt(null)):o(Ke(a.error))},a.onupgradeneeded=c=>{if(n||!e)return a.transaction.abort();let h=a.result;c.oldVersion<1&&(h.createObjectStore("cards",{keyPath:"id"}).createIndex("updated","updated"),h.createObjectStore("projects"));for(let p of be)h.createObjectStore(p)},a.onsuccess=()=>{clearTimeout(i);let c=a.result;if(n)return c.close();c.onversionchange=()=>c.close(),t(c)}})}async function W(e,t,o=e==="readwrite"){let a;try{if(a=await xt(),a.version>St&&e==="readwrite")throw R("newer");return await new Promise((n,s)=>{let i=a.transaction(["cards","projects",...o?be:[]],e),c,h;i.oncomplete=()=>n(c),i.onabort=()=>s(Ke(h||i.error)),i.onerror=d=>{h??(h=d.target.error)};function p(d,f){try{d(f)}catch(u){h=u,i.abort()}}function g(d,f){d.onsuccess=()=>p(f,d.result)}p(t,{cards:i.objectStore("cards"),projects:i.objectStore("projects"),...o?Object.fromEntries(be.map(d=>[d,i.objectStore(d)])):{},read:g,done:d=>{c=d}})})}catch(n){throw Ke(n)}finally{a?.close()}}function ee(e=1/0){return W("readonly",({cards:t,read:o,done:a})=>{let n=[];o(t.index("updated").openCursor(null,"prev"),s=>{s&&n.length<e&&n.push(s.value),!s||n.length>=e?a(n):s.continue()})})}function Tt(e){let t=[...new Set(e)].filter(o=>/^[a-f0-9]{32}$/.test(o));return t.length?W("readonly",({cards:o,read:a,done:n})=>{let s=[],i=t.length;for(let c of t)a(o.get(c),h=>{h&&s.push(h),--i||n(s)})}):Promise.resolve([])}function At({cards:e,projects:t,read:o},a,n,s){j(typeof a=="string"&&a),o(e.get(a),i=>{if(!i)throw R("missing");if(n!==null&&n!==i.revision)throw R("conflict");o(t.get(a),c=>{let h=wt(c);j(h.title===i.title&&h.stems.length===i.count),s(i,h,c)})})}function jt(e){return W("readonly",t=>At(t,e,null,(o,a,n)=>t.done({...o,project:n})))}function De(e,t,o,a,{favorite:n=t?.favorite??!1,capture:s=!1,previous:i,journal:c}={}){let{cards:h,projects:p,read:g,done:d}=e,f=JSON.stringify(o),u=Date.now(),y=c?Xe(c):{day:G(new Date(u)),mood:"",note:""},E=t?.id??[...crypto.getRandomValues(new Uint32Array(4))].map(C=>C.toString(16).padStart(8,"0")).join(""),$={id:E,revision:(t?.revision??0)+1,updated:u,createdDay:t?t.createdDay??"":y.day,entries:t?.entries??0,lastEntry:t?.lastEntry??0,journalSeq:t?.journalSeq??0,title:o.title,count:o.stems.length,hand:o.hand,vessel:o.vessel??"vase",bg:o.camera.bg,cover:a,favorite:n};g(h.index("updated").openKeyCursor(null,"prev"),C=>{if(C&&($.updated=Math.max($.updated,C.key+1)),s){let D=!i||JSON.stringify({...i,title:o.title})!==f;i?.stems.length&&!t?.journalSeq&&D&&Ue(e,$,t.revision,i,t.cover,{day:t.createdDay||"",mood:"",note:""},!0,t.updated),o.stems.length&&(D||c||!$.entries)&&(Ue(e,$,$.revision,o,a,y,!t||!$.createdDay&&!$.entries),!$.createdDay&&$.entries===1&&(!t||c)&&($.createdDay=y.day))}t?h.put($):h.add($),p.put(f,E),g(p.get(E),D=>{j(D===f),d({...$,project:f})})})}function ve(e,t,o){return W("readwrite",a=>{j(t!=null),At(a,e,t,(n,s)=>o(a,n,s))})}function Lt(e,t){return ve(e,t,(o,a,n)=>{n.title=kt(n.title),De(o,null,n,a.cover,{capture:!0})})}function Dt(e,t,o){return ve(e,t,(a,n,s)=>{s.title=vo(o),De(a,n,s,n.cover)})}function Ft(e,t){return ve(e,t,(o,a,n)=>De(o,a,n,a.cover,{favorite:!a.favorite}))}function Et(e,t){return ve(e,t,o=>{o.cards.delete(e),o.projects.delete(e);for(let a of be)o[a].delete(qe(e))})}var Fe=["平静","愉悦","期待","想念","疲惫","低落"];function G(e=new Date){return[String(e.getFullYear()).padStart(4,"0"),String(e.getMonth()+1).padStart(2,"0"),String(e.getDate()).padStart(2,"0")].join("-")}function Ee(e){return typeof e!="string"||!/^\d{4}-\d\d-\d\d$/.test(e)||e>G()||e<"0001-01-01"?!1:G(new Date(e+"T12:00:00"))===e}function Xe({day:e,mood:t="",note:o=""}){return j(Ee(e)&&(!t||Fe.includes(t))&&typeof t=="string"),j(typeof o=="string"&&o.length<=160),{day:e,mood:t,note:o.trim()}}function qe(e){return j(typeof e=="string"&&/^[a-f0-9]{32}$/.test(e)),IDBKeyRange.bound([e,0],[e,Number.MAX_SAFE_INTEGER])}function Ue(e,t,o,a,n,s,i,c=t.updated){Ge(n);let h=t.journalSeq=(t.journalSeq??0)+1,p=[t.id,h],g={...s,number:h,revision:o,origin:i,edits:0,title:a.title,count:a.stems.length,bg:a.camera.bg,time:c};e.moments.add(g,p),e.portraits.add(n,p),e.versions.add(JSON.stringify(a),p),t.entries++,t.lastEntry=c}function Ce(e,t,o){j(typeof t=="string"&&/^[a-f0-9]{32}$/.test(t)),e.read(e.cards.get(t),a=>{if(!a)throw R("missing");o(a)})}function qt(e){return W("readonly",t=>Ce(t,e,o=>{t.read(t.moments.getAll(qe(e)),a=>t.done({card:o,rows:a.reverse()}))}),!0)}function Ct(e,t){return j(Array.isArray(t)&&t.length<=16&&t.every(Number.isSafeInteger)),W("readonly",o=>Ce(o,e,()=>{let a={};for(let n of t)o.read(o.portraits.get([e,n]),s=>{s!==void 0&&(Ge(s),a[n]=s)});o.done(a)}),!0)}function _e(e,t,o,a,n){j(Number.isSafeInteger(o)&&Number.isSafeInteger(a));let s=[t,o];Ce(e,t,i=>{e.read(e.moments.get(s),c=>{if(!c)throw R("missing");if(a!==c.edits)throw R("conflict");n(s,c,i)})})}function et(e,t,o,a){return W("readwrite",n=>_e(n,e,t,o,(s,i,c)=>{let h=Xe(a),p={...i,...h,edits:i.edits+1};n.moments.put(p,s),i.origin&&c.createdDay!==h.day&&(c.createdDay=h.day,n.cards.put(c)),n.done(p)}))}function Ot(e,t,o){return W("readwrite",a=>Ce(a,e,n=>{if(j(Ee(o)),(n.createdDay||"")!==t)throw R("conflict");a.read(a.moments.openCursor(qe(e)),s=>{if(s?.value.origin)throw R("conflict");a.cards.put({...n,createdDay:o})})}))}function Ht(e,t,o){return W("readwrite",a=>_e(a,e,t,o,(n,s,i)=>{for(let c of be)a[c].delete(n);i.entries=Math.max(0,(i.entries??1)-1),a.read(a.moments.openCursor(qe(e),"prev"),c=>{i.lastEntry=c?.value.time||0,a.cards.put(i)})}))}function Nt(e,t,o){return W("readwrite",a=>_e(a,e,t,o,n=>{a.read(a.versions.get(n),s=>{let i=wt(s);a.read(a.portraits.get(n),c=>{Ge(c),i.title=kt(i.title),De(a,null,i,c,{capture:!0})})})}))}function It(e,t,o){return ve(e,t,(a,n,s)=>{j(s.stems.length>0);let i=Xe(o),c=!n.entries&&!n.createdDay;c&&(n.createdDay=i.day),Ue(a,n,n.revision,s,n.cover,i,c,Date.now()),a.cards.put(n),a.done(n.journalSeq)})}var go=["#6da992","#f0af5e","#80a6da","#c38db0","#a89c90","#807fa4"];function tt(e){let t=Fe.indexOf(e);return t<0?"":`<span class="moodMark" style="--tint:${go[t]}">${e}</span>`}function ot(e=!1){return`<label for="memoryDay">${e?"创作日期":"记录日期"}<input type="date" id="memoryDay" required min="0001-01-01" max="${G()}"></label>`}function Rt(e=!1){return`<fieldset class="memory">
+   ${ot(e)}
+   <div class="feelings" role="group" aria-label="心情">${Fe.map(t=>`<button type="button" data-feeling="${t}" aria-pressed="false">${tt(t)}</button>`).join("")}</div>
+   <textarea id="memoryNote" rows="2" maxlength="160" aria-label="随笔" placeholder="这束花，让你想起了什么？"></textarea>
+   <small>只在本机保存。随笔和心情不会随作品、照片或花信分享。</small>
+ </fieldset>`}function at(e,t={}){let o=e.querySelector("#memoryDay");o.value=t.day||G();let a=e.querySelector("#memoryNote");a&&(a.value=t.note||"");let n=e.querySelectorAll("[data-feeling]");for(let s of n)s.setAttribute("aria-pressed",String(t.mood===s.dataset.feeling)),s.onclick=()=>{let i=s.getAttribute("aria-pressed")!=="true";for(let c of n)c.setAttribute("aria-pressed",String(i&&c===s))}}function Zt(e,t=!1){let o=e.querySelector("#memoryDay")?.value;if(o==null)return;if(!Ee(o)){let s=e.querySelector("#storeMemory");throw s&&(s.open=!0),e.querySelector("#memoryDay").focus(),Object.assign(new Error("请选择有效的日期，最晚为今天。"),{code:"day"})}let a=e.querySelector("[data-feeling][aria-pressed=true]")?.dataset.feeling||"",n=e.querySelector("#memoryNote")?.value.trim()||"";if(!(t&&!n&&!a&&o===G()))return{day:o,mood:a,note:n}}var nt="flora.studio.draft.1.";function te(e,t=!0,o=!1,a=!1){let n=globalThis.FloraFoldOffline,s=t?"studio.html":"index.html",i=new URL(n?location.href:"./"+s,location.href);i.search=location.search,i.searchParams.delete("exercise"),a&&i.searchParams.set("exercise","1"),i.hash=e,n?(history.replaceState(null,"",i),location.reload()):o?location.replace(i):location.assign(i)}var st=/^#album(?:-([a-f0-9]{32}))?$/,Z=()=>st.test(location.hash),oe=(e,t=!1)=>{if(!e)return t?"待补日期":"创作日期待补";let[o,a,n]=e.split("-");return(t?"":o+" 年 ")+Number(a)+" 月 "+Number(n)+" 日"},X=8;function Pt({main:e,sheet:t,modal:o,toast:a,icon:n,svg:s,cover:i,escape:c,nameOf:h}){let p=v=>e.querySelector(v),g,d,f=[],u=0,y=!1,E=!1,$=0,C=s("M15 5 8 12l7 7"),D=s("M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0 0 4h14M4 5v15m5-17v15m3-11h5"),P=s("M4 4h6v16H4zM14 4h6v16h-6z"),I=v=>`<div class="album-title"><h1>${v}</h1><a class="link" href="#works">我的作品 ${s("M9 5l7 7-7 7")}</a></div>`,B=`<a href="#album" class="link album-back">${C} 全部相册</a>`;function xe(){$++,g=null,d=null,f=[],u=0,y=!1}function Qe(v){e.innerHTML=I("成长相册")+`<div class="empty">${D}<h2>${v.code==="missing"?"作品已移除":"暂时无法查看记录"}</h2><p>${c(v.message)}</p>${B}</div>`}function ue(v){let M=v.filter(b=>(b.count||b.entries)&&/^[a-f0-9]{32}$/.test(b.id));M.sort((b,w)=>(w.lastEntry||w.updated)-(b.lastEntry||b.updated)),e.innerHTML=I("成长相册")+(M.length?`<p class="note">按最近记录排列。打开一束花，看看它的变化。</p>
+     <div class="albums">${M.map(b=>`<a class="album-book" href="#album-${b.id}">
+        <div class="album-art">${i(b)}</div>
+        <b>${h(b)}</b>
+        <small>${b.createdDay?c(oe(b.createdDay)):"待补创作日期"} · ${Number(b.entries)||0} 次记录</small>
+     </a>`).join("")}</div>`:`<div class="empty">${D}<h2>留住第一束花</h2>
+       <p>保存一束花，再做些改变。每次更新后，都能在这里并排回看两次的构图。</p>
+       <button data-start="lotus" class="primary">从《荷风》开始</button>
+       <a href="#room" class="link">去花房看看</a></div>`)}function fe(v,M,b,w){let S=M[v.number]?i({...v,cover:M[v.number]}):'<span class="no-shot">暂无封面</span>',F=y&&f.at(-1)?.day?.slice(0,4)!==f[u===f.length-1?0:u]?.day?.slice(0,4),T=F&&v.day?v.day.replaceAll("-","."):oe(v.day,!0);return`<figure${y&&u===w?' class="current"':""}><div class="album-art">${S}</div><figcaption>${b}　${c(T)}${F?"":" · "+Number(v.count)+" 枝"}</figcaption></figure>`}function Ye(){e.innerHTML=`<article class="album">
+    ${B}
+    <div class="album-title">
+      <div><h1>${h(d)}</h1>
+       <div class="note created"><button data-album="birth" aria-label="修改创作日期，${c(oe(d.createdDay))}">${d.createdDay?"创作于 "+c(oe(d.createdDay)):"补填创作日期"} ${s("M9 6l6 6-6 6")}</button><span>${f.length} 次记录</span></div></div>
+      <button data-start="work-${g}" class="primary">继续创作</button>
+    </div>
+    <div id="albumBody" aria-live="polite"></div>
+    <div id="albumTimeline"></div>
+    <p class="note album-foot">成长记录只保存在此浏览器。普通作品备份只包含当前花束和机位。</p>
+   </article>`}async function Te(){let v=++$,M=f[u];if(!M){p("#albumBody").innerHTML=`<div class="album-page"><div class="album-art">${i(d)}</div><div class="memory-info">
+       <h2>还没有成长记录</h2>
+       <p>${d.count?"用当前构图留下第一张照片，也可以补记当时的心情。":"在工作室插入花枝并保存，就能留下第一份记录。"}</p>
+       ${d.count?'<button class="primary" data-album="add">记下这一刻</button>':""}</div></div>`;return}let b=u===f.length-1?0:f.length-1,w=Math.floor(u/X)*X,S=f.slice(w,w+X),F=new Set(S.map(k=>k.number));y&&F.add(f[b].number);let T=await Ct(g,[...F]);if(v!==$||!Z())return;let Q=b>u?b:u,r=Q===b?u:b,l=k=>k===f.length-1?"首次":k===0?"最近":"第 "+(f.length-k)+" 次";p("#albumBody").innerHTML=`<div class="album-page">
+      <div class="album-photo ${y?"paired":""}">
+      ${y?fe(f[Q],T,l(Q),Q)+fe(f[r],T,l(r),r):fe(M,T,l(u))}
+      ${f.length>1?`<button data-album="compare" aria-pressed="${y}">${P}${y?"结束对比":b===0?"与最近对比":"与首次对比"}</button>`:""}
       </div>
+      <section class="memory-info">
+        <div class="entry-heading"><h2>${c(oe(M.day))}</h2><button data-album="edit" class="link">${M.note||M.mood?"编辑记录":"补记心情"}</button></div>
+        ${M.mood?tt(M.mood):""}
+        ${M.note?`<p class="memory-copy">${c(M.note)}</p>`:'<p class="note">这一天，还没有写下随笔。</p>'}
+        <div class="memory-actions">
+          <button data-album="copy">${n("copy")} 从这一版继续</button>
+          <button data-album="remove" aria-label="删除这条记录">${n("trash")}</button>
+        </div>
+      </section>
+   </div>`;let m=p("#albumTimeline");m.classList.toggle("paged",f.length>X),m.innerHTML=`<div class="history-heading"><h2>每次创作</h2>
+     ${d.count?'<button data-album="add" class="link">记下这一刻</button>':""}
+     ${f.length>X?`<button data-select="${Math.max(0,w-1)}" ${w===0?"disabled":""}>较新</button>
+     <button data-select="${w+X}" ${w+X>=f.length?"disabled":""}>较早</button>`:""}</div>
+    <div class="history-list" role="group" aria-label="切换创作记录">${S.map((k,O)=>`<button data-select="${w+O}" aria-pressed="${w+O===u}">
+       <span class="album-art">${T[k.number]?i({...k,cover:T[k.number]}):n("flower")}</span>
+       <b>${c(oe(k.day,!0))}</b><small>${Number(k.count)} 枝${k.mood?" · "+c(k.mood):""}</small>
+    </button>`).join("")}</div>`;let x=m.querySelector("button[aria-pressed=true]");if(x){let k=x.parentElement;k.scrollLeft=x.offsetLeft-k.offsetLeft-k.clientWidth/2+x.clientWidth/2}}async function me(v){if(!Z()||t.open)return;g=st.exec(location.hash)[1];let M=++$;try{if(!g){let S=await ee();M===$&&ue(S);return}let b=v??f[u]?.number,w=await qt(g);if(M!==$)return;d=w.card,f=w.rows,u=Math.max(0,f.findIndex(S=>S.number===b)),y=y&&f.length>1,Ye(),await Te()}catch(b){Z()&&g===st.exec(location.hash)[1]&&Qe(b)}}function Ae(){e.innerHTML=I("成长相册")}function pe(v){let M=f[u];if(v==="birth"){let b=f.find(w=>w.origin);o("修改创作日期",'<fieldset class="memory">'+ot(!0)+"</fieldset><p>"+(b?"会一并更新首次记录的日期。":"只修改这束花的创作日期。")+'</p><button class="primary album-commit" data-confirm-album="birth">保存日期</button>'),at(t,{day:d.createdDay})}else if(v==="copy")o("从这一版继续？",'<p>把当时的花束和机位另存为新作品。原作和记录都会保留，心情与随笔不复制。</p><button class="primary" data-confirm-album="copy">另存并打开</button><button data-close class="cancel">取消</button>');else if(v==="remove")o("删除这条记录？",'<p>将永久移除这一版的构图、心情和随笔。当前作品和其他记录都会保留。</p><button data-confirm-album="remove" class="danger">删除记录</button><button data-close class="cancel">取消</button>');else{let b=v==="add";o(b?"记下这一刻":"编辑记录",Rt(b?!d.createdDay&&!f.length:M.origin)+`<button class="primary album-commit" data-confirm-album="${v}">保存记录</button>`),at(t,b?{}:M)}}async function je(v){if(E||!t.open)return;let M=f[u],b=g,w=[g,M?.number,M?.edits];E=!0;try{let S=["edit","add","birth"].includes(v)?Zt(t):null;t.querySelectorAll("button").forEach(T=>T.disabled=!0);let F;if(v==="copy"){let T=await Nt(...w);Z()&&b===g&&(t.close(),te("work-"+T.id));return}if(v==="birth"){let T=f.find(Q=>Q.origin);T?await et(g,T.number,T.edits,{...T,day:S.day}):await Ot(g,d.createdDay||"",S.day)}if(v==="remove"&&await Ht(...w),v==="edit"&&await et(...w,S),v==="add"&&(F=await It(g,d.revision,S)),b!==g||!Z())return;t.close(),await me(F),a(v==="remove"?"已删除记录，作品仍保留":v==="birth"?"创作日期已更新":"记录已保存")}catch(S){t.open?(t.querySelector("[role=alert]").textContent=S.message,t.querySelectorAll("button").forEach(F=>F.disabled=!1)):a(S.message)}finally{E=!1}}function he(v){if(E)return!0;let{album:M,select:b,confirmAlbum:w}=v.dataset;if(w)je(w);else if(b!==void 0||M==="compare"){M==="compare"?y=!y:f[Number(b)]&&(u=Number(b));let S=v.matches(":focus-visible");Te().then(()=>{S&&p(M?"[data-album=compare]":"button[data-select][aria-pressed=true]")?.focus({preventScroll:!0})}).catch(F=>a(F.message))}else if(M)pe(M);else return!1;return!0}return{open:Ae,refresh:me,leave:xe,handle:he}}var Oe="flora.studio.windows.1",ae={spring:"春樱",summer:"夏荷",autumn:"秋枫",winter:"冬雪"},He={veil:"湖畔白纱",cedar:"山居木窗",arches:"暖石拱廊",plaster:"素墙光影"},Wt=Object.keys(ae).map(e=>"season-"+e+".webp");function zt(e=new Date){return Object.keys(ae)[Math.floor((e.getMonth()+10)%12/3)]}function rt(e){return{season:typeof e?.season=="string"&&Object.hasOwn(ae,e.season)?e.season:"auto",style:typeof e?.style=="string"&&Object.hasOwn(He,e.style)?e.style:"veil"}}function it(e){try{return rt(JSON.parse((e??globalThis.localStorage).getItem(Oe)))}catch{return rt()}}function Vt(e,t){try{return(t??globalThis.localStorage).setItem(Oe,JSON.stringify(rt(e))),!0}catch{return!1}}function yo(){let e=o=>`M${o+16} 395V186a170 170 0 0 1 340 0v209`;return`<svg class="arches" viewBox="0 0 1200 386" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="limewash" x1="0" x2="1" y1="0" y2=".2"><stop stop-color="#a88669"/><stop offset=".18" stop-color="#eedcc1"/><stop offset=".49" stop-color="#fff2db"/><stop offset=".77" stop-color="#dbc3a5"/><stop offset="1" stop-color="#b29176"/></linearGradient>
+ <linearGradient id="reveal" x1="0" x2="1" y1="0" y2=".15"><stop stop-color="#7d5a41"/><stop offset=".19" stop-color="#bb9a76"/><stop offset=".76" stop-color="#eed9ae"/><stop offset="1" stop-color="#fff2cf"/></linearGradient>
+ </defs>
+ <path fill-rule="evenodd" fill="url(#limewash)" d="M0 0h1200v386H0Z${[44,414,784].map(o=>e(o)+"Z").join("")}"/>
+ ${[44,414,784].map(o=>`<path fill="none" stroke="url(#reveal)" stroke-width="15" d="${e(o)}"/><path d="M${o+8} 386V186a178 178 0 0 1 356 0v200" fill="none" stroke="#fff7dc" opacity=".85" stroke-width="1.8"/>`).join("")}
+ </svg>`}function Bt({main:e,svg:t,toast:o}){let a=u=>e.querySelector(u),n=it(),s=(u,y)=>Object.entries(u).map(([E,$])=>`<button data-${y}="${E}">${$}</button>`).join("");function i(){return`<div class="window" aria-hidden="true">
+      <div class="outside"></div><div class="sky"></div>
+      <div class="inside"><div class="fabric left"></div><div class="fabric right"></div>
+        <div class="wood"><i></i><i></i><i></i><i></i></div>${yo()}</div>
+      <div class="casing"></div>
+    </div>`}function c(){return`<button id="windowToggle" aria-label="布置花房" aria-expanded="false" aria-controls="roomChoices">${t("M4 20V10a8 8 0 0 1 16 0v10M2 20h20M12 2v18M4 11h16")}<span></span>${t("M5 9l7 7 7-7")}</button>`}function h(){return`<div id="roomChoices" hidden>
+      <div role="group" aria-label="窗外四季" class="choose-weather"><b>窗景</b>${s({auto:"随季",...ae},"season")}</div>
+      <div role="group" aria-label="花房风格" class="choose-interior"><b>花房</b>${s(He,"interior")}</div>
+      <button id="windowDone" class="link">完成</button>
+   </div>`}function p(){let u=n.season==="auto"?zt():n.season,y=a("#roomStage");if(!y)return;let E=n.style==="plaster";y.dataset.interior=n.style,y.dataset.season=u;let $="season-"+u+".webp",C=a(".outside");!E&&C.dataset.scene!==u&&(C.style.backgroundImage='url("'+(globalThis.FloraFoldWindows?.[$]||"./gallery/"+$)+'")',C.dataset.scene=u);let D=(E?"":ae[u]+" · ")+He[n.style];a("#windowToggle span").textContent=D,a("#windowToggle").setAttribute("aria-label","布置花房，"+D);for(let P of e.querySelectorAll("[data-season]:not(#roomStage),button[data-interior]")){let I=P.dataset.season?!E&&P.dataset.season===n.season:n.style===P.dataset.interior;P.setAttribute("aria-pressed",String(I))}}function g(u){a("#roomChoices").hidden=!u,a("#windowToggle").setAttribute("aria-expanded",String(u)),u||a("#windowToggle").focus({preventScroll:!0})}function d(u){let y=u.dataset;if(u.id==="windowToggle")g(a("#roomChoices").hidden);else if(u.id==="windowDone")g(!1);else if(y.season||y.interior)y.season?(n.season=y.season,n.style==="plaster"&&(n.style="veil")):n.style=y.interior,p(),Vt(n)||o("本次只能预览，花房风格暂未保存");else return!1;return!0}function f(){n=it(),p()}return{stage:i,toggle:c,controls:h,handle:d,render:p,refresh:f}}var ge=[["delphinium",1,"飞燕草与奶油玫瑰","手捧花",22,"#a29e95"],["iris",2,"鸢尾与蓝紫绣球","花篮",25,"#878787"],["bluestar",3,"蓝星花与白郁金香","手捧花",10,"#393534"],["hydrangea",4,"绣球与铁线莲","手捧花",7,"#a5a2a9"],["ranunculus",5,"洋牡丹与雪柳","手捧花",15,"#90968c"],["clematis",6,"紫铃与蕾丝花","手捧花",25,"#a8a197"],["gerbera",7,"霞粉非洲菊与白剑兰","手捧花",17,"#c5c2bb"],["ivy-basket","ivy-basket","常春藤与奶油黄玫瑰","花篮",13,"#9ca59a"],["star-bouquet","star-bouquet","满天星与奶油黄玫瑰","手捧花",13,"#a39b93"],["lance-blue","lance-blue","尖叶尤加利与蓝星花","手捧花",11,"#383534"],["anthurium-leaf","anthurium-leaf","白花烛与龟背芋","瓶插",4,"#b4ad9b"],["sun-trio","sun-trio","向日葵与满天星","瓶插",3,"#92a69a"],["bell-trio","bell-trio","风铃草与奶油黄玫瑰","瓶插",3,"#bcb3b6"],["carnation-trio","carnation-trio","康乃馨与奶杏多头小玫瑰","瓶插",3,"#8c9f96"],["lisianthus-trio","lisianthus-trio","洋桔梗与浅紫铁线莲","瓶插",3,"#939199"],["calla-vase","calla-vase","白色海芋与龟背芋","瓶插",4,"#829695"],["bird-vase","bird-vase","天堂鸟与白花烛","瓶插",4,"#c4b6a6"],["cotton-vase","cotton-vase","棉花与银柳","瓶插",5,"#a89c8e"],["winter-vase","winter-vase","冬青果与雪松","瓶插",6,"#89968d"],["lotus","lotus","荷风 · 一花一叶一蓬","瓶插",3,"#6f8080"],["cloth-vase","cloth-vase","风起 · 罂粟与黑种草","瓶插",7,"#7c906c"],["rime-vase","rime-vase","霜序 · 瑞云殿与腊梅","瓶插",5,"#566a69"],["dusk-vase","dusk-vase","初霁 · 银莲花与葡萄风信子","瓶插",7,"#747e8e"],["rouge-vase","rouge-vase","绯色 · 大理花与狼尾","瓶插",6,"#707970"],["freckle-vase","freckle-vase","绛雨 · 香水百合与斑叶兰","瓶插",6,"#797f78"],["arc-vase","arc-vase","流光 · 海芋与春兰叶","瓶插",5,"#586e74"],["sheaf-vase","sheaf-vase","麦秋 · 大菊与麦穗","瓶插",7,"#7b775d"],["plume-vase","plume-vase","烟霞 · 烟火菊与千日红","瓶插",5,"#605761"],["celadon-vase","celadon-vase","粉青 · 牡丹菊与姬小菊","瓶插",6,"#7d8c89"],["apricot-vase","apricot-vase","杏云 · 盘型大理花与金鱼草","瓶插",4,"#757b69"],["meadow-vase","meadow-vase","花径 · 波斯菊与洋甘菊","瓶插",6,"#7b8879"],["flame-vase","flame-vase","橙焰 · 亚洲百合与熊草","瓶插",5,"#4d6260"],["altar-vase","altar-vase","素白 · 百合花与伯利恒之星","瓶插",4,"#657470"],["bough-vase","bough-vase","照雪 · 四照花与星点叶兰","瓶插",4,"#6c8178"],["lacquer-vase","lacquer-vase","胭脂 · 牡丹与芍药","瓶插",5,"#786e71"],["coral-vase","coral-vase","珊瑚枝 · 粉牡丹与翠珠","瓶插",6,"#6c807f"],["ember-vase","ember-vase","晴雪 · 山茶花与腊梅","瓶插",6,"#5a6867"],["violet-vase","violet-vase","紫雾 · 洋桔梗与卡斯比雅","瓶插",6,"#827e85"],["indigo-vase","indigo-vase","蓝调 · 桔梗与鸢尾叶","瓶插",6,"#7d8d89"],["shell-vase","shell-vase","贝壳粉 · 康乃馨与大圆叶","瓶插",6,"#988985"]].map(([e,t,o,a,n,s],i)=>({slot:i+1,photo:e,key:t,title:o,kind:a,stems:n,tone:s})),z=[25,36,23,21,22,24,26,27,28,29,30,31,32,33,34,35,37,38,39,40],lt=[5,1,4,25,36,23,2,7,3,6,8,9,10,11,12,13,14,15,16,17,18,19,20,...z.slice(3)],ct=[...z.slice(0,3),18,19,20,1,4,7,2,3,6,5,16,17,14,15,12,13,10,11,8,9,...z.slice(3)];var Ne="flora.studio.room.1",ne={"coral-vase":"window-coral.webp",lotus:"window-lotus.webp","freckle-vase":"window-freckle.webp"},Jo=[...Object.values(ne),...Wt],ye=Object.keys(ne),Qt=e=>e===null||ye.includes(e)||typeof e=="string"&&/^[a-f0-9]{32}$/.test(e);function $e(e){let t=e?.slots,o=Array.isArray(t)&&t.length===ye.length?ye.map((n,s)=>Qt(t[s])&&t.indexOf(t[s])===s?t[s]:null):[...ye],a=["day","dusk","night"].includes(e?.light)?e.light:"day";return{slots:o,light:a}}function dt(e){try{return e===void 0&&(e=globalThis.FloraFoldRoom??globalThis.localStorage),$e(JSON.parse(e.getItem(Ne)))}catch{return $e()}}function Yt(e,t){try{t===void 0&&(t=globalThis.FloraFoldRoom??globalThis.localStorage),t.setItem(Ne,JSON.stringify($e(e)))}catch{throw new Error("花房布置未能保存，请检查浏览器的存储权限和可用空间。")}}function Kt(e,t,o){let a=$e(e),{slots:n}=a;if(!Number.isInteger(t)||t<0||t>=n.length||!Qt(o))throw new RangeError("请选择有效的摆放位置和作品。");let s=o===null?-1:n.indexOf(o);return s>=0&&(n[s]=n[t]),n[t]=o,a}function Ut(e,t){let o=$e(e);return o.slots=o.slots.map(a=>ye.includes(a)||a&&t.some(n=>n.id===a&&n.count>0)?a:null),o}var Jt=[["lotus","在花叶间留白","轻转荷叶，让花瓣和叶缘之间露出一小片背景。"],["ivy-basket","让绿意垂下","选一枝常春藤，轻调倾斜角度，让藤梢越过篮沿。"],["freckle-vase","把焦点交给叶片","进入摄影，先点百合花瓣，再点斑叶兰，看看哪里变清晰。"],["sun-trio","错落的花头","把向日葵轻轻提起，让满天星留在花盘下方。"],["calla-vase","寻找侧影","拖动空白处环视，让海芋的弧线落在龟背芋的轮廓之外。"],["coral-vase","用小花衬托主花","把一枝翠珠移到粉牡丹旁边，留下半朵花的距离。"],["winter-vase","一束花两种光","在摄影的「灯光色温」里切换 3200 K 和 5500 K，比较冬青果的红色。"],["bell-trio","花间的高低","把奶油黄玫瑰插深一点，露出风铃草的花穗。"],["bird-vase","顺着花尖看","轻转天堂鸟，让花尖朝向画面留白较多的一边。"],["meadow-vase","花丛里的主角","在摄影里点一朵波斯菊，再切到整束清晰，比较洋甘菊的细节。"],["cotton-vase","枝条的走向","把一枝银柳向外倾斜，让枝梢和棉花拉开距离。"],["star-bouquet","跟着玫瑰转","在摄影里选「主体追焦」，点一朵玫瑰，拖动空白处环视。"],["flame-vase","给百合画弧","转动一枝熊草，让弧线绕过百合的花心。"],["rime-vase","从高处看花","在摄影里增大相机俯角，看看腊梅与瑞云殿怎样交叠。"]];function Gt(e=new Date){let t=Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())/864e5,o=Jt.length,[a,n,s]=Jt[(t%o+o)%o];return{key:a,title:n,task:s}}var Ie=["左侧","中间","右侧"],Y=Object.keys(ne),eo=/^#room(?:-([a-f0-9]{32}))?$/,N=()=>eo.test(location.hash),$o=[["day","晴日","M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"],["dusk","黄昏","M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 4v3M3 8l2 2m14 0 2-2"],["night","入夜","M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"]],Xt=e=>ge.find(t=>t.key===e),Mo=e=>globalThis.FloraFoldWindows?.[ne[e]]||"./gallery/"+ne[e],wo=e=>/^data:image\/(webp|jpeg|png);base64,[a-z0-9+/]+=*$/i.test(e);function _t(e){let t=e.parentElement;if(!t)return;let o=document.createElement("canvas");o.width=o.height=100;let a=o.getContext("2d");if(!a)return;a.drawImage(e,0,0,100,100);let n=a.getImageData(0,0,100,100).data,s=(h,p)=>n[(100*p+h)*4+3]>115,i=!1;for(let h=0;h<100;h++)if(s(h,0)||s(0,h)||s(99,h)){i=!0;break}let c=99;for(;c>=0;c--){let h=0;for(let p=0;p<100;p++)s(p,c)&&h++;if(h>=2){c===99||i||c<50?t.classList.add("framed"):t.style.setProperty("--foot",99-c+"%");return}}}function ko(){return`<svg class="bough" viewBox="0 0 800 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><g id="sprig">${'<path d="M0 0Q15 49 10 115" fill="none" stroke="currentColor" stroke-width="2"/>'+Array.from({length:9},(t,o)=>{let a=.65+.45*Math.sin(o*.48);return`<path transform="translate(${Math.min(o*2,12)} ${o*12+4}) rotate(${o%2?18:-38}) scale(${o%2?a:-a} ${a})" d="M0 0Q4 33 38 36Q31 6 0 0"/>`}).join("")}</g></defs>
+    <g fill="currentColor"><path d="M860 7Q685 -5 499 132Q649 5 852 -15M829 93Q682 134 624 253Q674 137 823 75"/>
+    ${[[785,-20,25,1.3],[675,25,56,.95],[612,60,30,1.1],[544,100,42,.82],[768,95,-4,1.6],[693,153,56,1.2],[658,203,22,1.1],[788,196,12,1.7],[605,-45,57,1.3]].map(([t,o,a,n])=>`<use href="#sprig" transform="translate(${t} ${o}) rotate(${a}) scale(${n})"/>`).join("")}
+    </g></svg>`}function to({main:e,sheet:t,modal:o,toast:a,icon:n,svg:s,img:i,escape:c,cover:h}){let p=r=>e.querySelector(r),g=Bt({main:e,svg:s,toast:a}),d,f=[],u=0,y,E,$,C=0,D="",P,I=r=>Y.includes(r)?Xt(r):f.find(l=>l.id===r),B=r=>c(I(r)?.title||"空位"),xe=(r,l,m)=>`<button id="${r}" class="option">${n(m)}<span>${l}</span></button>`;function Qe(){y=eo.exec(location.hash)?.[1],y&&history.replaceState(null,"","#room"),C=0,e.innerHTML=`<section class="room" aria-label="我的花房">
+      <div class="room-heading"><h1>我的花房</h1>
+      <div class="room-switch" role="group" aria-label="花房光线">${$o.map(([r,l,m])=>`<button data-room-light="${r}" aria-label="${l}" title="${l}">${s(m)}<span>${l}</span></button>`).join("")}</div></div>
+      <div id="roomStage" data-light="day" role="group" aria-label="窗边三处陈列，点选一束花">
+        <div class="sunbeam"></div>${ko()}${g.stage()}<div class="sill"></div><div class="grain"></div>
+        <div id="pieces"></div>
+        ${g.toggle()}
+        <button id="roomExpand" aria-label="静静欣赏">${s("M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5")}</button>
+      </div>
+      ${g.controls()}
       <div id="roomSelection" aria-live="polite"></div>
+      <a id="roomAlbum" class="album-row" href="#album"></a>
       <p id="roomProblem" role="status"></p>
       <div id="exercise"></div>
-    </section>`,pt()}function pt(){let n=new Date,l=new Date(n.getFullYear(),n.getMonth(),n.getDate()+G),{key:c,task:b,title:x}=ee(l),k=oe(c);f("#exercise").innerHTML=`<div class="study-heading"><h2>\u4ECA\u65E5\u7EC3\u4E60</h2>
-      <button id="another" class="link">${r("M4 9a8 8 0 0 1 14-3l2 3m0-5v5h-5M20 15a8 8 0 0 1-14 3l-2-3m0 5v-5h5")}\u6362\u4E00\u9898</button></div>
-      <div class="study-row"><img src="${d(k.slot)}" alt="${k.title}"><div><b>${x}</b><p>${b}</p></div><button id="roomStudy" class="primary" data-start="${c}">\u53BB\u7EC3\u4E60 ${r("M5 12h14m-6-6 6 6-6 6")}</button></div>`,clearTimeout(mt),mt=setTimeout(()=>{w()&&(G=0,pt())},new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n+500)}function $e(){clearTimeout(mt),document.body.classList.remove("admire"),i=null,v=[]}function Me(){return zt([...wt().slots,O])}function we(n,l){if(v=n.filter(c=>c.count>0),j=l,i=te(wt(),v),A&&i.slots.includes(A)?h=i.slots.indexOf(A):h=Math.max(0,i.slots.findIndex(c=>!!c&&!T.includes(c))),qt(),O){let c=O;O=null,R(c)?It(c):a(l||"\u672A\u627E\u5230\u53EF\u6446\u653E\u7684\u4F5C\u54C1")}}function Rt(){f("#roomStage").dataset.light=i.light;for(let n of t.querySelectorAll("[data-room-light]"))n.setAttribute("aria-pressed",String(n.dataset.roomLight===i.light))}function qt(){Rt(),f("#roomProblem").textContent=j?"\u672C\u6B21\u4EC5\u9884\u89C8\u3002"+j:"";let n=f("#pieces");f("#roomExpand").hidden=!i.slots.some(Boolean),f("#roomExpand").hidden&&document.body.classList.remove("admire"),n.innerHTML=i.slots.map((l,c)=>{let b=R(l),x=T.includes(l)?He(l):Oe(b?.cover)?b.cover:"",k=b?.hand||x.startsWith("data:image/jpeg;"),E=[6.9,5.4,5.8][T.indexOf(l)]||5;return`<button data-place="${c}" aria-label="${nt[c]}\uFF0C${q(l)}">
-        ${l?`<span class="specimen${k?" framed":""}" style="--foot:${E}%">${x?`<img src="${x}" alt="" draggable="false" style="--mat:${/^#[0-9a-f]{6}$/i.test(b?.bg)?b.bg:"#ebe5de"}">`:s("vase")}</span>`:`<span class="room-plus">${s("plus")}</span>`}
-        <span class="room-dot"></span></button>`}).join("");for(let l of n.querySelectorAll('.specimen:not(.framed) img[src^="data:"]'))l.complete&&l.naturalWidth?ae(l):l.onload=()=>ae(l);ht(h),document.body.classList.contains("admire")&&!i.slots[h]&&N(1)}function ht(n){h=n;let l=i.slots[n],c=R(l),b=T.includes(l);A=l;for(let E of t.querySelectorAll("[data-place]"))E.setAttribute("aria-pressed",String(+E.dataset.place===n));let x=b?c.title.split(" \xB7 ")[0]:q(l),k=c?b?"\u793A\u4F8B \xB7 "+(c.title.split(" \xB7 ")[1]||c.kind):"\u6211\u7684\u4F5C\u54C1 \xB7 "+c.count+" \u679D":"\u4ECE\u6211\u7684\u4F5C\u54C1\u6216\u793A\u4F8B\u4E2D\u9009\u62E9";f("#roomSelection").innerHTML=`<div class="chosen"><b id="roomName">${x}</b><small>${k}</small></div>
-      ${c?`<button id="roomEdit" data-start="${b?l:"work-"+l}" class="primary">${b?"\u7528\u8FD9\u675F\u521B\u4F5C":"\u7EE7\u7EED\u521B\u4F5C"}</button>`:""}
-      <button id="roomChoose" class="room-secondary">${c?"\u6362\u4E00\u675F":"\u6446\u4E00\u675F\u82B1"}</button>
-      ${c?`<button id="roomMore" aria-label="\u8C03\u6574\u9648\u5217">${r("M4 12h.5m7.25 0h.5m7.25 0h.5")}</button>`:""}`}function Pt(n,l,c=!1){if(!j)try{_t(n)}catch(b){j=b.message}return j&&(f("#roomProblem").textContent="\u672C\u6B21\u4EC5\u9884\u89C8\u3002"+j),i=n,h=l,e.open&&e.close(),c?Rt():qt(),!0}e.addEventListener("close",()=>{i&&!e.open&&(v=v.filter(n=>i.slots.includes(n.id)))});function vt(n,l){n&&!R(n)||Pt(Gt(i,l,n),l)}function Zt(n){let l=R(n);return l?T.includes(n)?`<img src="${d(l.slot)}" alt="">`:u(l):s("plus")}function It(n){Ht=n,o("\u9009\u62E9\u6446\u653E\u4F4D\u7F6E",`<p>${q(n)} \xB7 ${i.slots.includes(n)?"\u9009\u62E9\u53E6\u4E00\u5904\u53EF\u4EE5\u4E92\u6362\u4F4D\u7F6E\u3002":"\u66FF\u6362\u9648\u5217\u4E0D\u4F1A\u5220\u9664\u539F\u4F5C\u3002"}</p>`+nt.map((l,c)=>`<button class="option" data-spot="${c}"><span class="mini">${Zt(i.slots[c])}</span><span>${l}<small>${q(i.slots[c])}</small></span>${i.slots[c]===n?"\u5DF2\u6446\u653E":""}</button>`).join(""))}async function Dt(){let n=i,l=h,c=12,b=[],x=!1;try{b=await ot(c+1)}catch{x=!0}if(!w()||i!==n||h!==l||e.open)return;let k=b.slice(0,c).filter(y=>y.count>0&&/^[a-f0-9]{32}$/.test(y.id)&&typeof y.title=="string");v=k.concat(v.filter(y=>i.slots.includes(y.id)&&!k.some(xe=>xe.id===y.id)));let E=y=>`<button class="option" data-put="${y}"><span class="mini">${Zt(y)}</span><span>${q(y)}${i.slots.includes(y)?`<small>\u5728${nt[i.slots.indexOf(y)]} \xB7 \u53EF\u4E92\u6362</small>`:""}</span></button>`;o("\u6446\u5728"+nt[h],(x?"<p>\u6682\u65F6\u8BFB\u4E0D\u5230\u4F5C\u54C1\u5E93\uFF0C\u53EF\u4EE5\u5148\u7528\u793A\u4F8B\u8BD5\u6446\u3002</p>":k.length?"<h3>\u6700\u8FD1\u4FDD\u5B58</h3>"+k.map(y=>E(y.id)).join(""):"<p>\u6700\u8FD1\u6CA1\u6709\u53EF\u6446\u653E\u7684\u4F5C\u54C1\u3002\u5728\u5DE5\u4F5C\u5BA4\u4FDD\u5B58\u4E00\u675F\u82B1\uFF0C\u5C31\u80FD\u5E26\u56DE\u8FD9\u91CC\u3002</p>")+(b.length>c?'<a class="link" href="#works">\u66F4\u591A\u4F5C\u54C1\u53EF\u5728\u4F5C\u54C1\u5E93\u7684\u300C\xB7\xB7\xB7\u300D\u4E2D\u6446\u8FDB\u82B1\u623F</a>':"")+"<h3>\u8BD5\u6446</h3>"+T.map(E).join("")+'<button class="primary room-new" data-start="blank">\u4ECE\u7A7A\u74F6\u5F00\u59CB</button>')}function bt(n){n&&!i.slots[h]&&N(1),document.body.classList.toggle("admire",n);let l=f("#roomExpand");l.setAttribute("aria-label",n?"\u9000\u51FA\u6B23\u8D4F":"\u9759\u9759\u6B23\u8D4F"),l.innerHTML=r(n?"M6 6l12 12M6 18 18 6":"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"),l.focus({preventScroll:!0})}function N(n){for(let l=1;l<=3;l++){let c=(h+l*n+3)%3;if(i.slots[c])return ht(c)}}let tt=()=>document.body.classList.contains("admire");document.addEventListener("keydown",n=>{tt()&&(n.key==="Escape"&&bt(!1),n.key==="ArrowRight"&&N(1),n.key==="ArrowLeft"&&N(-1))});let z;t.addEventListener("touchstart",n=>{z=tt()&&n.touches.length===1?n.touches[0]:null},{passive:!0}),t.addEventListener("touchend",n=>{if(!z||!tt())return;let l=n.changedTouches[0].clientX-z.clientX,c=n.changedTouches[0].clientY-z.clientY;if(z=null,n.cancelable&&n.target.closest("#roomExpand")&&Math.hypot(l,c)<12){n.preventDefault(),bt(!1);return}Math.abs(l)>42&&Math.abs(l)>Math.abs(c)*1.4&&N(l<0?1:-1)},{passive:!1});function ke(n){let l=n.dataset;if(!i)return!1;if(n.id==="roomExpand")bt(!document.body.classList.contains("admire"));else if(l.roomLight)Pt({...i,light:l.roomLight},h,!0);else{if(tt())return!0;if(l.place)ht(+l.place),i.slots[h]||Dt();else if(n.id==="roomChoose")Dt();else if(n.id==="roomMore")o(q(A),Ot("roomMove","\u8C03\u6362\u4F4D\u7F6E","tune")+Ot("roomRemove","\u4ECE\u82B1\u623F\u64A4\u4E0B","down")+(T.includes(A)?"<p>\u64A4\u4E0B\u540E\uFF0C\u53EF\u4ECE\u300C\u8BD5\u6446\u300D\u4E2D\u91CD\u65B0\u9009\u62E9\u3002</p>":"<p>\u64A4\u4E0B\u540E\uFF0C\u4F5C\u54C1\u4ECD\u4FDD\u7559\u5728\u300C\u6211\u7684\u4F5C\u54C1\u300D\u4E2D\u3002</p>"));else if(n.id==="roomMove")It(A);else if(n.id==="roomRemove")vt(null,h);else if("put"in l)vt(l.put,h);else if("spot"in l)vt(Ht,+l.spot);else if(n.id==="another")G++,pt(),f("#another").focus({preventScroll:!0});else return!1}return!0}return{display:we,open:ye,leave:$e,handle:ke,load:Me}}var kt="flora.studio.draft.1.";function rt(t,e=!0,o=!1,a=!1){let s=globalThis.FloraFoldOffline,r=e?"studio.html":"index.html",d=new URL(s?location.href:"./"+r,location.href);d.search=location.search,d.searchParams.delete("exercise"),a&&d.searchParams.set("exercise","1"),d.hash=t,s?(history.replaceState(null,"",d),location.reload()):o?location.replace(d):location.assign(d)}var m=t=>document.querySelector(t),ut=t=>globalThis.FloraFoldPhotos?.[t-1]||"./gallery/"+t+".jpg",F=t=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${t}"/></svg>`,re=F("M12 21 3.6 12.5C-2.5 5 7 0 12 6.8 17 0 26.5 5 20.4 12.5Z"),ue=F("M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"),qe=F("M5 12h14m-6-6 6 6-6 6"),J=F("M9 5l7 7-7 7"),fe=t=>String(t).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),Z=t=>fe(t.title||"\u672A\u547D\u540D\u82B1\u675F"),St=t=>t.hand?"\u624B\u6367\u82B1":["small","large"].includes(t.vessel)?"\u82B1\u7BEE":"\u74F6\u63D2",me=t=>new Date(t).toLocaleDateString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),pe=`<button data-new class="primary">${$("plus")}\u65B0\u5EFA</button>`;document.body.innerHTML=`<div id="home">
-<header><div class="bar"><a href="#home" class="brand" aria-label="FloraFold \u9996\u9875"><svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M22 29C9 26 5 18 6 9c7 1 13 6 16 13 2-8 8-13 16-15 2 13-3 21-16 22Zm0 0v12M14 13Q14 7 21 2q8 6 8 11M22 38q-5-9-17-7 4 8 17 7Zm0 2q6-10 17-10-4 9-17 10Z"/></svg>FloraFold</a>
-<nav><a href="#home">${F("M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z")}\u9996\u9875</a><a href="#room">${F("M12 21v-7m0 3C6 17 3 14 3 9c5 0 8 2 9 6 1-4 4-6 9-6 0 5-3 8-9 8ZM9 10C8 7 10 4 12 2c2 2 4 5 3 8")}\u82B1\u623F</a><a href="#works">${ue}\u6211\u7684\u4F5C\u54C1</a></nav>
-<div class="actions"><label id="appearance"><select id="theme" aria-label="\u754C\u9762\u5916\u89C2"><option value="system">\u8DDF\u968F\u7CFB\u7EDF</option><option value="light">\u6D45\u8272</option><option value="dark">\u6DF1\u8272</option></select></label>${pe}</div>
+    </section>`,g.refresh(),ue()}function ue(){let r=new Date,l=new Date(r.getFullYear(),r.getMonth(),r.getDate()+C),{key:m,task:x,title:k}=Gt(l),O=Xt(m);p("#exercise").innerHTML=`<div class="study-heading"><h2>今日练习</h2>
+      <button id="another" class="link">${s("M4 9a8 8 0 0 1 14-3l2 3m0-5v5h-5M20 15a8 8 0 0 1-14 3l-2-3m0 5v-5h5")}换一题</button></div>
+      <div class="study-row"><img src="${i(O.slot)}" alt="${O.title}"><div><b>${k}</b><p>${x}</p></div><button id="roomStudy" class="primary" data-start="${m}">去练习 ${s("M5 12h14m-6-6 6 6-6 6")}</button></div>`,clearTimeout(P),P=setTimeout(()=>{N()&&(C=0,g.render(),ue())},new Date(r.getFullYear(),r.getMonth(),r.getDate()+1)-r+500)}function fe(){clearTimeout(P),document.body.classList.remove("admire"),d=null,f=[]}function Ye(){return Tt([...dt().slots,y])}function Te(r,l){if(f=r.filter(m=>m.count>0),D=l,d=Ut(dt(),f),$&&d.slots.includes($)?u=d.slots.indexOf($):u=Math.max(0,d.slots.findIndex(m=>!!m&&!Y.includes(m))),Ae(),y){let m=y;y=null,I(m)?M(m):a(l||"未找到可摆放的作品")}}function me(){p("#roomStage").dataset.light=d.light;for(let r of e.querySelectorAll("[data-room-light]"))r.setAttribute("aria-pressed",String(r.dataset.roomLight===d.light))}function Ae(){me(),p("#roomProblem").textContent=D?"本次仅预览。"+D:"";let r=p("#pieces");p("#roomExpand").hidden=!d.slots.some(Boolean),p("#roomExpand").hidden&&document.body.classList.remove("admire"),r.innerHTML=d.slots.map((l,m)=>{let x=I(l),k=Y.includes(l)?Mo(l):wo(x?.cover)?x.cover:"",O=x?.hand||k.startsWith("data:image/jpeg;"),K=[6.9,5.4,5.8][Y.indexOf(l)]||5;return`<button data-place="${m}" aria-label="${Ie[m]}，${B(l)}">
+        ${l?`<span class="specimen${O?" framed":""}" style="--foot:${K}%">${k?`<img src="${k}" alt="" draggable="false" style="--mat:${/^#[0-9a-f]{6}$/i.test(x?.bg)?x.bg:"#ebe5de"}">`:n("vase")}</span>`:`<span class="room-plus">${n("plus")}</span>`}
+        <span class="room-dot"></span></button>`}).join("");for(let l of r.querySelectorAll('.specimen:not(.framed) img[src^="data:"]'))l.complete&&l.naturalWidth?_t(l):l.onload=()=>_t(l);pe(u),document.body.classList.contains("admire")&&!d.slots[u]&&S(1)}function pe(r){u=r;let l=d.slots[r],m=I(l),x=Y.includes(l);$=l;for(let Le of e.querySelectorAll("[data-place]"))Le.setAttribute("aria-pressed",String(+Le.dataset.place===r));let k=x?m.title.split(" · ")[0]:B(l),O=m?x?"示例 · "+(m.title.split(" · ")[1]||m.kind):"我的作品 · "+m.count+" 枝":"从我的作品或示例中选择",K=m&&!x,q=p("#roomAlbum");q.href=K?"#album-"+l:"#album",q.innerHTML=s("M5 5a2 2 0 0 1 2-2h13v15H7a2 2 0 1 0 0 4h13M5 5v15M10 3v15M13 8h4")+"<b>成长相册</b><span>"+(K?m.entries?Number(m.entries)+" 次记录":"补记这束花":"回看我的创作")+"</span>"+s("M9 5l7 7-7 7"),p("#roomSelection").innerHTML=`<div class="chosen"><b id="roomName">${k}</b><small>${O}</small></div>
+      ${m?`<button id="roomEdit" data-start="${x?l:"work-"+l}" class="primary">${x?"用这束创作":"继续创作"}</button>`:""}
+      <button id="roomChoose" class="room-secondary">${m?"换一束":"摆一束花"}</button>
+      ${m?`<button id="roomMore" aria-label="调整陈列">${s("M4 12h.5m7.25 0h.5m7.25 0h.5")}</button>`:""}`}function je(r,l,m=!1){if(!D)try{Yt(r)}catch(x){D=x.message}return D&&(p("#roomProblem").textContent="本次仅预览。"+D),d=r,u=l,t.open&&t.close(),m?me():Ae(),!0}t.addEventListener("close",()=>{d&&!t.open&&(f=f.filter(r=>d.slots.includes(r.id)))});function he(r,l){r&&!I(r)||je(Kt(d,l,r),l)}function v(r){let l=I(r);return l?Y.includes(r)?`<img src="${i(l.slot)}" alt="">`:h(l):n("plus")}function M(r){E=r,o("选择摆放位置",`<p>${B(r)} · ${d.slots.includes(r)?"选择另一处可以互换位置。":"替换陈列不会删除原作。"}</p>`+Ie.map((l,m)=>`<button class="option" data-spot="${m}"><span class="mini">${v(d.slots[m])}</span><span>${l}<small>${B(d.slots[m])}</small></span>${d.slots[m]===r?"已摆放":""}</button>`).join(""))}async function b(){let r=d,l=u,m=12,x=[],k=!1;try{x=await ee(m+1)}catch{k=!0}if(!N()||d!==r||u!==l||t.open)return;let O=x.slice(0,m).filter(q=>q.count>0&&/^[a-f0-9]{32}$/.test(q.id)&&typeof q.title=="string");f=O.concat(f.filter(q=>d.slots.includes(q.id)&&!O.some(Le=>Le.id===q.id)));let K=q=>`<button class="option" data-put="${q}"><span class="mini">${v(q)}</span><span>${B(q)}${d.slots.includes(q)?`<small>在${Ie[d.slots.indexOf(q)]} · 可互换</small>`:""}</span></button>`;o("摆在"+Ie[u],(k?"<p>暂时读不到作品库，可以先用示例试摆。</p>":O.length?"<h3>最近保存</h3>"+O.map(q=>K(q.id)).join(""):"<p>最近没有可摆放的作品。在工作室保存一束花，就能带回这里。</p>")+(x.length>m?'<a class="link" href="#works">更多作品可在作品库的「···」中摆进花房</a>':"")+"<h3>试摆</h3>"+Y.map(K).join("")+'<button class="primary room-new" data-start="blank">从空瓶开始</button>')}function w(r){r&&!d.slots[u]&&S(1),document.body.classList.toggle("admire",r);let l=p("#roomExpand");l.setAttribute("aria-label",r?"退出欣赏":"静静欣赏"),l.innerHTML=s(r?"M6 6l12 12M6 18 18 6":"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"),l.focus({preventScroll:!0})}function S(r){for(let l=1;l<=3;l++){let m=(u+l*r+3)%3;if(d.slots[m])return pe(m)}}let F=()=>document.body.classList.contains("admire");document.addEventListener("keydown",r=>{!F()&&r.key==="Escape"&&!t.open&&p("#roomChoices")&&!p("#roomChoices").hidden&&g.handle(p("#windowDone")),F()&&(r.key==="Escape"&&w(!1),r.key==="ArrowRight"&&S(1),r.key==="ArrowLeft"&&S(-1))});let T;e.addEventListener("touchstart",r=>{T=F()&&r.touches.length===1?r.touches[0]:null},{passive:!0}),e.addEventListener("touchend",r=>{if(!T||!F())return;let l=r.changedTouches[0].clientX-T.clientX,m=r.changedTouches[0].clientY-T.clientY;if(T=null,r.cancelable&&r.target.closest("#roomExpand")&&Math.hypot(l,m)<12){r.preventDefault(),w(!1);return}Math.abs(l)>42&&Math.abs(l)>Math.abs(m)*1.4&&S(l<0?1:-1)},{passive:!1});function Q(r){let l=r.dataset;if(!d)return!1;if(r.id==="roomExpand")w(!document.body.classList.contains("admire"));else if(l.roomLight)je({...d,light:l.roomLight},u,!0);else{if(F())return!0;if(g.handle(r))return!0;if(l.place)pe(+l.place),d.slots[u]||b();else if(r.id==="roomChoose")b();else if(r.id==="roomMore")o(B($),xe("roomMove","调换位置","tune")+xe("roomRemove","从花房撤下","down")+(Y.includes($)?"<p>撤下后，可从「试摆」中重新选择。</p>":"<p>撤下后，作品仍保留在「我的作品」中。</p>"));else if(r.id==="roomMove")M($);else if(r.id==="roomRemove")he(null,u);else if("put"in l)he(l.put,u);else if("spot"in l)he(E,+l.spot);else if(r.id==="another")C++,ue(),p("#another").focus({preventScroll:!0});else return!1}return!0}return{display:Te,open:Qe,leave:fe,handle:Q,load:Ye,refreshWindows:g.refresh}}var A=e=>document.querySelector(e),Ve=e=>globalThis.FloraFoldPhotos?.[e-1]||"./gallery/"+e+".jpg",J=e=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${e}"/></svg>`,oo=J("M12 21 3.6 12.5C-2.5 5 7 0 12 6.8 17 0 26.5 5 20.4 12.5Z"),io=J("M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"),So=J("M5 12h14m-6-6 6 6-6 6"),we=J("M9 5l7 7-7 7"),ft=e=>String(e).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),_=e=>ft(e.title||"未命名花束"),mt=e=>e.hand?"手捧花":["small","large"].includes(e.vessel)?"花篮":"瓶插",lo=e=>new Date(e).toLocaleDateString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),co=`<button data-new class="primary">${H("plus")}新建</button>`;document.body.innerHTML=`<div id="home">
+<header><div class="bar"><a href="#home" class="brand" aria-label="FloraFold 首页"><svg viewBox="0 0 44 44" width="39" height="39" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M22 29C9 26 5 18 6 9c7 1 13 6 16 13 2-8 8-13 16-15 2 13-3 21-16 22Zm0 0v12M14 13Q14 7 21 2q8 6 8 11M22 38q-5-9-17-7 4 8 17 7Zm0 2q6-10 17-10-4 9-17 10Z"/></svg>FloraFold</a>
+<nav><a href="#home">${J("M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z")}首页</a><a href="#room">${J("M12 21v-7m0 3C6 17 3 14 3 9c5 0 8 2 9 6 1-4 4-6 9-6 0 5-3 8-9 8ZM9 10C8 7 10 4 12 2c2 2 4 5 3 8")}花房</a><a href="#works">${io}我的作品</a></nav>
+<div class="actions"><label id="appearance"><select id="theme" aria-label="界面外观"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>${co}</div>
 </div></header><main></main>
-<footer><details class="license"><summary>\u4E2A\u4EBA\u975E\u5546\u4E1A\u514D\u8D39 \xB7 \u4F7F\u7528\u8BB8\u53EF</summary><div></div></details></footer>
+<footer><details class="license"><summary>个人非商业免费 · 使用许可</summary><div></div></details></footer>
 <div id="status" role="status"></div>
-<dialog aria-labelledby="sheetTitle"></dialog></div>`;m(".license div").textContent=Wt;(location.protocol==="https:"||location.hostname==="127.0.0.1"||location.hostname==="localhost")&&!globalThis.FloraFoldExport&&!globalThis.FloraFoldOffline&&m("footer").insertAdjacentHTML("afterbegin",'<a class="installation" href="./install.html">\u5B89\u88C5\u4E0E\u79BB\u7EBF\u4F7F\u7528 \u2192</a>');var ft=m("main"),g=m("dialog"),I=$t,K=0,L=[],lt=[],Lt,U=!1,P="",le=0,it="",ie,ct=!1;function Tt(t){clearTimeout(ie),m("#status").textContent=t,ie=setTimeout(()=>m("#status").textContent="",3200)}function X(t,e){g.innerHTML=`<div class="section"><h2 id="sheetTitle">${t}</h2><button data-close aria-label="\u5173\u95ED">${$("cross")}</button></div>${e}<p role="alert"></p>`,g.open||g.showModal()}var ce=(t,e,o)=>`<button class="option" data-start="${t}">${$(o)}<span>${e}</span>${J}</button>`;g.addEventListener("close",()=>{g.open||g.replaceChildren()});var _=ne({main:ft,sheet:g,modal:X,toast:Tt,icon:$,svg:F,img:ut,escape:fe,cover:Ft});function Pe(){X("\u65B0\u5EFA\u4F5C\u54C1",`<div class="vessels">${[["blank","\u74F6\u63D2","vase"],["bouquet","\u624B\u6367\u82B1","wrap"],["basket","\u82B1\u7BEE","basket"]].map(([t,e,o])=>`<button data-start="${t}">${$(o)}${e}</button>`).join("")}</div>${ce("starter","\u4E09\u679D\u8D77\u624B","flower")}${ce("import","\u6253\u5F00\u4F5C\u54C1\u6587\u4EF6\u6216\u914D\u65B9","folder")}`)}function he(){let t=I[K],{title:e,key:o,kind:a,tone:s}=V[t-1],r=m("#feature");r.style.backgroundColor=s,r.innerHTML=`<img src="${ut(t)}" fetchpriority="high" alt="${e}"><div class="caption">
- <span>\u672C\u671F\u7CBE\u9009\u3000/\u3000${S.includes(t)?e.split(" \xB7 ")[1]:a}</span><h1>${S.includes(t)?e.split(" \xB7 ")[0]:e}</h1>
- <button data-start="${o}">\u7528\u8FD9\u675F\u82B1\u521B\u4F5C ${qe}</button></div>
- <div class="turn"><button data-turn="-1" aria-label="\u4E0A\u4E00\u675F">${J}</button><span>${K+1} / ${I.length}</span><button data-turn="1" aria-label="\u4E0B\u4E00\u675F">${J}</button></div>`}function Ft(t){return/^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(t.cover)?`<img src="${t.cover}" loading="lazy" alt="" style="background-color:${/^#[a-f0-9]{6}$/i.test(t.bg)?t.bg:"var(--surface)"}">`:$(t.hand?"wrap":St(t)==="\u82B1\u7BEE"?"basket":"vase")}function de(t,e){return`<button class="continue" data-start="${t.draft?"draft-":"work-"}${t.id}"><span class="tile">${Ft(t)}</span><span><b>${e} \xB7 ${Z(t)}</b><small>${t.draft?"\u81EA\u52A8\u8349\u7A3F":"\u6211\u7684\u4F5C\u54C1"} \xB7 ${me(t.updated)}</small></span>${J}</button>`}var dt="IntersectionObserver"in window?new IntersectionObserver((t,e)=>{for(let{isIntersecting:o,target:a}of t)o&&(a.src=ut(Number(a.dataset.photo)),e.unobserve(a))},{rootMargin:"36px 0px"}):null;function ve(t){let e=t?S:Mt,o=t?S:$t;I!==o&&(K=0),I=o,he();for(let s of ft.querySelectorAll("[data-shelf]"))s.setAttribute("aria-pressed",String(s.dataset.shelf==="new"===t));dt?.disconnect();let a=m("#samples");a.innerHTML=e.map(s=>{let{title:r,key:d,kind:p,tone:u,stems:f}=V[s-1],[i,v]=S.includes(s)?r.split(" \xB7 "):[r],h=v?`<b class="named">${i}<span>${f} \u679D</span></b><small>${v}</small>`:`<b>${i}</b><small>${p} \xB7 ${f} \u679D</small>`;return`<button class="sample" data-start="${d}"><span class="tile" style="background:${u}"><img data-photo="${s}" loading="lazy" decoding="async" alt=""></span>${h}</button>`}).join(""),t||a.insertAdjacentHTML("beforeend",`<button class="sample" data-start="starter"><span class="tile sketch">${$("flower")}</span><b>\u4E09\u679D\u8D77\u624B</b><small>\u4ECE\u7B80\u5355\u642D\u914D\u5F00\u59CB</small></button>`);for(let s of a.querySelectorAll("[data-photo]"))dt?dt.observe(s):s.src=ut(Number(s.dataset.photo))}function Ze(){ft.innerHTML=`<section id="feature" aria-label="\u7CBE\u9009\u4F5C\u54C1" aria-live="polite"></section><div id="recent"></div>
- <div class="section"><h2>\u7075\u611F\u82B1\u5ECA</h2><button class="link" data-start="blank">\u4ECE\u7A7A\u74F6\u5F00\u59CB ${J}</button></div>
- <div class="tabs sample-tabs" role="group" aria-label="\u7B5B\u9009\u793A\u4F8B">
- <button data-shelf="all" aria-controls="samples">\u5168\u90E8 ${Mt.length}</button>
- <button data-shelf="new" aria-controls="samples">\u65B0\u74F6\u63D2 ${S.length}</button></div>
- <section class="grid" id="samples" aria-label="\u74F6\u63D2\u4E0E\u82B1\u675F\u793A\u4F8B"></section>`,ve(location.hash==="#new-vases");let t,e=m("#feature");e.ontouchstart=o=>t=o.touches.length===1?o.touches[0]:null,e.ontouchend=o=>{if(!t)return;let a=o.changedTouches[0].clientX-t.clientX;Math.abs(a)>50&&Math.abs(o.changedTouches[0].clientY-t.clientY)<40&&be(a>0?-1:1),t=null}}function be(t){K=(K+t+I.length)%I.length,he()}function Ie(){ft.innerHTML=`<div class="section intro"><h1>\u6211\u7684\u4F5C\u54C1</h1><button class="link" data-start="import">${$("folder")}\u5BFC\u5165</button></div>
- <p class="note">\u4FDD\u5B58\u5728\u6B64\u6D4F\u89C8\u5668\u3002\u6E05\u9664\u6570\u636E\u524D\uFF0C\u8BF7\u4E0B\u8F7D\u4F5C\u54C1\u5907\u4EFD\u3002</p>
- <div id="filters"><div class="tabs"><button data-filter="all">\u5168\u90E8</button><button data-filter="star">\u6536\u85CF</button></div>
- <label class="search">${$("search")}<input type="search" placeholder="\u641C\u7D22\u4F5C\u54C1" aria-label="\u641C\u7D22\u4F5C\u54C1" maxlength="48"></label></div>
- <div id="matches" aria-live="polite"></div><div id="drafts"></div>`,m(".search input").value=P,m(".search input").oninput=t=>{P=t.target.value,At()}}function At(){if(w())return _.display(L,it);if(m("#recent")){let e=[L[0],lt[0]].filter(Boolean).sort((o,a)=>a.updated-o.updated)[0];m("#recent").innerHTML=e?de(e,"\u7EE7\u7EED\u521B\u4F5C"):"";return}let t=L.filter(e=>(!U||e.favorite)&&e.title.toLowerCase().includes(P.trim().toLowerCase()));for(let e of document.querySelectorAll("[data-filter]"))e.setAttribute("aria-pressed",String(e.dataset.filter==="star"===U));m("#filters").hidden=!L.length,m("#matches").innerHTML=t.length?`<div class="grid">${t.map(e=>`<article><button data-start="work-${e.id}" class="sample"><span class="tile">${Ft(e)}</span>
- <b>${Z(e)}</b><small>${St(e)} \xB7 ${e.count} \u679D</small></button>
- <button data-star="${e.id}" aria-label="${e.favorite?"\u53D6\u6D88\u6536\u85CF":"\u6536\u85CF"} ${Z(e)}" aria-pressed="${e.favorite}">${re}</button>
- <button data-more="${e.id}" aria-label="\u7BA1\u7406 ${Z(e)}">${F("M4 12h.4m7.4 0h.4m7.4 0h.4")}</button></article>`).join("")}</div>`:`<div class="empty">${U?re:ue}<h2>${it?"\u4F5C\u54C1\u5E93\u6682\u4E0D\u53EF\u7528":L.length?P.trim()?"\u6CA1\u6709\u5339\u914D\u7684\u4F5C\u54C1":"\u8FD8\u6CA1\u6709\u6536\u85CF\u7684\u4F5C\u54C1":"\u4FDD\u5B58\u7B2C\u4E00\u675F\u82B1"}</h2><p>${it||(L.length?P.trim()?"\u8BD5\u8BD5\u5176\u4ED6\u540D\u79F0\u3002":"\u8F7B\u70B9\u5C01\u9762\u4E0A\u7684\u7231\u5FC3\uFF0C\u6536\u85CF\u559C\u6B22\u7684\u82B1\u675F\u3002":"\u5728\u5DE5\u4F5C\u5BA4\u8F7B\u70B9\u4FDD\u5B58\uFF0C\u5C31\u80FD\u5728\u8FD9\u91CC\u7EE7\u7EED\u521B\u4F5C\u3002")}</p>${L.length?"":pe}</div>`,m("#drafts").innerHTML=lt.length&&!U&&!P.trim()?`<h2>\u81EA\u52A8\u8349\u7A3F</h2><p class="note">\u72EC\u7ACB\u4FDD\u7559\u6700\u8FD1\u4E09\u4EFD\uFF0C\u53EF\u5728\u5DE5\u4F5C\u5BA4\u7684\u300C\u65B0\u5EFA\u300D\u4E2D\u7BA1\u7406\u3002</p>${lt.map(e=>de(e,"\u6062\u590D")).join("")}`:""}function De(){let t=[];try{for(let e=0;e<localStorage.length;e++){let o=localStorage.key(e);if(!o?.startsWith(kt))continue;let a=o.slice(kt.length);if(/^[a-z0-9]+-[a-z0-9]+$/.test(a))try{let s=JSON.parse(localStorage.getItem(o));for(let r of[s.project,s.previous])try{let d=JSON.parse(r);if(d.format!=="FloraFold/1"||!Array.isArray(d.stems)||!Number.isSafeInteger(s.time))continue;t.push({id:a,draft:!0,updated:s.time,title:d.title,hand:d.hand,vessel:d.vessel});break}catch{}}catch{}}}catch{}return t.sort((e,o)=>o.updated-e.updated).slice(0,3)}async function D(){let t=++le,e=location.hash==="#works",o=[],a="";try{o=await(w()?_.load():ot(e?1/0:1))}catch{a="\u8BF7\u68C0\u67E5\u6D4F\u89C8\u5668\u7684\u5B58\u50A8\u6743\u9650\uFF0C\u6216\u5728\u5DE5\u4F5C\u5BA4\u4E0B\u8F7D\u6587\u4EF6\u5907\u4EFD\u3002"}t===le&&(L=o.filter(s=>/^[a-f0-9]{32}$/.test(s.id)&&typeof s.title=="string"),lt=w()?[]:De(),it=a,At())}function ge(){if(!w()&&!["","#home","#works","#new-vases"].includes(location.hash))return rt(location.hash.slice(1),!0,!0);dt?.disconnect();let t=location.hash==="#works";g.open&&g.close(),document.title=(t?"\u6211\u7684\u4F5C\u54C1":w()?"\u6211\u7684\u82B1\u623F":"\u82B1\u827A\u5DE5\u4F5C\u5BA4")+" \xB7 FloraFold";for(let e of document.querySelectorAll("nav a"))e.hash===(t?"#works":w()?"#room":"#home")?e.setAttribute("aria-current","page"):e.removeAttribute("aria-current");Lt=null,_.leave(),t?Ie():w()?_.open():Ze(),scrollTo(0,0),D()}function We(t){Lt=t;let e=(o,a,s)=>`<button class="option" data-op="${o}">${$(s)}<span>${a}</span></button>`;X(Z(t),`<p>${St(t)} \xB7 ${t.count} \u679D \xB7 ${me(t.updated)}</p>${e("edit","\u7EE7\u7EED\u521B\u4F5C","pen")}${t.count?e("exhibit","\u6446\u8FDB\u82B1\u623F","flower"):""}${e("rename","\u91CD\u547D\u540D","tune")}${e("copy","\u590D\u5236\u4F5C\u54C1","copy")}${e("backup","\u4E0B\u8F7D\u4F5C\u54C1\u5907\u4EFD","down")}${e("delete","\u5220\u9664\u4F5C\u54C1","trash")}`)}async function Ne(t,e){if(!e)return;let o=[e.id,e.revision];if(t==="exhibit"){g.close(),location.hash="room-"+e.id;return}if(t==="edit")return g.close(),rt("work-"+e.id);if(t==="rename"){X("\u91CD\u547D\u540D",'<form><input id="name" aria-label="\u4F5C\u54C1\u540D\u79F0" maxlength="48" required><button class="primary">\u5B8C\u6210</button></form>'),m("#name").value=e.title,m("#name").select(),m("form").onsubmit=a=>{a.preventDefault(),xt("confirm",e)};return}if(t==="delete")return X("\u5220\u9664\u4F5C\u54C1\uFF1F",`<p>\u5C06\u4ECE\u6B64\u6D4F\u89C8\u5668\u5220\u9664\u300C${Z(e)}\u300D\uFF0C\u65E0\u6CD5\u64A4\u9500\u3002\u81EA\u52A8\u8349\u7A3F\u5355\u72EC\u4FDD\u7559\u3002</p><button class="danger" data-op="remove">\u786E\u8BA4\u5220\u9664</button><button class="cancel" data-close>\u53D6\u6D88</button>`);if(t==="backup"){let a=await Qt(e.id),s=new Blob([a.project],{type:"application/json"});if(globalThis.FloraFoldExport)await globalThis.FloraFoldExport(s,"flower.json",a.title);else{let r=document.createElement("a");r.download=a.title.replace(/[^\w\u3400-\u9fff.-]/g,"_")+".flower.json",r.href=URL.createObjectURL(s),r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),1e4)}}if(t==="confirm"){if(!m("#name").value.trim())throw Error("\u8BF7\u8F93\u5165\u4F5C\u54C1\u540D\u79F0");await Yt(...o,m("#name").value)}t==="star"&&await Ut(...o),t==="copy"&&await Bt(...o),t==="remove"&&await Jt(...o),g.close(),t==="copy"&&Tt("\u5DF2\u521B\u5EFA\u526F\u672C"),await D()}async function xt(t,e){if(!ct){ct=!0;try{await Ne(t,e)}catch(o){g.open?m("dialog [role=alert]").textContent=o.message:Tt(o.message),await D()}finally{ct=!1}}}document.addEventListener("click",t=>{let e=t.target.closest("button");if(!e||ct)return;let o=e.dataset;if(!(w()&&_.handle(e))){if("new"in o&&Pe(),"close"in o&&g.close(),o.start&&(g.open&&g.close(),rt(o.start,!0,!1,e.id==="roomStudy")),o.turn&&be(+o.turn),o.shelf&&e.getAttribute("aria-pressed")!=="true"){let a=o.shelf==="new";ve(a);try{history.replaceState(null,"",a?"#new-vases":"#home")}catch{}}o.filter&&(U=o.filter==="star",At()),o.more&&We(L.find(a=>a.id===o.more)),o.star&&xt("star",L.find(a=>a.id===o.star)),o.op&&xt(o.op,Lt)}});window.addEventListener("hashchange",ge);window.addEventListener("storage",t=>{w()&&(t.key===st||t.key===null)&&!g.open&&D()});window.addEventListener("pageshow",t=>{t.persisted&&D()});document.addEventListener("visibilitychange",()=>{!document.hidden&&!g.open&&D()});ge();var Et=document.documentElement,W=document.querySelector("#theme"),jt=document.querySelector("#appearance");function Ct(t){let e=["light","dark"].includes(t)?t:"system";W.value=e,e==="system"?delete Et.dataset.theme:Et.dataset.theme=e,jt.querySelector("svg")?.remove(),jt.insertAdjacentHTML("beforeend",$(e)),jt.title="\u754C\u9762\u5916\u89C2 \xB7 "+W.selectedOptions[0].textContent}Ct(Et.dataset.theme);W.addEventListener("change",()=>{Ct(W.value);try{W.value==="system"?localStorage.removeItem("florafold.theme"):localStorage.setItem("florafold.theme",W.value)}catch{}});window.addEventListener("storage",t=>{(t.key==="florafold.theme"||t.key===null)&&Ct(t.newValue)});})();
+<dialog aria-labelledby="sheetTitle"></dialog></div>`;A(".license div").textContent=yt;(location.protocol==="https:"||location.hostname==="127.0.0.1"||location.hostname==="localhost")&&!globalThis.FloraFoldExport&&!globalThis.FloraFoldOffline&&A("footer").insertAdjacentHTML("afterbegin",'<a class="installation" href="./install.html">安装与离线使用 →</a>');var Se=A("main"),L=A("dialog"),re=lt,ke=0,V=[],Re=[],pt,Me=!1,se="",ao=0,Ze="",no,Pe=!1;function Be(e){clearTimeout(no),A("#status").textContent=e,no=setTimeout(()=>A("#status").textContent="",3200)}function ie(e,t){L.innerHTML=`<div class="section"><h2 id="sheetTitle">${e}</h2><button data-close aria-label="关闭">${H("cross")}</button></div>${t}<p role="alert"></p>`,L.open||L.showModal()}var so=(e,t,o)=>`<button class="option" data-start="${e}">${H(o)}<span>${t}</span>${we}</button>`;L.addEventListener("close",()=>{L.open||L.replaceChildren()});var ze=Pt({main:Se,sheet:L,modal:ie,toast:Be,icon:H,svg:J,cover:Je,escape:ft,nameOf:_}),le=to({main:Se,sheet:L,modal:ie,toast:Be,icon:H,svg:J,img:Ve,escape:ft,cover:Je});function xo(){ie("新建作品",`<div class="vessels">${[["blank","瓶插","vase"],["bouquet","手捧花","wrap"],["basket","花篮","basket"]].map(([e,t,o])=>`<button data-start="${e}">${H(o)}${t}</button>`).join("")}</div>${so("starter","三枝起手","flower")}${so("import","打开作品文件或配方","folder")}`)}function uo(){let e=re[ke],{title:t,key:o,kind:a,tone:n}=ge[e-1],s=A("#feature");s.style.backgroundColor=n,s.innerHTML=`<img src="${Ve(e)}" fetchpriority="high" alt="${t}"><div class="caption">
+ <span>本期精选　/　${z.includes(e)?t.split(" · ")[1]:a}</span><h1>${z.includes(e)?t.split(" · ")[0]:t}</h1>
+ <button data-start="${o}">用这束花创作 ${So}</button></div>
+ <div class="turn"><button data-turn="-1" aria-label="上一束">${we}</button><span>${ke+1} / ${re.length}</span><button data-turn="1" aria-label="下一束">${we}</button></div>`}function Je(e){return/^data:image\/(jpeg|webp|png);base64,[a-z0-9+/]+=*$/i.test(e.cover)?`<img src="${e.cover}" loading="lazy" alt="" style="background-color:${/^#[a-f0-9]{6}$/i.test(e.bg)?e.bg:"var(--surface)"}">`:H(e.hand?"wrap":mt(e)==="花篮"?"basket":"vase")}function ro(e,t){return`<button class="continue" data-start="${e.draft?"draft-":"work-"}${e.id}"><span class="tile">${Je(e)}</span><span><b>${t} · ${_(e)}</b><small>${e.draft?"自动草稿":"我的作品"} · ${lo(e.updated)}</small></span>${we}</button>`}var We="IntersectionObserver"in window?new IntersectionObserver((e,t)=>{for(let{isIntersecting:o,target:a}of e)o&&(a.src=Ve(Number(a.dataset.photo)),t.unobserve(a))},{rootMargin:"36px 0px"}):null;function fo(e){let t=e?z:ct,o=e?z:lt;re!==o&&(ke=0),re=o,uo();for(let n of Se.querySelectorAll("[data-shelf]"))n.setAttribute("aria-pressed",String(n.dataset.shelf==="new"===e));We?.disconnect();let a=A("#samples");a.innerHTML=t.map(n=>{let{title:s,key:i,kind:c,tone:h,stems:p}=ge[n-1],[g,d]=z.includes(n)?s.split(" · "):[s],f=d?`<b class="named">${g}<span>${p} 枝</span></b><small>${d}</small>`:`<b>${g}</b><small>${c} · ${p} 枝</small>`;return`<button class="sample" data-start="${i}"><span class="tile" style="background:${h}"><img data-photo="${n}" loading="lazy" decoding="async" alt=""></span>${f}</button>`}).join(""),e||a.insertAdjacentHTML("beforeend",`<button class="sample" data-start="starter"><span class="tile sketch">${H("flower")}</span><b>三枝起手</b><small>从简单搭配开始</small></button>`);for(let n of a.querySelectorAll("[data-photo]"))We?We.observe(n):n.src=Ve(Number(n.dataset.photo))}function To(){Se.innerHTML=`<section id="feature" aria-label="精选作品" aria-live="polite"></section><div id="recent"></div>
+ <div class="section"><h2>灵感花廊</h2><button class="link" data-start="blank">从空瓶开始 ${we}</button></div>
+ <div class="tabs sample-tabs" role="group" aria-label="筛选示例">
+ <button data-shelf="all" aria-controls="samples">全部 ${ct.length}</button>
+ <button data-shelf="new" aria-controls="samples">新瓶插 ${z.length}</button></div>
+ <section class="grid" id="samples" aria-label="瓶插与花束示例"></section>`,fo(location.hash==="#new-vases");let e,t=A("#feature");t.ontouchstart=o=>e=o.touches.length===1?o.touches[0]:null,t.ontouchend=o=>{if(!e)return;let a=o.changedTouches[0].clientX-e.clientX;Math.abs(a)>50&&Math.abs(o.changedTouches[0].clientY-e.clientY)<40&&mo(a>0?-1:1),e=null}}function mo(e){ke=(ke+e+re.length)%re.length,uo()}function Ao(){Se.innerHTML=`<div class="section intro"><h1>我的作品</h1><div class="album-actions"><a href="#album" class="link">成长相册</a><button class="link" data-start="import">${H("folder")}导入</button></div></div>
+ <p class="note">保存在此浏览器。清除数据前，请下载作品备份。</p>
+ <div id="filters"><div class="tabs"><button data-filter="all">全部</button><button data-filter="star">收藏</button></div>
+ <label class="search">${H("search")}<input type="search" placeholder="搜索作品" aria-label="搜索作品" maxlength="48"></label></div>
+ <div id="matches" aria-live="polite"></div><div id="drafts"></div>`,A(".search input").value=se,A(".search input").oninput=e=>{se=e.target.value,ht()}}function ht(){if(N())return le.display(V,Ze);if(A("#recent")){let t=[V[0],Re[0]].filter(Boolean).sort((o,a)=>a.updated-o.updated)[0];A("#recent").innerHTML=t?ro(t,"继续创作"):"";return}let e=V.filter(t=>(!Me||t.favorite)&&t.title.toLowerCase().includes(se.trim().toLowerCase()));for(let t of document.querySelectorAll("[data-filter]"))t.setAttribute("aria-pressed",String(t.dataset.filter==="star"===Me));A("#filters").hidden=!V.length,A("#matches").innerHTML=e.length?`<div class="grid">${e.map(t=>`<article><button data-start="work-${t.id}" class="sample"><span class="tile">${Je(t)}</span>
+ <b>${_(t)}</b><small>${mt(t)} · ${t.count} 枝</small></button>
+ <button data-star="${t.id}" aria-label="${t.favorite?"取消收藏":"收藏"} ${_(t)}" aria-pressed="${t.favorite}">${oo}</button>
+ <button data-more="${t.id}" aria-label="管理 ${_(t)}">${J("M4 12h.4m7.4 0h.4m7.4 0h.4")}</button></article>`).join("")}</div>`:`<div class="empty">${Me?oo:io}<h2>${Ze?"作品库暂不可用":V.length?se.trim()?"没有匹配的作品":"还没有收藏的作品":"保存第一束花"}</h2><p>${Ze||(V.length?se.trim()?"试试其他名称。":"轻点封面上的爱心，收藏喜欢的花束。":"在工作室轻点保存，就能在这里继续创作。")}</p>${V.length?"":co}</div>`,A("#drafts").innerHTML=Re.length&&!Me&&!se.trim()?`<h2>自动草稿</h2><p class="note">独立保留最近三份，可在工作室的「新建」中管理。</p>${Re.map(t=>ro(t,"恢复")).join("")}`:""}function jo(){let e=[];try{for(let t=0;t<localStorage.length;t++){let o=localStorage.key(t);if(!o?.startsWith(nt))continue;let a=o.slice(nt.length);if(/^[a-z0-9]+-[a-z0-9]+$/.test(a))try{let n=JSON.parse(localStorage.getItem(o));for(let s of[n.project,n.previous])try{let i=JSON.parse(s);if(i.format!=="FloraFold/1"||!Array.isArray(i.stems)||!Number.isSafeInteger(n.time))continue;e.push({id:a,draft:!0,updated:n.time,title:i.title,hand:i.hand,vessel:i.vessel});break}catch{}}catch{}}}catch{}return e.sort((t,o)=>o.updated-t.updated).slice(0,3)}async function ce(){let e=++ao;if(Z())return ze.refresh();let t=location.hash==="#works",o=[],a="";try{o=await(N()?le.load():ee(t?1/0:1))}catch{a="请检查浏览器的存储权限，或在工作室下载文件备份。"}e===ao&&(V=o.filter(n=>/^[a-f0-9]{32}$/.test(n.id)&&typeof n.title=="string"),Re=N()?[]:jo(),Ze=a,ht())}function po(){if(!N()&&!Z()&&!["","#home","#works","#new-vases"].includes(location.hash))return te(location.hash.slice(1),!0,!0);We?.disconnect();let e=location.hash==="#works";L.open&&L.close(),document.title=(Z()?"成长相册":e?"我的作品":N()?"我的花房":"花艺工作室")+" · FloraFold";for(let t of document.querySelectorAll("nav a"))t.hash===(Z()||e?"#works":N()?"#room":"#home")?t.setAttribute("aria-current","page"):t.removeAttribute("aria-current");pt=null,le.leave(),ze.leave(),Z()?ze.open():e?Ao():N()?le.open():To(),scrollTo(0,0),ce()}function Lo(e){pt=e;let t=(o,a,n)=>`<button class="option" data-op="${o}">${H(n)}<span>${a}</span></button>`;ie(_(e),`<p>${mt(e)} · ${e.count} 枝 · ${lo(e.updated)}</p>${t("edit","继续创作","pen")}${e.count?t("exhibit","摆进花房","flower"):""}${e.count||e.entries?t("album","成长相册","folder"):""}${t("rename","重命名","tune")}${t("copy","复制作品","copy")}${t("backup","下载作品备份","down")}${t("delete","删除作品","trash")}`)}async function Do(e,t){if(!t)return;let o=[t.id,t.revision];if(e==="album"){L.close(),location.hash="album-"+t.id;return}if(e==="exhibit"){L.close(),location.hash="room-"+t.id;return}if(e==="edit")return L.close(),te("work-"+t.id);if(e==="rename"){ie("重命名",'<form><input id="name" aria-label="作品名称" maxlength="48" required><button class="primary">完成</button></form>'),A("#name").value=t.title,A("#name").select(),A("form").onsubmit=a=>{a.preventDefault(),ut("confirm",t)};return}if(e==="delete")return ie("删除作品？",`<p>将从此浏览器删除「${_(t)}」和这束花的成长相册，无法撤销。自动草稿单独保留。</p><button class="danger" data-op="remove">确认删除</button><button class="cancel" data-close>取消</button>`);if(e==="backup"){let a=await jt(t.id),n=new Blob([a.project],{type:"application/json"});if(globalThis.FloraFoldExport)await globalThis.FloraFoldExport(n,"flower.json",a.title);else{let s=document.createElement("a");s.download=a.title.replace(/[^\w\u3400-\u9fff.-]/g,"_")+".flower.json",s.href=URL.createObjectURL(n),s.click(),setTimeout(()=>URL.revokeObjectURL(s.href),1e4)}}if(e==="confirm"){if(!A("#name").value.trim())throw Error("请输入作品名称");await Dt(...o,A("#name").value)}e==="star"&&await Ft(...o),e==="copy"&&await Lt(...o),e==="remove"&&await Et(...o),L.close(),e==="copy"&&Be("已创建副本"),await ce()}async function ut(e,t){if(!Pe){Pe=!0;try{await Do(e,t)}catch(o){L.open?A("dialog [role=alert]").textContent=o.message:Be(o.message),await ce()}finally{Pe=!1}}}document.addEventListener("click",e=>{let t=e.target.closest("button");if(!t||Pe)return;let o=t.dataset;if(!(Z()&&ze.handle(t))&&!(N()&&le.handle(t))){if("new"in o&&xo(),"close"in o&&L.close(),o.start&&(L.open&&L.close(),te(o.start,!0,!1,t.id==="roomStudy")),o.turn&&mo(+o.turn),o.shelf&&t.getAttribute("aria-pressed")!=="true"){let a=o.shelf==="new";fo(a);try{history.replaceState(null,"",a?"#new-vases":"#home")}catch{}}o.filter&&(Me=o.filter==="star",ht()),o.more&&Lo(V.find(a=>a.id===o.more)),o.star&&ut("star",V.find(a=>a.id===o.star)),o.op&&ut(o.op,pt)}});window.addEventListener("hashchange",po);window.addEventListener("storage",e=>{N()&&(e.key===Oe||e.key===null)&&le.refreshWindows(),N()&&(e.key===Ne||e.key===null)&&!L.open&&ce()});window.addEventListener("pageshow",e=>{e.persisted&&ce()});document.addEventListener("visibilitychange",()=>{!document.hidden&&!L.open&&ce()});po();var vt=document.documentElement,de=document.querySelector("#theme"),bt=document.querySelector("#appearance");function gt(e){let t=["light","dark"].includes(e)?e:"system";de.value=t,t==="system"?delete vt.dataset.theme:vt.dataset.theme=t,bt.querySelector("svg")?.remove(),bt.insertAdjacentHTML("beforeend",H(t)),bt.title="界面外观 · "+de.selectedOptions[0].textContent}gt(vt.dataset.theme);de.addEventListener("change",()=>{gt(de.value);try{de.value==="system"?localStorage.removeItem("florafold.theme"):localStorage.setItem("florafold.theme",de.value)}catch{}});window.addEventListener("storage",e=>{(e.key==="florafold.theme"||e.key===null)&&gt(e.newValue)});})();
 
 }
 </script></body></html>

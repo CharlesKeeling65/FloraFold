@@ -1,4 +1,5 @@
 import { getCards, listWorks } from './works.js'
+import { windowStudio } from './windows.js'
 import { gallery } from './gallery.js'
 import {
   roomPhotos,
@@ -107,6 +108,7 @@ export function createRoom({
   cover,
 }) {
   const $ = (s) => main.querySelector(s)
+  const windows = windowStudio({ main, svg, toast })
   let state,
     cards = [],
     selected = 0,
@@ -129,14 +131,18 @@ export function createRoom({
       <div class="room-heading"><h1>我的花房</h1>
       <div class="room-switch" role="group" aria-label="花房光线">${lamp.map(([key, title, path]) => `<button data-room-light="${key}" aria-label="${title}" title="${title}">${svg(path)}<span>${title}</span></button>`).join('')}</div></div>
       <div id="roomStage" data-light="day" role="group" aria-label="窗边三处陈列，点选一束花">
-        <div class="sunbeam"></div>${shade()}<div class="sill"></div><div class="grain"></div>
+        <div class="sunbeam"></div>${shade()}${windows.stage()}<div class="sill"></div><div class="grain"></div>
         <div id="pieces"></div>
+        ${windows.toggle()}
         <button id="roomExpand" aria-label="静静欣赏">${svg('M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5')}</button>
       </div>
+      ${windows.controls()}
       <div id="roomSelection" aria-live="polite"></div>
+      <a id="roomAlbum" class="album-row" href="#album"></a>
       <p id="roomProblem" role="status"></p>
       <div id="exercise"></div>
     </section>`
+    windows.refresh()
     study()
   }
   function study() {
@@ -156,6 +162,7 @@ export function createRoom({
       () => {
         if (isRoom()) {
           offset = 0
+          windows.render()
           study()
         }
       },
@@ -249,6 +256,19 @@ export function createRoom({
       : demo
         ? '示例 · ' + (w.title.split(' · ')[1] || w.kind)
         : '我的作品 · ' + w.count + ' 枝'
+    const mine = w && !demo
+    const album = $('#roomAlbum')
+    album.href = mine ? '#album-' + key : '#album'
+    album.innerHTML =
+      svg('M5 5a2 2 0 0 1 2-2h13v15H7a2 2 0 1 0 0 4h13M5 5v15M10 3v15M13 8h4') +
+      '<b>成长相册</b><span>' +
+      (mine
+        ? w.entries
+          ? Number(w.entries) + ' 次记录'
+          : '补记这束花'
+        : '回看我的创作') +
+      '</span>' +
+      svg('M9 5l7 7-7 7')
     $('#roomSelection').innerHTML =
       `<div class="chosen"><b id="roomName">${title}</b><small>${info}</small></div>
       ${w ? `<button id="roomEdit" data-start="${demo ? key : 'work-' + key}" class="primary">${demo ? '用这束创作' : '继续创作'}</button>` : ''}
@@ -362,6 +382,14 @@ export function createRoom({
   }
   const immersed = () => document.body.classList.contains('admire')
   document.addEventListener('keydown', (e) => {
+    if (
+      !immersed() &&
+      e.key === 'Escape' &&
+      !sheet.open &&
+      $('#roomChoices') &&
+      !$('#roomChoices').hidden
+    )
+      windows.handle($('#windowDone'))
     if (!immersed()) return
     if (e.key === 'Escape') expand(false)
     if (e.key === 'ArrowRight') step(1)
@@ -406,6 +434,7 @@ export function createRoom({
     else if (d.roomLight)
       commit({ ...state, light: d.roomLight }, selected, true)
     else if (immersed()) return true
+    else if (windows.handle(el)) return true
     else if (d.place) {
       select(+d.place)
       if (!state.slots[selected]) choose()
@@ -430,5 +459,5 @@ export function createRoom({
     } else return false
     return true
   }
-  return { display, open, leave, handle, load }
+  return { display, open, leave, handle, load, refreshWindows: windows.refresh }
 }

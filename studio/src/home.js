@@ -1,6 +1,8 @@
 import { icon } from '../../src/icons.js'
 import licenseText from '../../LICENSE'
+import { createAlbum, isAlbum } from './album.js'
 import { createRoom, isRoom } from './room-ui.js'
+import { sceneryKey } from './scenery.js'
 import { roomKey } from './room.js'
 import {
   listWorks,
@@ -86,6 +88,17 @@ const choice = (dest, label, ic) =>
   `<button class="option" data-start="${dest}">${icon(ic)}<span>${label}</span>${chevron}</button>`
 sheet.addEventListener('close', () => {
   if (!sheet.open) sheet.replaceChildren()
+})
+const album = createAlbum({
+  main,
+  sheet,
+  modal,
+  toast,
+  icon,
+  svg,
+  cover,
+  escape,
+  nameOf,
 })
 const room = createRoom({
   main,
@@ -211,7 +224,7 @@ function turn(d) {
   hero()
 }
 function collection() {
-  main.innerHTML = `<div class="section intro"><h1>我的作品</h1><button class="link" data-start="import">${icon('folder')}导入</button></div>
+  main.innerHTML = `<div class="section intro"><h1>我的作品</h1><div class="album-actions"><a href="#album" class="link">成长相册</a><button class="link" data-start="import">${icon('folder')}导入</button></div></div>
  <p class="note">保存在此浏览器。清除数据前，请下载作品备份。</p>
  <div id="filters"><div class="tabs"><button data-filter="all">全部</button><button data-filter="star">收藏</button></div>
  <label class="search">${icon('search')}<input type="search" placeholder="搜索作品" aria-label="搜索作品" maxlength="48"></label></div>
@@ -297,6 +310,7 @@ function draftList() {
 }
 async function refresh() {
   const token = ++epoch
+  if (isAlbum()) return album.refresh()
   const library = location.hash === '#works'
   let next = []
   let message = ''
@@ -316,6 +330,7 @@ async function refresh() {
 function route() {
   if (
     !isRoom() &&
+    !isAlbum() &&
     !['', '#home', '#works', '#new-vases'].includes(location.hash)
   )
     return go(location.hash.slice(1), true, true)
@@ -323,15 +338,25 @@ function route() {
   const lib = location.hash === '#works'
   if (sheet.open) sheet.close()
   document.title =
-    (lib ? '我的作品' : isRoom() ? '我的花房' : '花艺工作室') + ' · FloraFold'
+    (isAlbum()
+      ? '成长相册'
+      : lib
+        ? '我的作品'
+        : isRoom()
+          ? '我的花房'
+          : '花艺工作室') + ' · FloraFold'
   for (const link of document.querySelectorAll('nav a')) {
-    if (link.hash === (lib ? '#works' : isRoom() ? '#room' : '#home'))
+    if (
+      link.hash === (isAlbum() || lib ? '#works' : isRoom() ? '#room' : '#home')
+    )
       link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
   active = null
   room.leave()
-  if (lib) collection()
+  album.leave()
+  if (isAlbum()) album.open()
+  else if (lib) collection()
   else if (isRoom()) room.open()
   else landing()
   scrollTo(0, 0)
@@ -343,12 +368,17 @@ function manage(w) {
     `<button class="option" data-op="${key}">${icon(ic)}<span>${label}</span></button>`
   modal(
     nameOf(w),
-    `<p>${type(w)} · ${w.count} 枝 · ${stamp(w.updated)}</p>${op('edit', '继续创作', 'pen')}${w.count ? op('exhibit', '摆进花房', 'flower') : ''}${op('rename', '重命名', 'tune')}${op('copy', '复制作品', 'copy')}${op('backup', '下载作品备份', 'down')}${op('delete', '删除作品', 'trash')}`,
+    `<p>${type(w)} · ${w.count} 枝 · ${stamp(w.updated)}</p>${op('edit', '继续创作', 'pen')}${w.count ? op('exhibit', '摆进花房', 'flower') : ''}${w.count || w.entries ? op('album', '成长相册', 'folder') : ''}${op('rename', '重命名', 'tune')}${op('copy', '复制作品', 'copy')}${op('backup', '下载作品备份', 'down')}${op('delete', '删除作品', 'trash')}`,
   )
 }
 async function perform(cmd, w) {
   if (!w) return
   const args = [w.id, w.revision]
+  if (cmd === 'album') {
+    sheet.close()
+    location.hash = 'album-' + w.id
+    return
+  }
   if (cmd === 'exhibit') {
     sheet.close()
     location.hash = 'room-' + w.id
@@ -374,7 +404,7 @@ async function perform(cmd, w) {
   if (cmd === 'delete')
     return modal(
       '删除作品？',
-      `<p>将从此浏览器删除「${nameOf(w)}」，无法撤销。自动草稿单独保留。</p><button class="danger" data-op="remove">确认删除</button><button class="cancel" data-close>取消</button>`,
+      `<p>将从此浏览器删除「${nameOf(w)}」和这束花的成长相册，无法撤销。自动草稿单独保留。</p><button class="danger" data-op="remove">确认删除</button><button class="cancel" data-close>取消</button>`,
     )
   if (cmd === 'backup') {
     const record = await getWork(w.id)
@@ -418,6 +448,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button')
   if (!el || busy) return
   const d = el.dataset
+  if (isAlbum() && album.handle(el)) return
   if (isRoom() && room.handle(el)) return
   if ('new' in d) create()
   if ('close' in d) sheet.close()
@@ -447,6 +478,8 @@ document.addEventListener('click', (e) => {
 })
 window.addEventListener('hashchange', route)
 window.addEventListener('storage', (e) => {
+  if (isRoom() && (e.key === sceneryKey || e.key === null))
+    room.refreshWindows()
   if (isRoom() && (e.key === roomKey || e.key === null) && !sheet.open)
     refresh()
 })

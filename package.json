@@ -1,6 +1,6 @@
 {
   "name": "florafold",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -30,7 +30,9 @@
     "test:works": "node tools/works-check.cjs",
     "test:library": "node tools/library-flow.cjs",
     "test:offline": "node tools/offline-check.cjs",
-    "build:mobile": "npm run build && node mobile/package.mjs"
+    "build:mobile": "npm run build && node mobile/package.mjs",
+    "test:album": "node tools/album-check.cjs",
+    "test:seasons": "node tools/seasons-check.cjs"
   },
   "dependencies": {
     "three": "0.180.0"

@@ -64,7 +64,7 @@ for reopen in no yes; do
     tail -75 "$build/emulator.log" | grep -iE 'fatal|crash|failed|error' || true
     exit 1
   fi
-  if test "$reopen" = no; then scenes="window editor"; else scenes="reopened photo"; fi
+  if test "$reopen" = no; then scenes="window editor"; else scenes="reopened album photo"; fi
   for scene in $scenes; do
     adb pull "/sdcard/Android/data/io.github.charleskeeling65.florafold/files/android-$scene.png" dist/
     test -s "dist/android-$scene.png"

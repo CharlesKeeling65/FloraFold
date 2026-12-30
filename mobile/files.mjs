@@ -1,6 +1,6 @@
 import assets from '../studio/src/assets.js'
 import { gallery } from '../studio/src/gallery.js'
-import { roomPhotos } from '../studio/src/room.js'
+import { roomImages } from '../studio/src/room.js'
 import { plantFiles } from '../tools/plant-packs.mjs'
 import { readFile, lstat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -11,7 +11,7 @@ export const publicStudio = [
   'studio.html',
   'flowers.js',
   ...gallery.map(({ slot }) => 'gallery/' + slot + '.jpg'),
-  ...Object.values(roomPhotos).map((file) => 'gallery/' + file),
+  ...roomImages.map((file) => 'gallery/' + file),
   ...Object.keys(assets.parts).map((file) => 'stems/' + file),
   ...Array.from(plantFiles, (file) => 'botany/' + file),
 ].sort()

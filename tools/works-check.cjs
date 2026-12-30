@@ -75,6 +75,17 @@ async function check() {
       c.getContext('2d').fillRect(0, 0, 96, 96)
       return c.toDataURL('image/jpeg', 0.7)
     })
+    const reader = await tab()
+    await require('./album-storage.cjs')({
+      a: writeTab,
+      b: reader,
+      call,
+      err,
+      old,
+      fitted,
+      cover,
+    })
+    await reader.close()
     const oldest = await call(writeTab, 'saveWork', {
       project: old,
       cover,
@@ -203,7 +214,7 @@ async function check() {
     await a.evaluate(
       () =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open('flora.studio.works', 2)
+          const request = indexedDB.open('flora.studio.works', 3)
           request.onupgradeneeded = () =>
             request.result.createObjectStore('future')
           request.onsuccess = () => {

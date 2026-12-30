@@ -6,7 +6,7 @@ import {
 import { installFiles, installHead, buildInstall } from './mobile/web/build.mjs'
 import { newPlants } from './studio/src/plant-list.js'
 import { gallery } from './studio/src/gallery.js'
-import { roomPhotos } from './studio/src/room.js'
+import { roomImages } from './studio/src/room.js'
 import { splitPack } from './tools/flower-parts.mjs'
 import assets from './studio/src/assets.js'
 import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
@@ -28,7 +28,7 @@ const studioLicense =
   (await read('studio/vendor/fflate/LICENSE')) +
   '\n-->'
 const galleryFiles = new Set(gallery.map(({ slot }) => slot + '.jpg'))
-for (const name of Object.values(roomPhotos)) galleryFiles.add(name)
+for (const name of roomImages) galleryFiles.add(name)
 const allowed = new Set([
   ...installFiles,
   '.nojekyll',
@@ -83,6 +83,7 @@ async function compile(entry, extra = []) {
     format: 'iife',
     bundle: true,
     minify: true,
+    charset: entry==='studio/src/entry.js'?'utf8':'ascii',
     write: false,
     metafile: true,
     loader: { '.webp': 'dataurl', '': 'text' },
@@ -141,7 +142,7 @@ const app = await compile('studio/src/app.js', [await writePacks()])
 const offlineApp = await compile('studio/src/app.js')
 const css = (
   await Promise.all(
-    ['style', 'compass', 'shelf', 'drafts'].map((n) =>
+    ['style', 'compass', 'shelf', 'drafts','journal'].map((n) =>
       read('studio/src/' + n + '.css'),
     ),
   )
@@ -256,7 +257,7 @@ for (const { slot, photo: name } of gallery) {
   photos.push('data:image/jpeg;base64,' + bytes.toString('base64'))
 }
 const windowPhotos = {}
-for (const name of Object.values(roomPhotos)) {
+for (const name of roomImages) {
   const bytes = await readFile('media/' + name)
   if (bytes.toString('ascii', 8, 12) !== 'WEBP' || bytes.length > 300000)
     throw Error('Review room portrait ' + name)
@@ -264,13 +265,13 @@ for (const name of Object.values(roomPhotos)) {
   windowPhotos[name] = 'data:image/webp;base64,' + bytes.toString('base64')
 }
 const brand = shell.match(/<h1[^>]*>(<svg.*?<\/svg>)/)[1]
-const homeStyle = (await read('studio/src/home.css')) + '\n' + (await read('studio/src/room.css'))
+const homeStyle = (await read('studio/src/home.css')) + '\n' + (await read('studio/src/room.css')) + '\n' + (await read('studio/src/windows.css')) + '\n' + (await read('studio/src/journal.css')) + '\n' + (await read('studio/src/album.css'))
 const homeApp = (await compile('studio/src/entry.js')).replace(
   '/*brand*/',
   () => brand,
 )
 if (!homeApp.includes(brand) || Buffer.byteLength(homeApp) > 65000)
-  throw Error('Review landing page dependencies')
+  throw Error('Review landing page dependencies: '+Buffer.byteLength(homeApp))
 const home = (await read('studio/src/home.html'))
   .replace('/*homeStyle*/', () => homeStyle)
   .replace('/*homeApp*/', () => homeApp)
@@ -328,7 +329,7 @@ const offline = shell
     '/*startup*/',
     () => `
 globalThis.FloraFoldOffline=true
-if (['','#home','#works','#new-vases','#room'].includes(location.hash)||/^#room-[a-f0-9]{32}$/.test(location.hash)){
+if (['','#home','#works','#new-vases','#room'].includes(location.hash)||/^#(?:room|album)(?:-[a-f0-9]{32})?$/.test(location.hash)){
  document.querySelector('style').textContent=${JSON.stringify(homeStyle)}
  document.body.replaceChildren()
  globalThis.FloraFoldWindows=${JSON.stringify(windowPhotos)};

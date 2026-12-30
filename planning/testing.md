@@ -272,6 +272,14 @@ node tools/studio-check.cjs
 ### T63　安装版与离线重启
 
 1. 构建后执行 `npm run test:offline`，在独立浏览器中验证取消、缓存写入后读不回、短时断连、完整安装与错误更新回退。使用带稳定版 WebKit 的 Playwright 环境时，另跑 `npm run test:offline -- --webkit`。本地测试关闭页面所在的服务器，再验证离线启动、保存、重开、摄影与仅移除缓存。上线后再用 `node tools/offline-check.cjs --pages` 验证真实子路径。检查无个人数据上传。
-2. 运行 [Mobile packages](../.github/workflows/mobile.yml)。核对三个 iOS 档案与 Android APK 中的资源摘要一致。模拟器进入花房、切换黄昏、打开《荷风》、保存、摆入、终止并再开。Android 另在飞行模式下从陈列重新拍摄。区分测试包和签名 Release。
+2. 运行 [Mobile packages](../.github/workflows/mobile.yml)。核对三个 iOS 档案与 Android APK 中的资源摘要一致。模拟器进入花房、选择季节与室内、切换黄昏、打开《荷风》、保存、摆入、终止并再开。检查窗景和相册。Android 另在飞行模式下检查心情和重新拍摄。区分测试包和签名 Release。
 3. 在装有真实设备系统的手机上分别检查冷启动、全屏安全区、明暗图标、横竖切换、后台恢复、文件选择、分享、首次安装和保留作品升级。iOS 模拟器与 Chrome 触屏视口不能证明个人证书可安装或设备温度表现。
 4. 对照校验清单重验每个文件及 Android 证书指纹。若缺少签名、测试失败、清单不符或标签不属于主线，停止正式发布。
+
+<a id="t64"></a>
+### T64　四季陈列与两次创作
+
+1. `npm run build:mobile`、`npm test`、`npm run test:seasons`。覆盖 320、390、820、844、1320 宽度，四季、素墙、回到随季、四种室内、三种光照与刷新。检查房间不加载三维、无横向溢出、三个陈列物的图像源保持不变。
+2. `npm run test:album`。用《荷风》移除荷叶，保存，撤销后更新，摆进花房。回看两版、补记日期、修改心情、切换深色、另存第一版、摄影、删除一条记录。核对原作与副本枝数、隐私、项目和照片。单文件再测一次。
+3. `npm run test:works`。验证旧库无损升级、旧照片、并发写入和修订冲突、删除、日期校验、缩略图分页和三处配额耗尽回滚。`npm run test:offline` 需覆盖下载中断、回滚与清理资源后作品保留。
+4. 回归 `test:room`、`test:library`、`test:browser`、`test:mobile`、`test:recovery`。另列 iPhone 和 iPad 待实机核对的项目，观察软键盘遮挡、系统日期选择器、断网重启与多次回访的实际空间占用。模拟器和桌面触控模拟单列。

@@ -7,6 +7,7 @@ import { b1Design } from './b1-designs.js'
 import { a2Design } from './a2-designs.js'
 import { a1Design } from './a1-designs.js'
 import { go, draftPrefix } from './navigation.js'
+import { journalFields, bindJournal, readJournal } from './journal.js'
 import { saveWork, getWork } from './works.js'
 import { studyFor } from './room.js'
 import { instrument } from './instrument.js'
@@ -1176,7 +1177,12 @@ function storeDialog(where) {
     savedWork ? '保存修改' : '存到我的作品',
     '<div id="storePreview"><span>正在准备封面…</span></div>' +
       '<label for="storeName">作品名称</label><input id="storeName" maxlength="48" enterkeyhint="done">' +
-      '<small>仅保存在此浏览器。寄语和邮票不会写入作品。</small><p id="storeMessage" role="status"></p>' +
+      (p.stems.length
+        ? '<details id="storeMemory"><summary>日期与心情 · 选填</summary>' +
+          journalFields(!savedWork) +
+          '</details>'
+        : '') +
+      '<small class="save-privacy">仅保存在此浏览器。寄语和邮票不会写入作品。</small><p id="storeMessage" role="status"></p>' +
       btn(
         'write',
         savedWork ? '更新作品' : '保存作品',
@@ -1187,6 +1193,7 @@ function storeDialog(where) {
       btn('save', '下载作品备份', 'down', 'wide'),
   )
   $('#storeName').value = p.title
+  if (p.stems.length) bindJournal(modal)
   const dest = $('#storePreview')
   coverTask = coverImage()
     .catch(() => '')
@@ -1216,15 +1223,17 @@ async function storeCurrent(copy) {
     title = title.slice(0, 45).replace(/[\uD800-\uDBFF]$/, '') + ' 副本'
   writing = true
   name.disabled = true
-  const controls = all('#modal button')
+  const controls = all('#modal button, #modal .memory')
   controls.forEach((t) => (t.disabled = true))
   message.textContent = '正在保存…'
   try {
     flushDraft()
+    const journal = readJournal(modal, true)
     const project = serializeProject({ ...p, title })
     const cover = await coverTask
     const result = await saveWork({
       ...(copy ? {} : savedWork),
+      journal,
       project,
       cover,
     })
@@ -1249,6 +1258,7 @@ async function storeCurrent(copy) {
         (p.stems.length
           ? btn('exhibit', '摆进花房', 'flower', 'primary wide')
           : '') +
+        (result.entries ? btn('album', '查看成长相册', 'folder', 'wide') : '') +
         btn('close', '继续创作', '', 'wide') +
         btn('works', '查看我的作品', 'folder', 'wide'),
     )
@@ -1833,10 +1843,11 @@ function action(code) {
       )
       return
     }
+    case 'album':
     case 'exhibit':
       if (savedWork && !dirty) {
         modal.close()
-        go('room-' + savedWork.id, false)
+        go((a === 'album' ? 'album-' : 'room-') + savedWork.id, false)
       }
       return
     case 'home':

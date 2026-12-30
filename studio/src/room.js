@@ -1,3 +1,4 @@
+import { seasonalFiles } from './scenery.js'
 // Only keep references here. Saved projects and their images belong to IndexedDB.
 export const roomKey = 'flora.studio.room.1'
 export const roomPhotos = {
@@ -5,6 +6,7 @@ export const roomPhotos = {
   lotus: 'window-lotus.webp',
   'freckle-vase': 'window-freckle.webp',
 }
+export const roomImages = [...Object.values(roomPhotos), ...seasonalFiles]
 const samples = Object.keys(roomPhotos)
 const validSlot = (v) =>
   v === null ||

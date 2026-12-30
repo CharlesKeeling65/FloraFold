@@ -8,7 +8,9 @@ import sys
 version = json.loads(Path("package.json").read_text())["version"]
 expected = json.loads(Path("mobile/ios/Studio/files.json").read_text())
 assert version == expected["version"]
-assert len(expected["files"]) >= 258
+assert len(expected["files"]) >= 262
+for season in ("spring", "summer", "autumn", "winter"):
+    assert f"gallery/season-{season}.webp" in expected["files"]
 for file in Path("dist/mobile").glob("FloraFold-*"):
     if file.suffix not in {".ipa", ".apk", ".zip"}:
         continue

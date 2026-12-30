@@ -110,6 +110,10 @@ public final class Offline extends Instrumentation {
             click("nav a[href=\"#room\"]");
             check("document.querySelector('#roomSelection .chosen')");
             if (!reopen) {
+                click("#windowToggle");
+                click("button[data-season=autumn]");
+                click("button[data-interior=cedar]");
+                click("#windowDone");
                 click("[data-room-light=dusk]");
                 click("[data-place=\"1\"]");
                 photograph("window");
@@ -119,6 +123,8 @@ public final class Offline extends Instrumentation {
                 photograph("editor");
                 click("[data-act=store]");
                 check("document.querySelector('#storePreview img')");
+                click("#storeMemory summary");
+                click("[data-feeling=平静]");
                 click("[data-act=write]");
                 click("[data-act=exhibit]");
                 click("[data-spot=\"0\"]");
@@ -128,8 +134,13 @@ public final class Offline extends Instrumentation {
             click("[data-place=\"0\"]");
             check("document.querySelector('#roomEdit[data-start^=work-]')");
             if (reopen) {
+                check("document.querySelector('#roomStage[data-interior=cedar][data-season=autumn]')");
                 photograph("reopened");
-                click("#roomEdit[data-start^=work-]");
+                click("#roomAlbum");
+                check("document.querySelector('.memory-info .moodMark')?.textContent.includes('平静')");
+                check("document.querySelector('.history-list img')?.naturalWidth > 0");
+                photograph("album");
+                click(".album-title [data-start^=work-]");
                 check("document.querySelector('#lighting[data-state=ready]') && !document.querySelector('#boot')");
                 click("[data-act=export]");
                 check("document.querySelector('#modal img')?.naturalWidth > 500");

@@ -40,6 +40,12 @@ final class OfflineUITests: XCTestCase {
     }
 
     enter()
+    find("布置花房").tap()
+    for title in ["夏荷", "暖石拱廊", "完成"] {
+      let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+      XCTAssertTrue(item.waitForExistence(timeout: 15))
+      item.tap()
+    }
     find("黄昏").tap()
     find("中间").tap()
     photograph("Window")
@@ -62,6 +68,13 @@ final class OfflineUITests: XCTestCase {
     app.launch()
     enter()
     _ = find("继续创作", button: true)
+    _ = find("夏荷 · 暖石拱廊")
     photograph("Reopened")
+    let album = app.links.matching(NSPredicate(format: "label CONTAINS %@", "成长相册")).firstMatch
+    XCTAssertTrue(album.waitForExistence(timeout: 20))
+    album.tap()
+    _ = find("补记心情", button: true)
+    _ = find("从这一版继续", button: true)
+    photograph("Album")
   }
 }

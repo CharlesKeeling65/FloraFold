@@ -1,0 +1,141 @@
+.memory {
+  margin: 10px 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  min-width: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.memory label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.memory #memoryDay,
+.memory #memoryNote {
+  box-sizing: border-box;
+  display: block;
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--rule, var(--line));
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  resize: vertical;
+  margin: 0;
+  min-width: 0;
+}
+.memory #memoryDay {
+  width: min(67%, 178px);
+  line-height: 1.25;
+}
+.memory #memoryNote {
+  width: 100%;
+  line-height: 1.6;
+  max-height: 28dvh;
+}
+#memoryNote::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+.memory small,
+dialog .memory small {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.memory .feelings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.memory [data-feeling] {
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 14px;
+  min-height: 44px;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  border: 0;
+  box-shadow: none;
+  padding: 0 4px;
+  border-radius: 13px;
+  margin: 0;
+}
+.memory [data-feeling][aria-pressed='true'] {
+  box-shadow: 0 0 0 1.5px var(--blue, var(--accent)) inset;
+  color: var(--blue, var(--accent));
+  font-weight: 600;
+}
+.moodMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.moodMark::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+#storeMemory summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 44px;
+  color: var(--blue, var(--accent));
+}
+#storeMemory summary::-webkit-details-marker {
+  display: none;
+}
+#storeMemory summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(-45deg);
+}
+#storeMemory[open] summary::after {
+  transform: translateY(-2px) rotate(45deg);
+}
+#modal #storeMemory[open] + small.save-privacy {
+  display: none;
+}
+#storeMemory {
+  margin: 0 0 5px;
+}
+#storeMemory .memory {
+  margin-top: 3px;
+}
+#modal:has(#storeMemory[open]) #storePreview img {
+  height: min(18dvh, 135px);
+}
+#modal:has(#storeMemory) #storeMessage:empty {
+  display: none;
+}
+#modal:has(#storeMemory) small {
+  display: block;
+  line-height: 1.55;
+  color: var(--muted);
+}
+@media (max-height: 700px) {
+  #modal:has(#storeMemory[open]) #storePreview {
+    display: none;
+  }
+}
