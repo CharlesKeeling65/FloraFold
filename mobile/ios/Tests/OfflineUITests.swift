@@ -156,7 +156,7 @@ final class OfflineUITests: XCTestCase {
     reveal(reopen)
     reopen.tap()
     let workTitle = String(placed.dropFirst("左侧，".count))
-    _ = find("修改作品名称，" + workTitle, timeout: 45, button: true)
+    _ = find("修改作品名称，" + workTitle, timeout: 45)
     let store = app.buttons.matching(saveNames).firstMatch
     XCTAssertTrue(store.waitForExistence(timeout: 45))
     reveal(store)
