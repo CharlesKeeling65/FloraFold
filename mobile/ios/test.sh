@@ -34,7 +34,7 @@ xcodebuild -project "$out/FloraFold/FloraFold.xcodeproj" -scheme FloraFold \
   -derivedDataPath "$out/DerivedData" -resultBundlePath "$out/Tests.xcresult" \
   -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO -test-timeouts-enabled YES \
-  -maximum-test-execution-time-allowance 240 \
+  -maximum-test-execution-time-allowance 360 \
   -only-testing:FloraFoldUITests/OfflineUITests/testWindowsill test
 # A filter accidentally selecting zero tests must not satisfy the release gate.
 xcrun xcresulttool get test-results summary --path "$out/Tests.xcresult" |

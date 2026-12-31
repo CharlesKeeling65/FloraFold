@@ -100,7 +100,7 @@ final class OfflineUITests: XCTestCase {
     let left = slots.matching(NSPredicate(format: "label BEGINSWITH %@", "左侧，")).firstMatch
     XCTAssertTrue(left.waitForExistence(timeout: 15))
     let placed = left.label
-    XCTAssertFalse(placed.contains("空位"))
+    XCTAssertTrue(placed.hasPrefix("左侧，荷风"), "The left slot must hold the saved lotus")
     app.terminate()
     launchInPortrait()
     enter()
@@ -148,5 +148,21 @@ final class OfflineUITests: XCTestCase {
     back.tap()
     _ = find("从文件恢复", button: true)
     _ = find("导出整库备份", button: true)
+    find("关闭", button: true).tap()
+
+    // Re-enter the same work from its album. The update action belongs to
+    // saved works only. Do not tap it or create a second history entry.
+    let reopen = find("继续创作", button: true)
+    reveal(reopen)
+    reopen.tap()
+    let workTitle = String(placed.dropFirst("左侧，".count))
+    _ = find("修改作品名称，" + workTitle, timeout: 45, button: true)
+    let store = app.buttons.matching(saveNames).firstMatch
+    XCTAssertTrue(store.waitForExistence(timeout: 45))
+    reveal(store)
+    store.tap()
+    _ = find("更新作品", button: true)
+    _ = find("另存副本", button: true)
+    photograph("RestoredEditor")
   }
 }
