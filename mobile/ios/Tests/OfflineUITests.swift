@@ -94,11 +94,31 @@ final class OfflineUITests: XCTestCase {
     find("摆进花房", timeout: 45, button: true).tap()
     find("左侧", button: true).tap()
     _ = find("继续创作", button: true)
+    // Record the work shown in the left slot, independently of its pressed
+    // button / switch accessibility role. Never repopulate it after relaunch.
+    let slots = app.descendants(matching: .any)
+    let left = slots.matching(NSPredicate(format: "label BEGINSWITH %@", "左侧，")).firstMatch
+    XCTAssertTrue(left.waitForExistence(timeout: 15))
+    let placed = left.label
+    XCTAssertFalse(placed.contains("空位"))
     app.terminate()
     launchInPortrait()
     enter()
-    _ = find("继续创作", button: true)
     _ = find("夏荷 · 暖石拱廊")
+    let restored = slots.matching(NSPredicate(format: "label == %@", placed)).firstMatch
+    XCTAssertTrue(restored.waitForExistence(timeout: 25), "The saved left slot changed")
+    // A cold WebKit scene can expose the restored flowers without the
+    // selection toolbar. Use the real slot once to request it. A missing
+    // work, an example instead of an editable work, or a missing album fails.
+    let resume = app.buttons.matching(NSPredicate(format: "label == %@", "继续创作")).firstMatch
+    if !resume.waitForExistence(timeout: 6) {
+      photograph("RestoredBeforeSelection")
+      print("Reselecting the restored left display to show its actions")
+      reveal(restored)
+      restored.tap()
+    }
+    let edit = find("继续创作", button: true)
+    reveal(edit)
     photograph("Reopened")
     let album = app.links.matching(NSPredicate(format: "label CONTAINS %@", "成长相册")).firstMatch
     XCTAssertTrue(album.waitForExistence(timeout: 20))
