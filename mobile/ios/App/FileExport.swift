@@ -22,6 +22,7 @@ actor FileExport {
   private var current: Transfer?
   private var shared: URL?
   private let limits = [
+    "florafold": 134_217_728,
     "flower.json": 200_000, "png": 16_777_216, "html": 16_777_216,
     "mp4": 67_108_864, "webm": 67_108_864,
   ]
@@ -85,6 +86,9 @@ actor FileExport {
       case "html": valid = head.starts(with: Data("<!doctype html>".utf8))
       case "mp4": valid = head.dropFirst(4).starts(with: Data("ftyp".utf8))
       case "webm": valid = head.starts(with: [0x1a, 0x45, 0xdf, 0xa3])
+      case "florafold":
+        let prefix = Data("FloraFoldLibrary/1\n".utf8)
+        valid = head.count == 48 && head.starts(with: prefix) && head[prefix.count] <= 1
       case "flower.json":
         let obj =
           try JSONSerialization.jsonObject(with: Data(contentsOf: active.url)) as? [String: Any]

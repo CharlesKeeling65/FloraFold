@@ -27,7 +27,7 @@ const files = new Map()
 function add(name) {
   files.set(name, readFileSync(new URL(name, folder)))
 }
-for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js'])
+for (const page of ['index.html', 'studio.html', 'classic.html', 'flowers.js', 'transfer.js'])
   add(page)
 for (const { slot: i } of gallery) add('gallery/' + i + '.jpg')
 for (const name of roomImages) add('gallery/' + name)

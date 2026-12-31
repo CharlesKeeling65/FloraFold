@@ -1,7 +1,7 @@
 {
-  "version": "0.11.0",
-  "id": "7f6d7266dda140196bee",
-  "bytes": 46163680,
+  "version": "0.12.0",
+  "id": "a2c69eeb35bed4c68f5b",
+  "bytes": 46232284,
   "files": {
     "botany/B100.webp": "a9774128723aec93f221714557159649a7f9da0023ed6417ad37dea66c9ae7f5",
     "botany/B101.webp": "843ac88b00732dc23ce4828147705fee6c5a89d696418caf006c227930510afb",
@@ -215,7 +215,7 @@
     "gallery/window-coral.webp": "a975f48e7a9b5d956883596c568b182b7f7ce391830924296f6f0a7d1b265bfa",
     "gallery/window-freckle.webp": "139a548608c76407496badee95e432f12ccba3e4a49523cce0a93d71f87d541b",
     "gallery/window-lotus.webp": "6ae66d71cdf8166daab8fe75122560ce0db286b464843259e0e0722302b32635",
-    "index.html": "003b894784ee3735da9cdf0dd6578715bbce22f2ac3f903a47f97e93caf61b42",
+    "index.html": "fb7be2e9399583ac16aed027f771991b27bee8bdf4415c3b3600e2b6e311846d",
     "stems/0-6.js": "429c18c4bf34f1eea7e0c0c29b8967fe6c0468c1026a07e4356a5692d6db23a7",
     "stems/0-7.js": "45b1a90da8054eaf8f65c57546424c1d3ccf1554514b0b4766e4429943408b84",
     "stems/0-8.js": "4b74e8dfb87f73e1ea7d7dd2849ff51ba0d162805657c401993e814f1fe9ad10",
@@ -264,9 +264,10 @@
     "stems/5-7.js": "1f591519e6d5b00563c9d3bb6f3976862cb83eb9060a63045fffa2afb19a15e7",
     "stems/5-8.js": "558f8e3973869aeeec51af320bb94eb37607c03c3290dab7f874f8765158182a",
     "stems/5-9.js": "600c873701ce78611d20ddf3390262e2a9233008d41205cde7c028dfc9ee2988",
-    "studio.html": "5b1f337da6c6995c704d416fc2402d21551a00b84cab496c3e6343c4d2bf5a12",
+    "studio.html": "ba073ea2e3f83e3e463963259e7e6565d42fae1c5cfde6b9478c2eef63327c5b",
+    "transfer.js": "f25d76d5d87dc6d2294bad8ef78f28d63322ff1078203f4a76f90ae542e0617e",
     "classic.html": "3da3fba378922492dcdbcf5c36d3cd387b67af7618e16fd4cc63a368e2ba394f",
-    "install.html": "306c5f313a51e473a63a2081ec83f7e67c74a9629e3f289f933d0234de860bdb",
+    "install.html": "244f8ca45d0452cb2be90977c17cd815025d03b295d12b6df51d8899f4f675ad",
     "studio.webmanifest": "2fe98b4b8e4e947f94484240deadb29abd1aaa50cd2d849bde59bbce4202098d",
     "icon-192.png": "79ef677924952ad3974a29cc36b326fcd0f55c127a6b53ebf18b42b11a1887a2",
     "icon-512.png": "c923a4d2bada99d7605e504b85e3fac719e89f03fbcd0e3753ab0fe56101d249"

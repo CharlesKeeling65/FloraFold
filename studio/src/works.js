@@ -3,6 +3,8 @@
 const albumStores = ['moments', 'portraits', 'versions']
 const database = 'flora.studio.works'
 const messages = {
+  incomplete: '作品与相册记录不一致，操作已停止。请保留原始数据。',
+  large: '当前作品库超出 128 MiB 或记录上限，未改动任何作品。',
   unavailable: '本机作品库暂不可用，请下载工程备份',
   quota: '本机空间不足，请下载工程备份后再试',
   conflict: '作品已在别处更新，请重新打开或另存副本',
@@ -10,7 +12,7 @@ const messages = {
   invalid: '作品数据不完整，未能保存',
   newer: '作品库已由新版工作室更新，请先更新离线资源再修改。',
 }
-function problem(code) {
+export function problem(code) {
   return Object.assign(new Error(messages[code]), { code })
 }
 function failure(error) {
@@ -48,7 +50,7 @@ function fields(value, names, nested = []) {
       )
   }
 }
-function parseProject(text) {
+export function parseProject(text) {
   requireValue(typeof text === 'string' && text.length <= 200000)
   let p
   try {
@@ -109,7 +111,7 @@ function copyTitle(title) {
     .replace(/[\uD800-\uDBFF]$/, '')
   return base.trimEnd() + suffix
 }
-function checkCover(cover) {
+export function checkCover(cover) {
   requireValue(
     typeof cover === 'string' &&
       cover.length <= 500000 &&
@@ -120,7 +122,13 @@ function checkCover(cover) {
   )
 }
 
-const schema = 2
+export function newWorkId() {
+  return [...crypto.getRandomValues(new Uint32Array(4))]
+    .map((n) => n.toString(16).padStart(8, '0'))
+    .join('')
+}
+
+const schema = 3
 function connect(version = schema) {
   return new Promise((resolve, reject) => {
     const request = version
@@ -153,7 +161,9 @@ function connect(version = schema) {
       }
       // Upgrade without touching a single v1 work. The album can read dates,
       // thumbnails and full 3D documents independently, using [work,sequence].
-      for (const name of albumStores) db.createObjectStore(name)
+      if (event.oldVersion < 2)
+        for (const name of albumStores) db.createObjectStore(name)
+      if (event.oldVersion < 3) db.createObjectStore('settings')
     }
     request.onsuccess = () => {
       clearTimeout(timer)
@@ -168,16 +178,22 @@ function connect(version = schema) {
 // No async gaps between requests. Safari may close an idle transaction. Only
 // resolve after commit, including for writes that appear successful but hit
 // the quota when the browser flushes the transaction.
-async function transact(mode, run, includeAlbum = mode === 'readwrite') {
+export async function transact(
+  mode,
+  run,
+  includeAlbum = mode === 'readwrite',
+  exact = false,
+) {
   let db
   try {
     db = await connect()
     // Never let an older pinned app replace fields or delete only part of
     // a work after a later version has upgraded the database.
-    if (db.version > schema && mode === 'readwrite') throw problem('newer')
+    if (db.version > schema && (mode === 'readwrite' || exact))
+      throw problem('newer')
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(
-        ['cards', 'projects', ...(includeAlbum ? albumStores : [])],
+        ['cards', 'projects', 'settings', ...(includeAlbum ? albumStores : [])],
         mode,
       )
       let value, cause
@@ -197,7 +213,20 @@ async function transact(mode, run, includeAlbum = mode === 'readwrite') {
       function read(req, next) {
         req.onsuccess = () => advance(next, req.result)
       }
+      // Even an edit of a single mood changes this token. Restore checks the
+      // token from the preview before any write, inside the same transaction.
+      const settings = tx.objectStore('settings')
+      const generation = exact ? settings.get('generation') : null
+      if (mode === 'readwrite') settings.put(newWorkId(), 'generation')
       advance(run, {
+        settings,
+        checkGeneration(expected, next) {
+          read(generation, (value) => {
+            if (value !== expected) throw problem('conflict')
+            next()
+          })
+        },
+        generation,
         cards: tx.objectStore('cards'),
         projects: tx.objectStore('projects'),
         ...(includeAlbum
@@ -283,13 +312,10 @@ function write(
   const entry = journal
     ? cleanJournal(journal)
     : { day: localDay(new Date(at)), mood: '', note: '' }
-  const id =
-    old?.id ??
-    [...crypto.getRandomValues(new Uint32Array(4))]
-      .map((n) => n.toString(16).padStart(8, '0'))
-      .join('')
+  const id = old?.id ?? newWorkId()
   const card = {
     id,
+    ...(old?.sourceId ? { sourceId: old.sourceId } : {}),
     revision: (old?.revision ?? 0) + 1,
     updated: at,
     createdDay: old ? (old.createdDay ?? '') : entry.day,
@@ -402,15 +428,17 @@ export function localDay(d = new Date()) {
     String(d.getDate()).padStart(2, '0'),
   ].join('-')
 }
-export function validDay(value) {
+export function calendarDay(value) {
   if (
     typeof value !== 'string' ||
     !/^\d{4}-\d\d-\d\d$/.test(value) ||
-    value > localDay() ||
     value < '0001-01-01'
   )
     return false
   return localDay(new Date(value + 'T12:00:00')) === value
+}
+export function validDay(value) {
+  return calendarDay(value) && value <= localDay()
 }
 function cleanJournal({ day, mood = '', note = '' }) {
   requireValue(
@@ -421,7 +449,7 @@ function cleanJournal({ day, mood = '', note = '' }) {
   requireValue(typeof note === 'string' && note.length <= 160)
   return { day, mood, note: note.trim() }
 }
-function albumRange(id) {
+export function albumRange(id) {
   requireValue(typeof id === 'string' && /^[a-f0-9]{32}$/.test(id))
   return IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER])
 }

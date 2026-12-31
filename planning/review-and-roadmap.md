@@ -2,7 +2,11 @@
 
 ## 当前重点 · 个人工作室和花房
 
-**0.11.0 四季花房与成长相册**　观察第一次保存后能否找到成长相册，隔天能否从早期构图继续并保留原作。先验证换景、回看与记录的价值。相册跨设备迁移、导出范围和长时间使用后的空间管理留待评审。见 [D51](product.md#d51)、[FR57](requirements.md#fr57)、[T64](testing.md#t64)。
+**0.12.0 整库迁移**　[Web 工作室](https://charleskeeling65.github.io/FloraFold/?v=0120#works)、[Android](https://github.com/CharlesKeeling65/FloraFold/releases/tag/v0.12.0) 与 [iPhone、iPad](https://github.com/CharlesKeeling65/FloraFold/releases/tag/ios-v0.12.0) 共用整库文件。需要在实体设备上核对原位升级、文件保存、重复导入和恢复后的长时间使用。Mac 自签和真机测试由维护者完成。见 [D52](product.md#d52)、[FR58](requirements.md#fr58)、[T65](testing.md#t65)。
+
+**下一阶段 · 作品库空间管理**　作品和相册越积越多时，先让用户看清备份体积、找出占用较多的作品，再由本人决定是否整理。优先支持备份前核对和保留创作记录，不自动清理旧构图或降低花材与成片质量。继续离线使用，暂缓账号同步。
+
+**0.11.0 四季花房与成长相册**　观察第一次保存后能否找到成长相册，隔天能否从早期构图继续并保留原作。先验证换景、回看与记录的价值。本版已发布，换设备及长期使用的空间管理在下一阶段验证。见 [D51](product.md#d51)、[FR57](requirements.md#fr57)、[T64](testing.md#t64)。
 
 **0.10.1 离线体验**　先在 iPhone 主屏幕和 Android 试用断网回访。留意安装能否独立完成、作品是否找得到、重进和拍照是否稳定。保留 iPad 适配与 iOS 原生自签工程。应用商店分发、开发者账号和 TestFlight 待单独安排。
 

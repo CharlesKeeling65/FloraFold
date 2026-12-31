@@ -11,7 +11,9 @@
 
 ## 必须保持的体验
 
-- 四季花房与成长相册遵循 [D51](planning/product.md#d51)、[FR57](planning/requirements.md#fr57)、[T64](planning/testing.md#t64)。工作室继续使用同一套花材和摄影。保留旧库数据，历史构图只另存副本，日记不进入备份、花信、网络或公开样例。
+- 四季花房与成长相册遵循 [D51](planning/product.md#d51)、[FR57](planning/requirements.md#fr57)、[T64](planning/testing.md#t64)。工作室继续使用同一套花材和摄影。保留旧库数据，历史构图只另存副本，日记不进入单件工程、花信、网络或公开样例。
+
+- 整库迁移按 [D52](planning/product.md#d52)、[FR58](planning/requirements.md#fr58) 和 [T65](planning/testing.md#t65)。只有用户主动导出的 `.florafold` 整库文件才包含日记与历史快照。默认加密，缺少加密能力时必须明确说明风险并由用户选择。先预览再提交，发生冲突时默认共存。备份、密码、测试库和故障复现文件不得进入 Git 或发行包。
 
 - 当前方向见 [D49](planning/product.md#d49)。优先个人三维工作室与花房之间的创作、欣赏和继续编辑。保留花信作为分享入口，商业化待验证。改动作品、首页、花房或封面时按 [T62](planning/testing.md#t62) 检查旧作品、摄影与移动端回访流程。
 

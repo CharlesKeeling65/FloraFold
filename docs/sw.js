@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (url.searchParams.has('offline-file')) return
   const path = (url.origin + url.pathname).slice(root.length) || 'index.html'
   if (
-    !/^(?:(?:index|studio|classic|install)\.html|flowers\.js|studio\.webmanifest|icon-(?:192|512)\.png|(?:stems|gallery|botany)\/[\w-]+\.(?:js|jpg|webp|png))$/.test(
+    !/^(?:(?:index|studio|classic|install)\.html|(?:flowers|transfer)\.js|studio\.webmanifest|icon-(?:192|512)\.png|(?:stems|gallery|botany)\/[\w-]+\.(?:js|jpg|webp|png))$/.test(
       path,
     )
   )

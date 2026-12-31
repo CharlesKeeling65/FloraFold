@@ -214,7 +214,7 @@ async function check() {
     await a.evaluate(
       () =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open('flora.studio.works', 3)
+          const request = indexedDB.open('flora.studio.works', 4)
           request.onupgradeneeded = () =>
             request.result.createObjectStore('future')
           request.onsuccess = () => {

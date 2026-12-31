@@ -10,6 +10,7 @@ const files = new Map(
     'studio.html',
     'classic.html',
     'flowers.js',
+    'transfer.js',
     ...installFiles,
   ].map((name) => ['/' + name, readFileSync('docs/' + name)]),
 )

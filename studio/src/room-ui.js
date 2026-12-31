@@ -1,10 +1,10 @@
 import { getCards, listWorks } from './works.js'
+import { loadLayout, rememberLayout } from './layout-store.js'
 import { windowStudio } from './windows.js'
 import { gallery } from './gallery.js'
 import {
   roomPhotos,
   readRoom,
-  writeRoom,
   placeInRoom,
   resolveRoom,
   dailyStudy,
@@ -177,13 +177,18 @@ export function createRoom({
     state = null
     cards = []
   }
-  function load() {
-    return getCards([...readRoom().slots, pending])
+  let loaded
+  async function load() {
+    const prefs = await loadLayout()
+    const rows = await getCards([...prefs.room.slots, pending])
+    loaded = prefs
+    return rows
   }
   function display(works, warning) {
     cards = works.filter((w) => w.count > 0)
     error = warning
-    state = resolveRoom(readRoom(), cards)
+    state = resolveRoom(warning || !loaded ? readRoom() : loaded.room, cards)
+    windows.refresh(!warning && loaded ? loaded.windows : undefined)
     if (focusId && state.slots.includes(focusId))
       selected = state.slots.indexOf(focusId)
     else
@@ -278,11 +283,12 @@ export function createRoom({
   function commit(next, index, lightOnly = false) {
     // Never replace a stored layout using the empty result of a failed read.
     if (!error) {
-      try {
-        writeRoom(next)
-      } catch (e) {
-        error = e.message
-      }
+      rememberLayout({ room: next }).catch((e) => {
+        if (isRoom() && state === next) {
+          error = e.message
+          $('#roomProblem').textContent = '本次仅预览。' + error
+        }
+      })
     }
     if (error) $('#roomProblem').textContent = '本次仅预览。' + error
     state = next
@@ -459,5 +465,5 @@ export function createRoom({
     } else return false
     return true
   }
-  return { display, open, leave, handle, load, refreshWindows: windows.refresh }
+  return { display, open, leave, handle, load }
 }

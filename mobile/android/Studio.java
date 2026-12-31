@@ -197,6 +197,7 @@ public final class Studio extends Activity {
         private String mimeFor(String ext) {
             switch (ext) {
                 case "flower.json": return "application/json";
+                case "florafold": return "application/octet-stream";
                 case "html": return "text/html";
                 case "png": return "image/png";
                 case "mp4": return "video/mp4";
@@ -240,7 +241,8 @@ public final class Studio extends Activity {
                         type = mimeFor(ext);
                         expected = msg.getInt("bytes");
                         if (type == null || !title.matches("[a-zA-Z0-9_\u3400-\u9fff-]{1,48}") ||
-                            expected <= 0 || expected > (type.startsWith("video") ? 67108864 :
+                            expected <= 0 || expected > (ext.equals("florafold") ? 134217728 :
+                            type.startsWith("video") ? 67108864 :
                             type.equals("application/json") ? 200000 : 16777216)) return false;
                         count = 0;
                         title += "." + ext;
@@ -260,6 +262,15 @@ public final class Studio extends Activity {
                         if (stream == null || count != expected) throw new IOException();
                         stream.close();
                         stream = null;
+                        if (type.equals("application/octet-stream")) {
+                            try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(working))) {
+                                byte[] prefix = "FloraFoldLibrary/1\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+                                byte[] actual = new byte[prefix.length];
+                                in.readFully(actual);
+                                if (!java.util.Arrays.equals(actual, prefix) || in.readUnsignedByte() > 1 ||
+                                        working.length() < 48) throw new IOException();
+                            }
+                        }
                         ready = working;
                         working = null;
                         runOnUiThread(this::choose);

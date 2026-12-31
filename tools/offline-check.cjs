@@ -236,6 +236,45 @@ async function run() {
     if (useWebKit) await launchOffline()
     else await page.reload()
     await saved()
+    if (catalog.files['transfer.js']) {
+      await tap('nav a[href="#works"]')
+      await tap('[data-transfer]')
+      await tap('[data-move=send]')
+      const password = '断网试用 · 荷叶与花'
+      for (const id of ['newPassword', 'repeatPassword'])
+        await page.fill('#' + id, password)
+      await tap('[data-move=create]')
+      await page.waitForSelector('#saveLibrary')
+      // Feed the produced Blob back through the standard file input, still
+      // with no network or local server. Never transfer the password by URL.
+      await page.evaluate(async () => {
+        const link = document.querySelector('#saveLibrary')
+        const file = new File(
+          [await (await fetch(link.href)).blob()],
+          link.download,
+        )
+        const data = new DataTransfer()
+        data.items.add(file)
+        globalThis.testFiles = data.files
+      })
+      await tap('[data-move=done]')
+      await page.waitForSelector('[data-move=load]')
+      await page.evaluate(() => {
+        const input = document.querySelector('#libraryFile')
+        input.files = globalThis.testFiles
+        delete globalThis.testFiles
+        input.dispatchEvent(new Event('change'))
+      })
+      await page.fill('#unlock', password)
+      await tap('[data-move=open]')
+      await tap('[data-move=noop]')
+      await tap('nav a[href="#room"]')
+      await tap('[data-place="2"]')
+      await saved()
+      console.log(
+        'PASS offline encrypted library export, reopen and deduplicate',
+      )
+    }
     await tap('#roomEdit')
     await ready()
     await act('export')

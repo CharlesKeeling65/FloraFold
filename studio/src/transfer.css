@@ -1,0 +1,341 @@
+dialog.moving {
+  width: min(452px, 100% - 28px);
+  max-height: min(90dvh, 860px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.moving #sheetTitle:focus {
+  outline: none;
+}
+.moving .section {
+  margin-bottom: 14px;
+}
+.moving [role='alert']:empty {
+  display: none;
+}
+.moving button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.migration h3 {
+  font-size: 19px;
+  font-weight: 600;
+  margin: 16px 0 12px;
+  letter-spacing: -0.03em;
+}
+.migration .link,
+.migration .primary,
+.migration .move-danger {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.migration .link + .link {
+  margin-top: 0;
+}
+.migration p:not(:empty) {
+  margin: 14px 0;
+  line-height: 1.58;
+  font-size: 14px;
+}
+.migration p.transfer-tip {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+.migration small {
+  font-size: 13px;
+  line-height: 1.6;
+  display: block;
+}
+.migration .move-options {
+  border-block: 1px solid var(--rule);
+  padding: 2px 0;
+}
+.move-option {
+  padding: 12px 0;
+  justify-content: start;
+  gap: 13px;
+  width: 100%;
+  text-align: left;
+  line-height: 1.45;
+}
+.move-option + .move-option {
+  border-top: 1px solid var(--rule);
+}
+.move-option b {
+  font-weight: 580;
+  font-size: 16px;
+}
+.move-option span {
+  flex: 1;
+}
+.move-option > svg,
+.move-check > svg,
+.transfer-file > svg,
+.move-success svg {
+  color: var(--blue);
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.move-option > svg:last-child {
+  width: 18px;
+  color: var(--muted);
+}
+.transfer-sill {
+  height: clamp(84px, 14vh, 138px);
+  padding: 3% 5%;
+  background-color: #eee4d9;
+  border-radius: 16px;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+.transfer-sill .window {
+  z-index: -1;
+}
+.transfer-sill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #f3eddf60 76%, #dfcebb 77%, #eedcc3);
+  z-index: -1;
+}
+.transfer-sill[data-light='dusk']::before {
+  background: linear-gradient(#ffa67847, #f0b68567 76%, #b78868 77%, #dca57f);
+}
+.transfer-sill[data-light='night']::before {
+  background: linear-gradient(#102443a6, #23395691 76%, #6b5345 77%, #ab8b6a);
+}
+.transfer-sill img,
+.transfer-sill span {
+  display: block;
+  width: 31%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  color: #333;
+  font-size: 12px;
+  overflow: hidden;
+  word-break: break-all;
+  text-align: center;
+}
+.transfer-sill img {
+  filter: drop-shadow(0 3px 2px #29181024);
+  border-radius: 6px;
+}
+.transfer-caption {
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+  margin: 6px 0 12px;
+}
+.move-check,
+.move-field,
+.move-opt {
+  min-height: 44px;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.47;
+}
+.move-check {
+  padding: 9px 0 14px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 550;
+}
+.move-check > svg {
+  width: 19px;
+}
+.move-check input,
+.move-opt input {
+  width: 20px;
+  height: 20px;
+  accent-color: #0072de;
+  margin: 0 3px 0 0;
+  flex: none;
+}
+.move-check input {
+  margin-left: auto;
+}
+.move-field {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.move-field input {
+  box-sizing: border-box;
+  display: block;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  outline-offset: 2px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  margin-top: 6px;
+  height: 46px;
+  font-size: 16px;
+}
+.move-field input:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.transfer-file,
+.move-success {
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.move-success h3 {
+  margin: 3px 0;
+}
+.transfer-file b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  max-width: 100%;
+}
+.move-lines {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  line-height: 1.5;
+  margin: 0 0 4px;
+}
+.move-lines span {
+  text-align: right;
+}
+.move-toggle {
+  display: flex;
+  padding: 3px;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: 13px;
+  margin-top: 15px;
+}
+.move-toggle button {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 530;
+  min-height: 40px;
+  border-radius: 10px;
+}
+.move-toggle button[aria-pressed='true'] {
+  background: var(--active);
+  box-shadow: 0 1px 5px #0002;
+}
+.migration p.restore-result {
+  margin: 12px 0 5px;
+}
+.move-final {
+  margin: 8px 0 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 550;
+}
+.move-remove {
+  padding: 0 0 0 20px;
+  max-height: 130px;
+  overflow-y: auto;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.move-danger {
+  background: #bf201b;
+  color: #fff;
+  font-weight: 550;
+  border-radius: 24px;
+}
+.migration progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--blue);
+}
+@media (max-width: 680px) {
+  dialog.moving {
+    width: min(454px, 100% - 16px);
+    max-height: calc(100dvh - 55px - env(safe-area-inset-bottom));
+  }
+  .moving .section {
+    margin-bottom: 9px;
+  }
+  .migration p:not(:empty) {
+    margin: 10px 0;
+  }
+  .move-option {
+    padding: 12px 0;
+    gap: 10px;
+  }
+  .move-option small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  dialog.moving {
+    padding-inline: 15px;
+  }
+  .transfer-sill {
+    height: 90px;
+  }
+  .migration h3 {
+    font-size: 17px;
+  }
+}
+@media (max-height: 540px) {
+  .migration .transfer-sill {
+    height: 80px;
+    padding: 5px 10%;
+  }
+  dialog.moving {
+    max-height: calc(100dvh - 26px);
+  }
+}
+
+.move-archive,
+.move-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.move-archive button {
+  color: var(--blue);
+  flex: none;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 2px;
+}
+.move-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.move-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.move-list li div {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.move-list small,
+.move-list span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.move-list small {
+  margin-top: 3px;
+}
+.move-list span {
+  flex: none;
+  font-size: 14px;
+}
