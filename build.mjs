@@ -7,6 +7,7 @@ import { installFiles, installHead, buildInstall } from './mobile/web/build.mjs'
 import { newPlants } from './studio/src/plant-list.js'
 import { gallery } from './studio/src/gallery.js'
 import { roomImages } from './studio/src/room.js'
+import { additions } from './studio/src/varieties.js'
 import { splitPack } from './tools/flower-parts.mjs'
 import assets from './studio/src/assets.js'
 import { stageStyle, stageMarkup } from './studio/src/gift-view.js'
@@ -39,6 +40,7 @@ const allowed = new Set([
   'sent.html',
   'card.html',
   'flowers.js',
+  'transfer.js',
 ])
 const demos = new Set([
   'index.html',
@@ -86,7 +88,7 @@ async function compile(entry, extra = []) {
     charset: entry==='studio/src/entry.js'?'utf8':'ascii',
     write: false,
     metafile: true,
-    loader: { '.webp': 'dataurl', '': 'text' },
+    loader: { '.webp': 'dataurl', '': 'text', '.css': 'text' },
     legalComments: 'none',
     target: 'es2020',
     plugins: [
@@ -106,7 +108,7 @@ async function compile(entry, extra = []) {
   })
   for (const name of Object.keys(metafile.inputs)) {
     if (
-      !/^(?:LICENSE|(?:studio\/)?src\/[\w-]+\.js|studio\/vendor\/qr\/(?:index|QR\w+)\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
+      !/^(?:LICENSE|studio\/src\/transfer\.css|(?:studio\/)?src\/[\w-]+\.js|studio\/vendor\/qr\/(?:index|QR\w+)\.js|node_modules\/three\/.+\.js|media\/(spring|meadow|peach)\.webp|docs\/flowers\.js)$/.test(
         name,
       )
     )
@@ -265,8 +267,34 @@ for (const name of roomImages) {
   windowPhotos[name] = 'data:image/webp;base64,' + bytes.toString('base64')
 }
 const brand = shell.match(/<h1[^>]*>(<svg.*?<\/svg>)/)[1]
+// Reuse the real editor validator without instantiating the mesh catalog or
+// loading a GPU context. Only the identifiers and size data it reads travel
+// with the on-demand transfer panel.
+const validationScenes = Object.fromEntries(
+  Object.entries(assets.scenes).map(([key, doc]) => [key, {
+    num: doc.num, rot: doc.rot, fstop: doc.fstop, lens: doc.lens,
+    focus: doc.focus, stems: doc.stems.map(({name,key,height,base,heads,leaves}) =>
+      ({name,key,height,base,heads,leaves})),
+  }]),
+)
+const validationTypes = additions.map(({type,leaves}) => ({type,leaves}))
+const transferApp = await compile('studio/src/transfer-ui.js', [{
+  name: 'transfer-validation-metadata',
+  setup(builder) {
+    builder.onLoad({filter:/\/studio\/src\/assets\.js$/}, () => ({
+      contents:'export default '+JSON.stringify({scenes:validationScenes}),
+    }))
+    builder.onLoad({filter:/\/studio\/src\/varieties\.js$/}, () => ({
+      contents:'export const additions='+JSON.stringify(validationTypes)+';export const variety=t=>additions[t-53]',
+    }))
+  },
+}])
+if (Buffer.byteLength(transferApp) > 115000)
+  throw Error('Review library transfer dependencies: '+Buffer.byteLength(transferApp))
+await writeFile('docs/transfer.js', transferApp)
+const transferBuild = createHash('sha256').update(transferApp).digest('hex').slice(0,16)
 const homeStyle = (await read('studio/src/home.css')) + '\n' + (await read('studio/src/room.css')) + '\n' + (await read('studio/src/windows.css')) + '\n' + (await read('studio/src/journal.css')) + '\n' + (await read('studio/src/album.css'))
-const homeApp = (await compile('studio/src/entry.js')).replace(
+const homeApp = (await compile('studio/src/entry.js')).replace('__TRANSFER_BUILD__', transferBuild).replace(
   '/*brand*/',
   () => brand,
 )
@@ -334,6 +362,7 @@ if (['','#home','#works','#new-vases','#room'].includes(location.hash)||/^#(?:ro
  document.body.replaceChildren()
  globalThis.FloraFoldWindows=${JSON.stringify(windowPhotos)};
  globalThis.FloraFoldPhotos=${JSON.stringify(photos)};
+ ${transferApp}
  ${homeApp}
 }else{
  ${pack + personal + offlineApp}

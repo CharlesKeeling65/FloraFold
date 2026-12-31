@@ -10,6 +10,7 @@ export const publicStudio = [
   'index.html',
   'studio.html',
   'flowers.js',
+  'transfer.js',
   ...gallery.map(({ slot }) => 'gallery/' + slot + '.jpg'),
   ...roomImages.map((file) => 'gallery/' + file),
   ...Object.keys(assets.parts).map((file) => 'stems/' + file),

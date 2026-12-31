@@ -19,7 +19,7 @@ export function calendarSeason(date = new Date()) {
   // Northern hemisphere, meteorological seasons. Use the device's local day.
   return Object.keys(seasons)[Math.floor(((date.getMonth() + 10) % 12) / 3)]
 }
-function clean(choice) {
+export function cleanScenery(choice) {
   return {
     season:
       typeof choice?.season === 'string' &&
@@ -35,18 +35,18 @@ function clean(choice) {
 }
 export function readScenery(storage) {
   try {
-    return clean(
+    return cleanScenery(
       JSON.parse((storage ?? globalThis.localStorage).getItem(sceneryKey)),
     )
   } catch {
-    return clean()
+    return cleanScenery()
   }
 }
 export function writeScenery(choice, storage) {
   try {
     ;(storage ?? globalThis.localStorage).setItem(
       sceneryKey,
-      JSON.stringify(clean(choice)),
+      JSON.stringify(cleanScenery(choice)),
     )
     return true
   } catch {

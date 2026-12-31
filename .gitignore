@@ -42,3 +42,7 @@ xcuserdata/
 *.apk
 *.ipa
 *.aab
+
+# Private library archives, including history and local journal entries
+*.florafold
+*.florafold.*

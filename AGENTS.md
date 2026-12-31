@@ -2,6 +2,10 @@
 
 在这个仓库改动代码、素材或文档时先读本页。产品方向记录在 [产品与决策](planning/product.md)，可测要求见 [需求](planning/requirements.md) 和 [追踪矩阵](planning/traceability.csv)。按任务阅读 [交互](planning/interaction.md)、[实现与资产](planning/development.md)、[测试](planning/testing.md)。新的用户决定优先，变更时同步更新受影响的文档、验收用例及用户指南。
 
+## iOS 专用发布
+
+本分支只面向 iPhone 与 iPad，遵循 [iOS 发布检查](planning/testing.md#ios-universal)。只选入审查过的源文件和测试。构建在干净的临时目录完成，保留原有 `docs/`、Android 和正式移动版工作流，不提交临时构建的网页。专用标签 `ios-v0.12.0` 与主线版本标签分开。未经明确放行，不推送分支和标签，不发布。不要将这个发布分支直接合并到主线。
+
 ## 开始与分支
 
 1. 核对 `git status --short --branch`、`git worktree list`、`git log -1 --oneline`，保留其他人已有修改。在同一代码库复用依赖和工作树。
@@ -11,7 +15,9 @@
 
 ## 必须保持的体验
 
-- 四季花房与成长相册遵循 [D51](planning/product.md#d51)、[FR57](planning/requirements.md#fr57)、[T64](planning/testing.md#t64)。工作室继续使用同一套花材和摄影。保留旧库数据，历史构图只另存副本，日记不进入备份、花信、网络或公开样例。
+- 四季花房与成长相册遵循 [D51](planning/product.md#d51)、[FR57](planning/requirements.md#fr57)、[T64](planning/testing.md#t64)。工作室继续使用同一套花材和摄影。保留旧库数据，历史构图只另存副本，日记不进入单件工程、花信、网络或公开样例。
+
+- 整库迁移按 [D52](planning/product.md#d52)、[FR58](planning/requirements.md#fr58) 和 [T65](planning/testing.md#t65)。只有用户主动导出的 `.florafold` 整库文件才包含日记与历史快照。默认加密，缺少加密能力时必须明确说明风险并由用户选择。先预览再提交，发生冲突时默认共存。备份、密码、测试库和故障复现文件不得进入 Git 或发行包。
 
 - 当前方向见 [D49](planning/product.md#d49)。优先个人三维工作室与花房之间的创作、欣赏和继续编辑。保留花信作为分享入口，商业化待验证。改动作品、首页、花房或封面时按 [T62](planning/testing.md#t62) 检查旧作品、摄影与移动端回访流程。
 

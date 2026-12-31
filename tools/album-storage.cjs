@@ -70,7 +70,7 @@ module.exports = async function checkAlbum({
   const read = () => call(a, 'getWork', id)
   assert.deepEqual(await album(), { card, rows: [] })
   assert.deepEqual(await read(), { ...card, project: old })
-  assert.deepEqual(await stats(), [2, 1, 1, 0, 0, 0])
+  assert.deepEqual(await stats(), [3, 1, 1, 0, 0, 0])
   const journal = { day: '2024-12-31', mood: '想念', note: '只在花房里保存' }
   const next = await call(b, 'saveWork', {
     id,
@@ -109,7 +109,7 @@ module.exports = async function checkAlbum({
       'invalid',
     )
   }
-  assert.deepEqual(await stats(), [2, 1, 1, 2, 2, 2])
+  assert.deepEqual(await stats(), [3, 1, 1, 2, 2, 2])
   const amended = { ...journal, day: '2024-01-01' }
   const races = await Promise.all([
     err(a, 'editMoment', id, 1, 0, amended),
@@ -157,7 +157,7 @@ module.exports = async function checkAlbum({
     assert.equal(code, 'quota')
     assert.deepEqual(await read(), active)
     assert.deepEqual(await album(), before)
-    assert.deepEqual(await stats(), [2, 1, 1, 2, 2, 2])
+    assert.deepEqual(await stats(), [3, 1, 1, 2, 2, 2])
   }
   await call(b, 'deleteMoment', id, 1, 1)
   await call(a, 'setCreationDay', id, amended.day, '2024-01-02')
@@ -182,10 +182,10 @@ module.exports = async function checkAlbum({
   assert.equal(new Set(records.map((r) => r.number)).size, records.length)
   assert.equal(records[0].number, 23)
   assert.equal((await read()).revision, active.revision)
-  assert.deepEqual(await stats(), [2, 1, 1, 21, 21, 21])
+  assert.deepEqual(await stats(), [3, 1, 1, 21, 21, 21])
   await call(b, 'deleteWork', id, active.revision)
   assert.equal(await err(a, 'albumFor', id), 'missing')
-  assert.deepEqual(await stats(), [2, 0, 0, 0, 0, 0])
+  assert.deepEqual(await stats(), [3, 0, 0, 0, 0, 0])
   console.log(
     'PASS v1 migration, private dates, snapshot copies, 2 tabs, 20 concurrent notes, 3 quota aborts and complete deletion',
   )

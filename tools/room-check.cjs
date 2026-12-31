@@ -215,7 +215,11 @@ async function run(browser) {
     })
     await p.reload()
     await stage()
-    assert.deepEqual(await p.evaluate(() => window.roomReads), ['cards.get'])
+    // Two small preference lookups, then only the visible saved cover.
+    // No scan of other works, projects, albums or their thumbnails.
+    assert.deepEqual(await p.evaluate(() => window.roomReads), [
+      'settings.get', 'settings.get', 'cards.get',
+    ])
     await selectSaved(title)
     assert.equal(await p.getAttribute('#roomEdit', 'data-start'), 'work-' + id)
     assert.deepEqual(await library(p), initial)

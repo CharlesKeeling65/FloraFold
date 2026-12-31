@@ -1,10 +1,5 @@
-import {
-  seasons,
-  interiors,
-  calendarSeason,
-  readScenery,
-  writeScenery,
-} from './scenery.js'
+import { seasons, interiors, calendarSeason, readScenery } from './scenery.js'
+import { rememberLayout } from './layout-store.js'
 
 // The plaster reveal is recessed. Three openings align with the actual
 // portrait centres, not with the width of the browser's body.
@@ -20,6 +15,14 @@ function archways() {
  ${[44, 414, 784].map((x) => `<path fill="none" stroke="url(#reveal)" stroke-width="15" d="${cut(x)}"/><path d="M${x + 8} 386V186a178 178 0 0 1 356 0v200" fill="none" stroke="#fff7dc" opacity=".85" stroke-width="1.8"/>`).join('')}
  </svg>`
 }
+export function windowScene(background = '') {
+  return `<div class="window" aria-hidden="true">
+      <div class="outside"${background}></div><div class="sky"></div>
+      <div class="inside"><div class="fabric left"></div><div class="fabric right"></div>
+        <div class="wood"><i></i><i></i><i></i><i></i></div>${archways()}</div>
+      <div class="casing"></div>
+    </div>`
+}
 export function windowStudio({ main, svg, toast }) {
   const $ = (s) => main.querySelector(s)
   let choice = readScenery()
@@ -27,14 +30,6 @@ export function windowStudio({ main, svg, toast }) {
     Object.entries(values)
       .map(([key, label]) => `<button data-${field}="${key}">${label}</button>`)
       .join('')
-  function stage() {
-    return `<div class="window" aria-hidden="true">
-      <div class="outside"></div><div class="sky"></div>
-      <div class="inside"><div class="fabric left"></div><div class="fabric right"></div>
-        <div class="wood"><i></i><i></i><i></i><i></i></div>${archways()}</div>
-      <div class="casing"></div>
-    </div>`
-  }
   function toggle() {
     return `<button id="windowToggle" aria-label="布置花房" aria-expanded="false" aria-controls="roomChoices">${svg('M4 20V10a8 8 0 0 1 16 0v10M2 20h20M12 2v18M4 11h16')}<span></span>${svg('M5 9l7 7 7-7')}</button>`
   }
@@ -88,13 +83,15 @@ export function windowStudio({ main, svg, toast }) {
         if (choice.style === 'plaster') choice.style = 'veil'
       } else choice.style = d.interior
       render()
-      if (!writeScenery(choice)) toast('本次只能预览，花房风格暂未保存')
+      rememberLayout({ windows: choice }).catch(() =>
+        toast('本次只能预览，花房风格暂未保存'),
+      )
     } else return false
     return true
   }
-  function refresh() {
-    choice = readScenery()
+  function refresh(saved) {
+    choice = saved ?? readScenery()
     render()
   }
-  return { stage, toggle, controls, handle, render, refresh }
+  return { stage: windowScene, toggle, controls, handle, render, refresh }
 }

@@ -77,6 +77,9 @@ export function createAlbum({
     )
     main.innerHTML =
       title('成长相册') +
+      '<div class="library-safe"><span class="note">记录只在本机</span><button class="link" data-transfer>备份与迁移 ' +
+      svg('M9 5l7 7-7 7') +
+      '</button></div>' +
       (works.length
         ? `<p class="note">按最近记录排列。打开一束花，看看它的变化。</p>
      <div class="albums">${works
@@ -117,7 +120,7 @@ export function createAlbum({
     </div>
     <div id="albumBody" aria-live="polite"></div>
     <div id="albumTimeline"></div>
-    <p class="note album-foot">成长记录只保存在此浏览器。普通作品备份只包含当前花束和机位。</p>
+    <div class="library-safe album-foot"><span class="note">单件工程不含成长记录</span><button class="link" data-transfer>备份与迁移 ${svg('M9 6l6 6-6 6')}</button></div>
    </article>`
   }
   async function paint() {

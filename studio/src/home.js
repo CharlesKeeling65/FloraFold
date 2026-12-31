@@ -4,6 +4,7 @@ import { createAlbum, isAlbum } from './album.js'
 import { createRoom, isRoom } from './room-ui.js'
 import { sceneryKey } from './scenery.js'
 import { roomKey } from './room.js'
+import { migrationSignal } from './layout-store.js'
 import {
   listWorks,
   getWork,
@@ -225,7 +226,7 @@ function turn(d) {
 }
 function collection() {
   main.innerHTML = `<div class="section intro"><h1>我的作品</h1><div class="album-actions"><a href="#album" class="link">成长相册</a><button class="link" data-start="import">${icon('folder')}导入</button></div></div>
- <p class="note">保存在此浏览器。清除数据前，请下载作品备份。</p>
+ <div class="library-safe"><span class="note">作品与相册保存在本机</span><button class="link" data-transfer>备份与迁移 ${chevron}</button></div>
  <div id="filters"><div class="tabs"><button data-filter="all">全部</button><button data-filter="star">收藏</button></div>
  <label class="search">${icon('search')}<input type="search" placeholder="搜索作品" aria-label="搜索作品" maxlength="48"></label></div>
  <div id="matches" aria-live="polite"></div><div id="drafts"></div>`
@@ -444,10 +445,46 @@ async function run(cmd, w) {
     busy = false
   }
 }
+let transferScript
+async function openTransfer() {
+  modal(
+    '备份与迁移',
+    '<p id="transferWait" role="status">正在打开本机作品库…</p>',
+  )
+  const anchor = $('#transferWait')
+  try {
+    if (!globalThis.FloraFoldTransfer) {
+      transferScript ??= new Promise((resolve, reject) => {
+        const s = document.createElement('script')
+        s.src = './transfer.js?v=__TRANSFER_BUILD__'
+        s.onload = () => (globalThis.FloraFoldTransfer ? resolve() : reject())
+        s.onerror = reject
+        document.head.append(s)
+      })
+      await transferScript
+    }
+    if (anchor.isConnected && sheet.open)
+      globalThis.FloraFoldTransfer({
+        sheet,
+        modal,
+        escape,
+        svg,
+        refresh: () => {
+          filter = ''
+          favorites = false
+          route()
+        },
+      })
+  } catch {
+    transferScript = null
+    anchor.textContent = '迁移工具尚未就绪，请检查离线资源或联网重试。'
+  }
+}
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button')
   if (!el || busy) return
   const d = el.dataset
+  if ('transfer' in d) return openTransfer()
   if (isAlbum() && album.handle(el)) return
   if (isRoom() && room.handle(el)) return
   if ('new' in d) create()
@@ -478,9 +515,11 @@ document.addEventListener('click', (e) => {
 })
 window.addEventListener('hashchange', route)
 window.addEventListener('storage', (e) => {
-  if (isRoom() && (e.key === sceneryKey || e.key === null))
-    room.refreshWindows()
-  if (isRoom() && (e.key === roomKey || e.key === null) && !sheet.open)
+  if (
+    !sheet.open &&
+    (e.key === migrationSignal ||
+      (isRoom() && [sceneryKey, roomKey, null].includes(e.key)))
+  )
     refresh()
 })
 window.addEventListener('pageshow', (e) => {

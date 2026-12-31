@@ -512,3 +512,30 @@ dialog .album-commit {
     font-size: 12px;
   }
 }
+
+.library-safe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 6px;
+}
+.library-safe .link {
+  flex: none;
+  gap: 2px;
+}
+.library-safe svg {
+  width: 15px;
+}
+.library-safe + #filters {
+  margin-top: 8px;
+}
+@media (max-width: 360px) {
+  .library-safe .note {
+    font-size: 12px;
+  }
+}
+.library-safe.album-foot {
+  margin-block: 22px 8px;
+  flex-wrap: wrap;
+}
